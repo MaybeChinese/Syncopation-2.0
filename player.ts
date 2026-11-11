@@ -19,14 +19,14 @@
 
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
+import { hasCmd as has, installHint, isMac, isWin } from "./platform";
 
 const SR = 44100;
-const has = (cmd: string) => spawnSync("which", [cmd]).status === 0;
 const DECODER = has("ffmpeg") ? "ffmpeg" : has("sox") ? "sox" : "";
 const OUT_FILE = process.env.MIXER_OUT ?? "";
 const OUTPUT = OUT_FILE ? "file" : has("sox") ? "sox" : has("ffplay") ? "ffplay" : "";
 export const playerReady = () => !!DECODER && !!OUTPUT;
-export const playerName = () => playerReady() ? `mixer (${DECODER} → ${OUTPUT})` : `none (install sox and ffmpeg: brew install sox ffmpeg)`;
+export const playerName = () => playerReady() ? `mixer (${DECODER} → ${OUTPUT})` : `none (install sox and ffmpeg: ${isMac ? "brew install sox ffmpeg" : installHint})`;
 let log: (msg: string) => void = () => { };
 export function setMixLogger(fn: (msg: string) => void) { log = fn; }
 const dbToGain = (db: number) => Math.pow(10, db / 20);
@@ -442,9 +442,11 @@ function running(): boolean {
   if (!DECODER || !OUTPUT) return false;
   const fmt = ["-t", "raw", "-r", String(SR), "-e", "floating-point", "-b", "32", "-c", "1", "-"];
   const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
-  const devArg = process.env.OUT_DEVICE ? `-t coreaudio ${q(process.env.OUT_DEVICE)}` : "-d";
+  const devArg = process.env.OUT_DEVICE ? `-t ${isMac ? "coreaudio" : "alsa"} ${q(process.env.OUT_DEVICE)}` : "-d";
   // `cat |` matters: sox reading Node's socket stdin directly saw EOF after the first chunk and exited (silence)
-  if (OUTPUT === "sox") out = spawn("sh", ["-c", `cat | sox --buffer ${Number(process.env.SOX_BUFFER) || 8192} -q ${fmt.join(" ")} ${devArg}`], { stdio: ["pipe", "ignore", "pipe"] });
+  // Windows has no sh and its stdin is a named pipe, not a socket: sox is spawned directly and reads it
+  if (OUTPUT === "sox" && isWin) out = spawn("sox", ["--buffer", String(Number(process.env.SOX_BUFFER) || 8192), "-q", ...fmt, "-t", "waveaudio", process.env.OUT_DEVICE || "default"], { stdio: ["pipe", "ignore", "pipe"] });
+  else if (OUTPUT === "sox") out = spawn("sh", ["-c", `cat | sox --buffer ${Number(process.env.SOX_BUFFER) || 8192} -q ${fmt.join(" ")} ${devArg}`], { stdio: ["pipe", "ignore", "pipe"] });
   else if (OUTPUT === "ffplay") out = spawn("ffplay", ["-nodisp", "-loglevel", "error", "-f", "f32le", "-ar", String(SR), "-ac", "1", "-"], { stdio: ["pipe", "ignore", "pipe"] });
   let errText = "";
   out?.stderr?.on("data", d => { errText += String(d); if (errText.length < 400) log(`audio output error: ${String(d).trim()}`); });

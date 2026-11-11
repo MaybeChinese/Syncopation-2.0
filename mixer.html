@@ -123,6 +123,30 @@
       display: none;
     }
 
+    #mic {
+      margin: 16px 0 4px;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--txt);
+      cursor: pointer;
+      background: var(--card);
+    }
+
+    #mic.on {
+      border-color: var(--hot);
+      color: var(--hot);
+    }
+
+    #mic[hidden],
+    #micHint[hidden] {
+      display: none;
+    }
+
     .hint {
       color: var(--dim);
       font-size: 13px;
@@ -263,6 +287,9 @@
     <button id="start">▶ Start — enable audio on this computer</button>
     <p class="hint" id="hint">Browsers only allow sound after a click. Use headphones: the microphone would otherwise
       hear the soundtrack.</p>
+    <!-- shown when the engine listens to the browser's mic (no sox, or --remote-mic): this tab is then input AND output -->
+    <button id="mic" hidden>● Start mic — the talk listens to this computer's microphone</button>
+    <p class="hint" id="micHint" hidden></p>
 
     <div class="grid">
       <section class="card">
@@ -427,6 +454,59 @@
       ensureAudio(); await ctx.resume();
       $("start").hidden = true; $("hint").textContent = "Audio is on. Keep this tab open while you talk.";
       connect();
+    };
+
+    // ---- browser microphone → the talk (protocol: micServer.ts). Shown once the engine asks for it (GET /mic/token).
+    // getUserMedia needs a click and a secure page: http://localhost counts as secure.
+    const WORKLET = `class MicPcm extends AudioWorkletProcessor {
+      constructor(o) { super(); this.ratio = (o.processorOptions.srcRate || sampleRate) / 16000; this.acc = 0; this.n = 0; this.pos = 0; this.buf = new Int16Array(1600); this.len = 0; }
+      process(inputs) {
+        const ch = inputs[0] && inputs[0][0]; if (!ch) return true;
+        for (let i = 0; i < ch.length; i++) {            // 48 kHz float → 16 kHz 16-bit (box filter), 100 ms chunks
+          this.acc += ch[i]; this.n++; this.pos += 1;
+          if (this.pos < this.ratio) continue;
+          this.pos -= this.ratio; const v = Math.max(-1, Math.min(1, this.acc / this.n)); this.acc = 0; this.n = 0;
+          this.buf[this.len++] = v < 0 ? v * 32768 : v * 32767;
+          if (this.len === this.buf.length) { const b = this.buf.slice(0).buffer; this.port.postMessage(b, [b]); this.len = 0; }
+        }
+        return true;
+      }
+    }
+    registerProcessor("mic-pcm", MicPcm);`;
+    let micToken = null, mic = null;
+    const micHint = t => { $("micHint").hidden = !t; $("micHint").textContent = t || ""; };
+    (async function askForMic() {
+      try { const r = await fetch("/mic/token", { cache: "no-store" }); if (r.ok) { micToken = (await r.json()).token; $("mic").hidden = false; return; } } catch { }
+      setTimeout(askForMic, 2000);   // the engine asks for the mic once its plan is ready
+    })();
+    function stopMic(msg) {
+      if (!mic) return; const m = mic; mic = null;
+      m.ws?.close(); m.stream?.getTracks().forEach(t => t.stop()); m.ctx?.close().catch(() => { });
+      $("mic").classList.remove("on"); $("mic").textContent = "● Start mic — the talk listens to this computer's microphone"; micHint(msg);
+    }
+    $("mic").onclick = async () => {
+      if (mic) return stopMic("Mic off.");
+      if (!$("start").hidden) $("start").click();     // the same click turns the sound on too
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return micHint("The microphone needs a secure page: open this from http://localhost, not an IP address.");
+      const m = mic = { ctx: new AudioContext(), early: [], live: false };
+      try {
+        m.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      } catch (e) { return stopMic(e && e.name === "NotAllowedError" ? "Microphone blocked: allow it for localhost in the browser's site settings." : "No microphone available (" + (e && e.name) + ")."); }
+      await m.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+      const node = new AudioWorkletNode(m.ctx, "mic-pcm", { processorOptions: { srcRate: m.ctx.sampleRate } });
+      const sink = m.ctx.createGain(); sink.gain.value = 0;            // keeps the graph running; nothing is played back
+      m.ctx.createMediaStreamSource(m.stream).connect(node); node.connect(sink); sink.connect(m.ctx.destination);
+      node.port.onmessage = e => { if (m.live && m.ws.readyState === 1) m.ws.send(e.data); else if (!m.live && m.early.length < 30) m.early.push(e.data); };
+      m.ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/mic");
+      m.ws.binaryType = "arraybuffer";
+      m.ws.onopen = () => m.ws.send(JSON.stringify({ type: "mic.start", mode: "talk", token: micToken }));
+      m.ws.onmessage = e => {
+        let msg; try { msg = JSON.parse(e.data); } catch { return; }
+        if (msg.type === "mic.ready") { m.live = true; m.early.splice(0).forEach(b => m.ws.send(b)); $("mic").classList.add("on"); $("mic").textContent = "■ Stop mic"; micHint("Listening… speak in sentences."); }
+        else if (msg.type === "mic.transcript") micHint((msg.final ? "Heard: " : "… ") + msg.text);
+        else if (msg.type === "mic.error") stopMic("Mic stopped: " + msg.message);
+      };
+      m.ws.onclose = () => { if (mic === m) stopMic("Mic disconnected from the engine."); };
     };
   </script>
 </body>

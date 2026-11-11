@@ -17,6 +17,7 @@ import { extname, join, resolve } from "node:path";
 import { buildSoundLibrary, startPlans } from "./scripts/buildLibrary";
 import { DEFAULT_OPTS, resetProviderHealth } from "./convex/lib/pipeline";
 import type { SetupInput } from "./convex/lib/types";
+import { isMac, killTree, npmCmd, spawnTsx } from "./platform";
 
 const PORT = Number(process.env.PORT || 8787);
 const SHARE = process.argv.includes("--share");
@@ -62,7 +63,7 @@ function startJob(theme: string): Job {
 // same microphone rules as cli.ts: --mic / MIC_DEVICE, else the MacBook mic (AirPods as mic ruin playback quality)
 const micFlag = process.argv.indexOf("--mic");
 if (micFlag >= 0 && process.argv[micFlag + 1]) process.env.MIC_DEVICE = process.argv[micFlag + 1];
-if (process.platform === "darwin" && !process.env.MIC_DEVICE &&
+if (isMac && !process.env.MIC_DEVICE &&
   spawnSync("sox", ["-q", "-t", "coreaudio", "MacBook Pro Microphone", "-n", "trim", "0", "0.1"], { stdio: "ignore" }).status === 0)
   process.env.MIC_DEVICE = "MacBook Pro Microphone";
 
@@ -73,7 +74,7 @@ function startTalk(job: Job, minutes: number) {
     summary: job.theme, keywords: [], tone: "follow the story", density: "expressive", minutes, theme: job.theme, layers,
   }, null, 2));
   console.log(`[app] talk started (${minutes} min, mic: ${process.env.MIC_DEVICE || "system default"})`);
-  const child = spawn(join("node_modules", ".bin", "tsx"),
+  const child = spawnTsx(
     ["--env-file=.env", "predict.ts", "--library", join(job.dir, "library.json"), "--setup", join(job.dir, "setup.json")],
     { stdio: ["pipe", "inherit", "inherit"] });
   child.on("exit", () => { if (talk === child) talk = null; });
@@ -85,7 +86,7 @@ function stopTalk() {
   if (!child) return;
   talk = null;
   child.stdin?.write("/end\n");
-  setTimeout(() => child.kill("SIGINT"), 5000).unref();
+  setTimeout(() => killTree(child, "SIGINT"), 5000).unref();
 }
 
 // the deployed page (Vercel) calls this server through a tunnel from another site: allow that (no cookies, no secrets in replies)
@@ -139,21 +140,22 @@ createServer(async (req, res) => {
 
 // the web app (Vite) in the same terminal; /api is proxied to this server (web/vite.config.js)
 let web: ChildProcess | null = null;
+const npmWith = (args: string[]) => { const [cmd, a, o] = npmCmd(args); return [cmd, a, { stdio: "inherit" as const, ...o }] as const; };
 if (SHARE) {
   // build the page once (vite build → web/dist); it's then served by this server at http://127.0.0.1:8787
-  if (!existsSync("web/node_modules")) spawnSync("npm", ["--prefix", "web", "install"], { stdio: "inherit" });
-  const b = spawnSync("npm", ["--prefix", "web", "run", "build"], { stdio: "inherit" });
+  if (!existsSync("web/node_modules")) spawnSync(...npmWith(["--prefix", "web", "install"]));
+  const b = spawnSync(...npmWith(["--prefix", "web", "run", "build"]));
   console.log(b.status === 0
     ? `\n[app] web page + backend on http://127.0.0.1:${PORT}\n[app] share it:  cloudflared tunnel --url http://127.0.0.1:${PORT}\n`
     : "[app] web page build failed (see above)");
 } else if (!process.argv.includes("--no-web") && existsSync("web/package.json")) {
-  if (!existsSync("web/node_modules")) spawnSync("npm", ["--prefix", "web", "install"], { stdio: "inherit" });
-  web = spawn("npm", ["--prefix", "web", "run", process.argv.includes("--phone") ? "dev:phone" : "dev"], { stdio: "inherit" });
+  if (!existsSync("web/node_modules")) spawnSync(...npmWith(["--prefix", "web", "install"]));
+  web = spawn(...npmWith(["--prefix", "web", "run", process.argv.includes("--phone") ? "dev:phone" : "dev"]));
 }
 
 process.on("SIGINT", () => {
   const talking = Boolean(talk);
   stopTalk();
-  web?.kill("SIGINT");
+  killTree(web, "SIGINT");
   setTimeout(() => process.exit(0), talking ? 3000 : 1500); // time for the talk's report
 });
