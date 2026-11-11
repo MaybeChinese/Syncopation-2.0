@@ -11,7 +11,8 @@
     "type": "tsx --env-file=.env predict.ts --type",
     "keys": "tsx --env-file=.env scripts/checkKeys.ts",
     "replay": "tsx --env-file=.env scripts/replay.ts",
-    "mics": "tsx scripts/listMics.ts"
+    "mics": "tsx scripts/listMics.ts",
+    "eval": "tsx --env-file=.env scripts/eval.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0"

@@ -22,6 +22,8 @@ import { expandLibrary, finishLibrary } from "./scripts/buildLibrary"; // extra 
 import { providerStatus } from "./convex/lib/pipeline";
 import { callClaude, callTool, logClaudeError, describeClaudeError, ClaudeError, isClaudeMocked, rateLimitedLog } from "./lib/claude";
 import { getSubscription } from "./convex/lib/providers/elevenlabs";
+import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, type Features } from "./lib/ranker";
+import { EmbedCache, soundText, dot } from "./lib/semantic";
 
 // SYNC_AUDIO=off (the replay harness): every sound decision still runs, nothing is sent to a speaker
 const AUDIO_OFF = process.env.SYNC_AUDIO === "off";
@@ -33,6 +35,9 @@ const preload: typeof mixer.preload = (...a) => (AUDIO_OFF ? [] : mixer.preload(
 const setSpace: typeof mixer.setSpace = (...a) => { if (!AUDIO_OFF) mixer.setSpace(...a); };
 // SYNC_NO_SCRAPE=1 (the replay harness): no live scraping, batch 2 or monitor fetches (no Freesound / ElevenLabs traffic)
 const NO_SCRAPE = process.env.SYNC_NO_SCRAPE === "1";
+// SYNC_PLAN_LIMITS=off (scripts/eval.ts): the talk plan's per-part budget and min gap never block a sound, so the eval
+// measures the ranking, not the planner. Stingers still wait for their moment.
+const PLAN_LIMITS_OFF = process.env.SYNC_PLAN_LIMITS === "off";
 // Claude deadlines (whole call, retries included): the background calls get 8 s, the arbiter keeps its 3 s
 const PREP_TIMEOUT_MS = 8000, PREDICT_TIMEOUT_MS = 8000, PLAN_TIMEOUT_MS = 8000, ARBITER_TIMEOUT_MS = 3000;
 
@@ -54,7 +59,7 @@ const STORY = {
 
 type Sound = {
   id: string; role: "sfx" | "stinger" | "ambience" | "music"; tags: string[]; intensity: number;
-  mood?: string; setting?: string; description?: string; files?: string[]; // audio variants on disk (scraper output)
+  label?: string; mood?: string; setting?: string; description?: string; files?: string[]; // audio variants on disk (scraper output)
   instant?: string[] // phrases that NAME the sound or its action ("dog barks", "gunshot"): safe to fire the moment they are heard
   emphasis?: number // STORY WEIGHT 0 = incidental .. 1 = pivotal (not loudness: the scene decides how it is mixed)
   softness?: number // the sound's own character: 0 = sharp transient .. 1 = gentle, diffuse
@@ -112,7 +117,7 @@ function toSounds(records: any[], dir: string): Sound[] {
     if (have) { if (file && existsSync(file)) (have.files ??= []).push(file); continue; }
     const isBed = x.role ? x.role === "ambience" : x.layer !== "music" && (x.loop || /ambien|atmos|drone|background|room tone/i.test(`${id} ${x.label ?? ""}`));
     bySlot.set(id, {
-      id, tags: x.tags ?? [], intensity: Number(x.intensity ?? 0.5),
+      id, tags: x.tags ?? [], intensity: Number(x.intensity ?? 0.5), label: x.label ? String(x.label) : undefined,
       // layer music → music bed; looping/ambience sounds → ambience bed; speculative sfx (riser/swell) → stinger; everything else → sfx
       role: x.role ?? (x.layer === "music" ? "music" : isBed ? "ambience" : x.safety === "speculative" ? "stinger" : "sfx"),
       mood: x.mood, setting: x.setting ?? (isBed ? String(x.label ?? id).toLowerCase() : undefined),
@@ -160,7 +165,7 @@ indexLibrary();
 async function prepareLibrary() {
   const todo = CUES.filter(s => !s.instant?.length || s.emphasis === undefined || s.softness === undefined);
   if (!todo.length) return "metadata came with the sounds (no prep call)";
-  const cacheFile = "library.prepared.json";
+  const cacheFile = process.env.SYNC_PREP_CACHE || "library.prepared.json"; // eval: a frozen per-fixture prep
   const key = "v4" + JSON.stringify(LIBRARY.map(s => [s.id, s.role, s.tags, s.description]));
   if (existsSync(cacheFile)) try {
     const c = JSON.parse(readFileSync(cacheFile, "utf8"));
@@ -268,6 +273,8 @@ type State = {
   space?: string; fx_blend?: number // SCENE MIX (big picture): the room everything is in, and how effects sit against the music
 };
 type Slot = { slot: number; beat: string; sounds: { id: string; score: number }[]; missing?: { sound: string; p: number }[] };
+// MEANING, NOT KEYWORDS: what Claude reads the sentence that just finished as (in hindsight, from the whole story so far)
+type Implied = { sound_id: string; cue_span: string; confidence: number; reason: string };
 
 function threadList(): string {
   return threads.map(t => `${t.id} = "${t.story || STORY.summary}" (${t === active ? "ACTIVE" : `paused at ${t.arc}, tension ${f2(t.state?.tension ?? 0.3)}`})`).join("; ");
@@ -341,7 +348,7 @@ function scoreFeedback(kind: "fit" | "outcome", good: boolean, insert = false) {
   }
 }
 
-async function predictNext3(recent: string[], index: number, prev: State | null): Promise<{ state: State; slots: Slot[]; ms: number } | null> {
+async function predictNext3(recent: string[], index: number, prev: State | null): Promise<{ state: State; slots: Slot[]; implied: Implied[]; negated: string[]; ms: number } | null> {
   const started = Date.now();
   // SPEED: everything that changes every sentence (current story, threads, recent speech) goes in the message; the system
   // text below only changes when the library grows, so Claude's prompt cache reuses it and the answer starts sooner
@@ -366,6 +373,16 @@ If the latest sentence is a random insert that doesn't follow from the story so 
 the story state, focus or predictions: keep the trajectory you had.
 Most moments deserve no sound: ordinary details < 0.3; only setups, reveals, turns, strong actions score high.
 Score sounds for things HAPPENING in the talk, not words mentioned in passing: talking ABOUT a sound is not the sound.
+READ FOR MEANING, NOT KEYWORDS. For the sentence that just finished, judge from the story so far, the scene state and where the arc is
+(not from its surface words: the same words can be an event in one story and a figure of speech in another):
+- "implied_now": up to 3 library sounds the narrative says are HAPPENING in that sentence, even when the sound's name is never said:
+  an action that makes the sound (a door pulled hard behind someone → door slam), its source described (a deep rumble rolling across
+  the sky → thunder), or its effect (the roof began to drum → rain). cue_span = the exact words of the sentence it belongs to;
+  confidence 0..1 = how sure you are the audience should hear it right now (0.8+ only when the event clearly happens in this sentence);
+  reason = at most 8 words. A sound named outright and happening belongs here too. Most sentences imply nothing: leave it empty.
+- "negated": every library sound the sentence mentions or evokes that is NOT happening: negated ("it was not raining"), a metaphor or
+  figure of speech ("a voice like thunder", "my heart sank"), talked about or remembered rather than heard ("I love the sound of rain
+  on a tent", "we used to own a dog"), or hypothetical ("if the phone rings"). A sound is never in both lists.
 Do not bend unrelated details into the summary's genre or mood.
 Treat the summary as a PRIOR and the speech as EVIDENCE: as more of the talk is heard, trust what the speaker actually says over what the summary led you to expect, and keep your beats,
 predictions and sounds to what the evidence supports. Do not import plot elements, genre or tone that neither the speech nor the summary's own words support.
@@ -379,8 +396,23 @@ there should always be fitting music; sound effects only where something happens
   const tool = {
     name: "update_story", description: "Story state + next 5 slots",
     input_schema: {
-      type: "object", required: ["state", "slots"],
+      type: "object", required: ["implied_now", "negated", "state", "slots"],
       properties: {
+        implied_now: {
+          type: "array", maxItems: 3, description: "sounds the sentence that just finished implies are HAPPENING now, read from the story's meaning, with or without the sound's name. Usually empty.",
+          items: {
+            type: "object", required: ["sound_id", "cue_span", "confidence", "reason"], properties: {
+              sound_id: { type: "string", enum: CUES.map(s => s.id) },
+              cue_span: { type: "string", description: "the exact words of that sentence the sound belongs to" },
+              confidence: { type: "number", description: "0..1 how sure the audience should hear it right now" },
+              reason: { type: "string", description: "at most 8 words" },
+            }
+          }
+        },
+        negated: {
+          type: "array", maxItems: 6, items: { type: "string", enum: CUES.map(s => s.id) },
+          description: "library sounds that sentence mentions or evokes that are NOT happening: negated, metaphor, talked about, remembered or hypothetical",
+        },
         state: {
           type: "object", required: ["scene", "setting", "tension", "arc", "mood", "on_topic", "last_sound", "listen_for", "sound_need", "focus", "focus_changed", "continues_story", "current_story", "adopt_new_story", "thread", "space", "fx_blend"], properties: {
             thread: { type: "string", description: "which thread the latest sentence belongs to: an existing thread id, 'new', or 'insert'" },
@@ -431,7 +463,7 @@ there should always be fitting music; sound effects only where something happens
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         tools: [tool], tool_choice: { type: "tool", name: "update_story" },
         messages: [{
-          role: "user", content: `What the speaker is actually talking about now: "${storyNow()}"\nStory threads so far: ${threadList()}\nPrevious state: ${JSON.stringify(prev ?? {})}\n${timeNote()}\nStory so far:\n${recent.join("\n")}\nSentence [${index}] just finished. Judge it in hindsight (last_sound), then predict [${index + 1}] … [${index + 5}]. Rethink where the story is going from everything said so far; drop old expectations the speaker has moved past.${rethink.pending ? `
+          role: "user", content: `What the speaker is actually talking about now: "${storyNow()}"\nStory threads so far: ${threadList()}\nPrevious state: ${JSON.stringify(prev ?? {})}\n${timeNote()}\nStory so far:\n${recent.join("\n")}\nSentence [${index}] just finished. Judge it in hindsight (last_sound, implied_now, negated: about sentence [${index}] only), then predict [${index + 1}] … [${index + 5}]. Rethink where the story is going from everything said so far; drop old expectations the speaker has moved past.${rethink.pending ? `
 IMPORTANT: your recent predictions kept missing what the speaker actually said (${rethink.reason}). Throw away your old picture and rebuild it from scratch from the speech itself: what is this talk really about, where is it going next, which sounds will fit.` : ""}`
         }],
       }, { label: "predictNext3", timeoutMs: PREDICT_TIMEOUT_MS });
@@ -463,7 +495,12 @@ IMPORTANT: your recent predictions kept missing what the speaker actually said (
       .filter((s: any) => s && typeof s.offset === "number")
       .map((s: any) => ({ slot: index + s.offset, beat: s.beat ?? "", sounds: Array.isArray(s.sounds) ? s.sounds : [],
         missing: Array.isArray(s.missing) ? s.missing.filter((m: any) => m && typeof m.sound === "string" && typeof m.p === "number") : [] }));
-    return { state, ms: Date.now() - started, slots };
+    const ids = new Set(CUES.map(s => s.id));
+    const implied: Implied[] = (Array.isArray(out.implied_now) ? out.implied_now : [])
+      .filter((x: any) => x && ids.has(x.sound_id) && typeof x.confidence === "number")
+      .map((x: any) => ({ sound_id: x.sound_id, cue_span: String(x.cue_span ?? ""), confidence: Math.max(0, Math.min(1, x.confidence)), reason: String(x.reason ?? "") }));
+    const negated: string[] = (Array.isArray(out.negated) ? out.negated : []).filter((x: any) => typeof x === "string" && ids.has(x));
+    return { state, ms: Date.now() - started, slots, implied, negated };
   } catch (e) {
     logClaudeError("predictNext3", e);
     return null;
@@ -502,7 +539,7 @@ const consume = (id: string) => {
 // =====================================================================
 // 4. FAST LOOP — score every sound against the words, pick one or stay silent
 // =====================================================================
-const BASE_TAU = { subtle: 0.8, normal: 0.65, expressive: 0.45 }; // min p(play) to fire
+const BASE_TAU = { ...DEFAULT_TAU }; // min p(play) to fire, per density (weights.json "tau" overrides; see docs/RANKING.md)
 let TAU = BASE_TAU[STORY.density]; // silence threshold; set after setup, nudged by /skip and /good
 const lastPlayed = new Map<string, number>();
 // "dings" → "ding", "roared" → "roar"; short words keep their letters ("ding" must not become "d", "ring" not "r")
@@ -531,45 +568,44 @@ const stem = (w: string) => {
 const norm = (t: string) => " " + t.split(/\s+/).map(stem).filter(Boolean).join(" ") + " ";
 const tagHit = (said: string, tag: string) => said.includes(norm(tag));
 
-// LEARNED SCORER (online logistic regression) — p(play) = sigmoid(w · x)
-// Labels come from Claude's hindsight (which sound the last sentence deserved) and from /good, /skip.
-// Every correct call pushes the weights toward what worked during the run.
-// RUN-TO-RUN STABILITY: weights.json (committed) is READ-ONLY defaults, so every run starts from the same scorer.
-// What a run learned goes to weights.learned.json (gitignored), and is only written and loaded with LEARN_PERSIST=1;
-// loaded weights are clamped to ±2× each default's magnitude so a few odd runs can't drift the scorer far.
-const FEATS = ["bias", "claude", "words", "keyword", "tension fit", "on-topic", "repeat", "need", "context fit"];
-let W = [-3.0, 2.5, 2.5, 1.2, 0.5, 1.0, -3.0, 1.2, 1.5];
+// RANKER (lib/ranker.ts, documented in docs/RANKING.md): p(play) = sigmoid(w · x) over hand-set, documented features
+// (semantic window, lexical / paraphrase, Claude implied_now, Claude slot prior, tension fit, big picture, veto, repeat,
+// off-topic). weights.json (committed) holds the read-only defaults + the density thresholds + the local layer thresholds.
+// ONLINE LEARNING is possible but OFF by default: only with LEARN_PERSIST=1 do Claude's hindsight, the arbiter and
+// /good, /skip move the weights during a run, and only then are they saved to weights.learned.json (gitignored) and
+// loaded next time, clamped to ±2× each default's magnitude so a few odd runs can't drift the scorer far.
 const WEIGHTS_FILE = "weights.json";
 const LEARNED_FILE = "weights.learned.json";
 const LEARN_PERSIST = process.env.LEARN_PERSIST === "1";
+let weightsNote = "built-in defaults";
+let RANK = parseWeights(null);
 if (existsSync(WEIGHTS_FILE)) try {
-  const saved = JSON.parse(readFileSync(WEIGHTS_FILE, "utf8")).W;
-  if (Array.isArray(saved) && saved.length === W.length) W = saved; // older files with other features are ignored
-  W[0] = Math.max(-3, Math.min(1, W[0])); // a cautious past run must not leave the scorer nearly silent
+  RANK = parseWeights(JSON.parse(readFileSync(WEIGHTS_FILE, "utf8")));
+  weightsNote = RANK.ok ? WEIGHTS_FILE : `${WEIGHTS_FILE} has another feature list, using built-in defaults`;
 } catch (e) { console.error(`[weights] ${WEIGHTS_FILE} unreadable (${(e as Error).message}), using built-in defaults`); }
+let W = [...RANK.W];
+const PARAMS = { ...DEFAULT_PARAMS, ...RANK.params };
+Object.assign(BASE_TAU, RANK.tau);
+TAU = BASE_TAU[STORY.density];
 const W_DEFAULT = [...W];
 const clampToDefaults = (ws: number[]) => ws.map((w, i) => { const m = 2 * Math.abs(W_DEFAULT[i]); return Math.max(-m, Math.min(m, w)); });
+const clampBias = (ws: number[]) => { ws[0] = Math.max(W_DEFAULT[0] - 1, Math.min(W_DEFAULT[0] + 2, ws[0])); return ws; }; // learning can't silence the scorer
 let learnedLoaded = false;
 if (LEARN_PERSIST && existsSync(LEARNED_FILE)) try {
-  const saved = JSON.parse(readFileSync(LEARNED_FILE, "utf8")).W;
-  if (Array.isArray(saved) && saved.length === W.length && saved.every(v => typeof v === "number" && Number.isFinite(v))) {
-    W = clampToDefaults(saved);
-    W[0] = Math.max(-3, Math.min(1, W[0]));
-    learnedLoaded = true;
-  }
+  const saved = parseWeights(JSON.parse(readFileSync(LEARNED_FILE, "utf8")));
+  if (saved.ok) { W = clampBias(clampToDefaults(saved.W)); learnedLoaded = true; }
 } catch (e) { console.error(`[weights] ${LEARNED_FILE} unreadable (${(e as Error).message}), using ${WEIGHTS_FILE}`); }
 const saveWeights = () => {
   if (!LEARN_PERSIST) return; // default: nothing a run learned carries over to the next one
-  writeFileSync(LEARNED_FILE, JSON.stringify({ W: clampToDefaults(W), feats: FEATS, updated: new Date().toISOString() }, null, 2));
+  writeFileSync(LEARNED_FILE, JSON.stringify({ W: clampToDefaults(W), feats: FEATS, tau: BASE_TAU, params: PARAMS, updated: new Date().toISOString() }, null, 2));
 };
+const learnStats = { agree: 0, total: 0, updates: 0 };
 const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 const dotW = (x: number[]) => x.reduce((a, v, i) => a + v * W[i], 0);
-const learnStats = { agree: 0, total: 0, updates: 0 };
-
 function learn(x: number[], y: number, weight = 1, lr = 0.15) { // small steps: one odd sentence shouldn't swing the model
+  if (!LEARN_PERSIST || x.length !== W.length) return; // online learning is off by default
   const err = y - sigmoid(dotW(x));
-  W = W.map((w, i) => w + lr * weight * err * x[i]);
-  W[0] = Math.max(-3, Math.min(1, W[0])); // bias floor: learning can't push the system into playing nothing
+  W = clampBias(W.map((w, i) => w + lr * weight * err * x[i]));
   learnStats.updates++;
 }
 
@@ -675,46 +711,189 @@ Pick a sound ONLY if the event it represents is itself happening or has just hap
   } catch (e) { logClaudeError("arbitrate", e); return null; }
 }
 
-// MEANING MATCH: sentence vs each sound's event description (only with the local model)
-async function soundMeaning(text: string): Promise<Map<string, number>> {
-  const m = new Map<string, number>();
-  if (!embedder) return m;
-  for (const s of CUES) if (s.description) m.set(s.id, await similarity(text, s.description));
+// =====================================================================
+// 4b. LISTENING FOR MEANING — the local layers the ranker reads (MiniLM is the primary path; word overlap is the
+//     explicit, logged fallback when the model isn't available)
+// =====================================================================
+// SEMANTIC: each sound is embedded once from label + tags (incl. Claude-prep triggers) + description + instant phrases
+// (cached per library hash in .cache/embeddings/); speech is embedded as a rolling window, the current partial / sentence
+// plus the previous 1-2 sentences, weighted toward the latest.
+const MODEL_ID = "Xenova/all-MiniLM-L6-v2";
+const embeds = new EmbedCache(async t => (embedder ? (await embedder(t, { pooling: "mean", normalize: true })).data as Float32Array : null), MODEL_ID);
+let fallbackSaid = false;
+function semanticFallback(why: string) {
+  if (fallbackSaid) return;
+  fallbackSaid = true;
+  console.error(`[SEMANTIC] FALLBACK: ${why} → semantic feature = word overlap with the sound text, paraphrase layer off (exact words only)`);
+}
+const cleanWord = (w: string) => w.toLowerCase().replace(/[^a-z']/g, "").replace(/'s$/, "");
+const lineText = (l: string) => l.replace(/^\[\d+\] /, "");
+
+// LEXICAL / PARAPHRASE vocabulary per sound (rebuilt when its tags or instant phrases change, e.g. after prep):
+//   phrases  multi-word instant phrases and tags ("door slams", "heart pounding")                     → 1.0 when heard
+//   event    words that ARE the noise: single-word instant phrases, tags / id words that name a noise → 0.85
+//   own      the sound's other single-word tags / id words (often the source object: "dog", "door")  → 0.6
+//   nn       any other spoken content word whose MiniLM vector is a near-synonym (cosine ≥ wordNN) of an event or own
+//            word ("yapping" ~ "barking"): 0.3 .. 0.7 (≤ 0.45 when the neighbour is only an object word)
+type Vocab = { key: string; phrases: string[]; event: Set<string>; own: Set<string>; words: { w: string; event: boolean }[] };
+const vocabMemo = new Map<string, Vocab>();
+function vocabOf(s: Sound): Vocab {
+  const key = JSON.stringify([s.tags, s.instant ?? []]);
+  const hit = vocabMemo.get(s.id);
+  if (hit && hit.key === key) return hit;
+  const single = (xs: string[]) => xs.map(t => t.toLowerCase().trim()).filter(t => t && !t.includes(" "));
+  const multi = [...new Set([...(s.instant ?? []), ...s.tags].map(t => t.toLowerCase().trim()).filter(t => t.includes(" ")))];
+  const idWords = s.id.split("_").map(t => t.toLowerCase());
+  const eventRaw = [...new Set([...single(s.instant ?? []), ...[...single(s.tags), ...idWords].filter(t => EVENT_WORD.test(t))])];
+  const ownRaw = [...new Set([...single(s.tags), ...idWords])].filter(t => !eventRaw.includes(t) && !STOP.has(t) && !SMALL.has(t) && t.length > 2);
+  const v: Vocab = {
+    key, phrases: multi, event: new Set(eventRaw.map(stem)), own: new Set(ownRaw.map(stem)),
+    words: [...eventRaw.map(w => ({ w, event: true })), ...ownRaw.map(w => ({ w, event: false }))],
+  };
+  vocabMemo.set(s.id, v);
+  return v;
+}
+// everything the library needs embedded (primed + cached at startup)
+const libraryTexts = () => [...CUES.map(soundText), ...CUES.flatMap(s => vocabOf(s).words.map(x => x.w))];
+async function primeSemantic(why: string): Promise<string> {
+  if (!embedder) { semanticFallback("MiniLM not loaded"); return "MiniLM unavailable: word-overlap fallback"; }
+  const t0 = Date.now();
+  const r = await embeds.prime(libraryTexts());
+  return `${why}: ${CUES.length} sounds + their words embedded (${r.cached} from cache, ${r.computed} computed, ${Date.now() - t0} ms) → ${r.file}`;
+}
+
+// per sound: cosine of the rolling window vs the sound text (or the word-overlap fallback), plus the normalised feature
+async function semanticScores(text: string, prevLines: string[]): Promise<Map<string, { cos: number; f: number }>> {
+  const m = new Map<string, { cos: number; f: number }>();
+  const norm01 = (c: number) => Math.max(0, Math.min(1, (c - PARAMS.semLo) / (PARAMS.semHi - PARAMS.semLo)));
+  const win = embedder ? await embeds.windowVec([text, ...prevLines.slice(-2).reverse().map(lineText)]) : null;
+  if (!win) {
+    semanticFallback(embedder ? "window embedding failed" : "MiniLM not loaded");
+    const A = content(text);
+    for (const s of CUES) { const B = content(soundText(s)); const c = A.size && B.size ? [...A].filter(w => B.has(w)).length / Math.sqrt(A.size * B.size) : 0; m.set(s.id, { cos: c, f: Math.min(1, c * 2) }); }
+    return m;
+  }
+  for (const s of CUES) { const sv = await embeds.get(soundText(s)); const c = sv ? dot(win, sv) : 0; m.set(s.id, { cos: c, f: norm01(c) }); }
   return m;
 }
 
-function decide(text: string, now: number, tension: number, fit: number, meaning = new Map<string, number>()) {
-  const said = norm(text);
-  const words = new Set(text.split(/\s+/).map(stem));
-  const pr = prior(now);
+type Lex = { lex: number; tier: "" | "armed" | "phrase" | "event" | "own" | "nn"; word: string; pos: number; via?: string; negator?: string };
+// every (non-small) word of a phrase within a window of its length + 4, any order; returns the word positions
+function phraseAt(st: string[], p: string): number[] | null {
+  const need = p.split(/\s+/).map(stem).filter(w => w && !SMALL.has(w));
+  if (!need.length) return null;
+  for (let end = st.length - 1; end >= 0; end--) {
+    if (!need.includes(st[end])) continue;
+    const from = Math.max(0, end - need.length - 4);
+    const idx = need.map(w => { for (let k = end; k >= from; k--) if (st[k] === w) return k; return -1; });
+    if (idx.every(k => k >= 0)) return idx;
+  }
+  return null;
+}
+// word evidence for one sound in the words heard so far. A hit with no / not / never / without in the 3 words before it
+// is a NEGATED hit: it doesn't count as evidence, and if it's the strongest evidence the sound is vetoed.
+async function lexicalEvidence(text: string, s: Sound): Promise<{ best: Lex; negated: Lex | null }> {
+  const raw = text.split(/\s+/).filter(Boolean);
+  const st = raw.map(stem);
+  const v = vocabOf(s);
+  const hits: (Lex & { at: number[] })[] = [];
+  // an ARMED single word must itself be a noise or one of the sound's instant phrases (same rule as the instant path):
+  // Claude sometimes arms a bare object ("bus", "boss"), which can be said without the sound
+  const armable = (w: string) => w.trim().split(/\s+/).length > 1 || EVENT_WORD.test(w.trim().toLowerCase()) || (s.instant ?? []).includes(w.trim().toLowerCase());
+  for (const w of liveFor(s.id)) {
+    if (!armable(w) || (fitsNow && !fitsNow.has(s.id))) continue; // armed, but Claude's big picture leaves the sound out
+    const at = phraseAt(st, w); if (at) hits.push({ lex: 1, tier: "armed", word: at.map(k => raw[k]).join(" "), pos: Math.min(...at), via: `listen_for "${w}"`, at });
+  }
+  for (const p of v.phrases) { const at = phraseAt(st, p); if (at) hits.push({ lex: 1, tier: "phrase", word: at.map(k => raw[k]).join(" "), pos: Math.min(...at), via: p, at }); }
+  const nnCands: number[] = [];
+  st.forEach((w, k) => {
+    if (v.event.has(w)) hits.push({ lex: 0.85, tier: "event", word: raw[k], pos: k, at: [k] });
+    else if (v.own.has(w)) hits.push({ lex: 0.6, tier: "own", word: raw[k], pos: k, at: [k] });
+    else { const c = cleanWord(raw[k]); if (c.length > 2 && !STOP.has(c) && !SMALL.has(c)) nnCands.push(k); }
+  });
+  // PARAPHRASE: nearest library word by MiniLM (only when the model is up; the fallback is exact words only)
+  if (embedder && nnCands.length && v.words.length) {
+    for (const k of nnCands) {
+      const wv = await embeds.get(cleanWord(raw[k]));
+      if (!wv) continue;
+      let best = 0, bestW = "", bestEvent = false;
+      for (const x of v.words) { const xv = await embeds.get(x.w); if (!xv) continue; const c = dot(wv, xv); if (c > best) { best = c; bestW = x.w; bestEvent = x.event; } }
+      if (best >= PARAMS.wordNN) {
+        const val = 0.3 + 0.4 * (best - PARAMS.wordNN) / Math.max(0.05, 1 - PARAMS.wordNN);
+        hits.push({ lex: bestEvent ? val : Math.min(0.45, val), tier: "nn", word: raw[k], pos: k, via: `~${bestW} ${best.toFixed(2)}`, at: [k] });
+      }
+    }
+  }
+  // local negation: the 3 words before the cue (for a phrase: before any of its words)
+  for (const h of hits) for (const k of h.at) { const n = negatedBefore(raw, k); if (n && !h.at.includes(raw.indexOf(n))) { h.negator = n; break; } }
+  const order = (a: Lex, b: Lex) => b.lex - a.lex;
+  const ok = hits.filter(h => !h.negator).sort(order), neg = hits.filter(h => h.negator).sort(order);
+  return { best: ok[0] ?? { lex: 0, tier: "", word: "", pos: -1 }, negated: neg[0] ?? null };
+}
+
+type Ranked = {
+  s: Sound; x: number[]; p: number; pri: number; overlap: number; evidence: boolean; weak: boolean; vetoed: boolean; beat: string; live: boolean;
+  word: string; lex: Lex; sem: number; notes: string;
+};
+// THE RANKER for one sentence / partial. `implied` / `negated` come from Claude's reading of this sentence (the implied
+// path, after Claude's reply); `priorMap` lets that path use the prior as it was when the sentence was spoken.
+async function decide(text: string, now: number, tension: number, fit: number, opt: {
+  prevLines?: string[]; implied?: Map<string, Implied>; negated?: Set<string>; priorMap?: Map<string, { p: number; beat: string }>;
+} = {}) {
+  const pr = opt.priorMap ?? prior(now);
   const onTopic = state?.on_topic ?? 0.7;
-  const ranked = CUES.map(s => {
-    // How strongly the words say this sound is happening: a single word 0.5, a phrase 0.75, each extra hit +0.25,
-    // or the meaning of the sentence matching the sound's description (works for wordings nobody listed)
-    // Only EVENT words count as word evidence: a phrase, a noise (bark, ring, crash) or one of the sound's instant phrases.
-    // A bare object/place tag ("seat", "cup", "book") is a mention, not the sound happening, so it can't fire a sound by itself.
-    const hits = s.tags.filter(t => tagHit(said, t) && (t.includes(" ") || EVENT_WORD.test(t.toLowerCase()) || (s.instant ?? []).includes(t.toLowerCase())));
-    const tagShare = !hits.length ? 0 : Math.min(1, (hits.some(t => t.includes(" ")) ? 0.75 : 0.5) + 0.25 * (hits.length - 1));
-    const sem = meaning.get(s.id) ?? 0;
-    const semScore = sem >= 0.38 ? Math.min(1, sem) : 0;
-    const setupKey = STORY.keywords.some(k => words.has(stem(k)) && s.tags.some(t => stem(t) === stem(k)));
-    const liveKey = liveFor(s.id).some(w => tagHit(said, w)); // a word Claude flagged as important right now
-    const keyword = setupKey || liveKey ? 1 : 0;
-    // A word Claude told us to listen for right now is strong evidence for its sound
-    const overlap = Math.max(tagShare, semScore, liveKey ? 0.75 : 0);
+  const semMap = await semanticScores(text, opt.prevLines ?? recent);
+  const ranked: Ranked[] = [];
+  for (const s of CUES) {
+    const { best: lx, negated: nlx } = await lexicalEvidence(text, s);
     const pri = pr.get(s.id)?.p ?? 0;
-    const repeat = Date.now() - (lastPlayed.get(s.id) ?? 0) < 90_000 ? 1 : 0;
-    const x = [1, pri, overlap, keyword, 1 - Math.abs(tension - s.intensity), onTopic, repeat, state?.sound_need ?? 0.5, fit];
-    // Any word match is evidence. A WEAK one (one generic word, nothing Claude expected, e.g. "ghost stories")
-    // is not trusted on its own: Claude is asked whether it's a real event or just a mention.
-    // a sound Claude strongly expects, while the speech follows the story, counts as evidence even without its trigger word
-    const evidence = overlap > 0 || keyword > 0 || (pri >= 0.6 && fit >= FIT().low);
-    // one plain word, nothing Claude expected, meaning doesn't back it up → could be a mention
-    const weak = evidence && hits.length <= 1 && !hits.some(t => t.includes(" ")) && pri < 0.2 && !liveKey && semScore === 0;
-    return { s, x, p: sigmoid(dotW(x)), pri, overlap, evidence, weak, beat: pr.get(s.id)?.beat ?? "", live: liveKey };
-  }).sort((a, b) => b.p - a.p);
-  const best = ranked.find(r => r.evidence);
+    const imp = opt.implied?.get(s.id);
+    const claudeNeg = !!opt.negated?.has(s.id);
+    const localNeg = !!nlx && nlx.lex >= lx.lex && !imp; // the strongest word evidence is negated (and Claude didn't read it as happening)
+    const sinceMs = Date.now() - (lastPlayed.get(s.id) ?? 0);
+    const f: Features = {
+      semantic: semMap.get(s.id)?.f ?? 0,
+      lexical: lx.lex,
+      implied: imp ? imp.confidence : 0,
+      prior: pri,
+      tensionFit: 1 - Math.abs(tension - s.intensity),
+      // Claude's own reading of this very sentence (implied_now) outranks its forward-looking fits_now list
+      bigPicture: imp || !fitsNow ? 0 : fitsNow.has(s.id) ? 1 : -1,
+      veto: claudeNeg || localNeg ? 1 : 0,
+      repeat: sinceMs < 30_000 ? 1 : sinceMs < 90_000 ? 0.5 : 0,
+      offTopic: 1 - onTopic,
+    };
+    const x = toX(f);
+    const { p } = rankScore(x, W);
+    const live = lx.tier === "armed";
+    // EVIDENCE: some word evidence (exact, phrase, armed or paraphrase), Claude reading it as happening, or a sound
+    // Claude strongly expects while the speech follows the story. Semantic similarity alone is never evidence.
+    const evidence = lx.lex > 0 || !!imp || (pri >= 0.6 && fit >= FIT().low);
+    // WEAK = no strong word evidence of its own: left for Claude's reading of the sentence (implied path), not fired here
+    // A single event word is weak too once Claude has replied but its big picture doesn't list the sound (left out, or no
+    // list given): the instant path's rule for single words ("thunder" in "the thunder in that movie" needs Claude's OK)
+    const singleUnendorsed = lx.tier === "event" && !!state && !fitsNow?.has(s.id);
+    const weak = !imp && !(pri >= 0.4 && lx.lex >= 0.3) && (singleUnendorsed || !(lx.tier === "phrase" || lx.tier === "armed" || lx.tier === "event"));
+    const cos = semMap.get(s.id)?.cos ?? 0;
+    const notes = [lx.tier ? `${lx.tier} "${lx.word}"${lx.via ? ` (${lx.via})` : ""}` : "", nlx ? `negated "${nlx.word}" by "${nlx.negator}"` : "",
+      claudeNeg ? "Claude: negated" : "", imp ? `Claude implied "${imp.cue_span}" ${imp.confidence.toFixed(2)}: ${imp.reason}` : "",
+      `cos ${cos.toFixed(2)}${embedder ? "" : " (word overlap)"}`].filter(Boolean).join("; ");
+    ranked.push({ s, x, p, pri, overlap: lx.lex, evidence, weak, vetoed: f.veto > 0, beat: pr.get(s.id)?.beat ?? "", live, word: lx.word, lex: lx, sem: cos, notes });
+  }
+  ranked.sort((a, b) => b.p - a.p);
+  const best = ranked.find(r => r.evidence && !r.vetoed);
   return { ranked, best: best && best.p > TAU ? best : null as typeof best | null };
+}
+// one-line feature breakdown for every fire and every near miss (p within 0.1 of the bar)
+const NEAR_BAND = 0.1;
+function logRank(tag: "RANK" | "NEAR", r: { s: Sound; x: number[]; notes?: string }, tau: number, what: string) {
+  say(C.fast, tag, `${r.s.id} ${what}: ${breakdown(r.x, W, tau, r.notes)}`);
+}
+// near misses of one decision: unfired sounds whose p is within NEAR_BAND of the bar (at most 3, strongest first)
+function logNearMisses(ranked: Ranked[], tau: number, fired: Set<string>, where: string) {
+  if (!Number.isFinite(tau)) return;
+  for (const r of ranked.filter(r => !fired.has(r.s.id) && Math.abs(r.p - tau) <= NEAR_BAND).slice(0, 3))
+    logRank("NEAR", r, tau, `${where} not fired${r.vetoed ? " (vetoed)" : r.weak && r.p >= tau ? " (weak: left for Claude's reading)" : !r.evidence ? " (no evidence)" : ""}`);
 }
 
 // Which spoken words map to sounds in the library / to the user's keywords
@@ -831,8 +1010,8 @@ function planBlocks(s: Sound): string | null {
   const sec = PLAN[mix.arc];
   // a moment that strongly needs sound (need ≥ 0.8) may go one over the part's budget
   const extra = (state?.sound_need ?? 0) >= 0.8 ? 1 : 0;
-  if (mix.usedInArc >= budget(mix.arc) + extra) return `budget for ${mix.arc} used (${budget(mix.arc)} for a ${clock.estMin} min talk)`;
-  if (mix.sentencesSinceSfx < gap(mix.arc)) return `too soon (gap ${gap(mix.arc)} sentences in ${mix.arc})`;
+  if (!PLAN_LIMITS_OFF && mix.usedInArc >= budget(mix.arc) + extra) return `budget for ${mix.arc} used (${budget(mix.arc)} for a ${clock.estMin} min talk)`;
+  if (!PLAN_LIMITS_OFF && mix.sentencesSinceSfx < gap(mix.arc)) return `too soon (gap ${gap(mix.arc)} sentences in ${mix.arc})`;
   // Stingers wait for the climax — unless the story is clearly peaking right now (the speech wins over the plan)
   if (s.role === "stinger" && !sec.stingers && (state?.tension ?? 0) < 0.75) return `stingers saved for later (not in ${mix.arc})`;
   return null;
@@ -969,10 +1148,12 @@ function treatment(r: Cand, volScale = 1) {
   };
 }
 // FIRE HOOK (replay harness, tests): told about every sound that fires, and which path fired it
-export type FirePath = "instant" | "early" | "decide" | "arbiter" | "monitor" | "late";
+export type FirePath = "instant" | "early" | "decide" | "arbiter" | "implied" | "monitor" | "late";
 export type FireEvent = { soundId: string; word: string; path: FirePath; text: string; at: number };
 let fireHook: ((e: FireEvent) => void) | null = null;
-const PATH_OF: Record<string, FirePath> = { "PLAY INSTANT": "instant", "PLAY EARLY": "early", "PLAY": "decide", "PLAY FAST": "monitor", "PLAY LATE": "late" };
+// HEARD HOOK (eval latency): told about every partial / final transcript the moment the engine receives it
+let heardHook: ((text: string, final: boolean, at: number) => void) | null = null;
+const PATH_OF: Record<string, FirePath> = { "PLAY INSTANT": "instant", "PLAY EARLY": "early", "PLAY": "decide", "PLAY IMPLIED": "implied", "PLAY FAST": "monitor", "PLAY LATE": "late" };
 function playSound(r: Cand, word: string, text: string, tag = "PLAY", volScale = 1, path: FirePath = PATH_OF[tag] ?? "decide") {
   fireHook?.({ soundId: r.s.id, word, path, text, at: Date.now() });
   lastSound = r.s.id; lastSoundX = r.x; lastAnyPlay = Date.now();
@@ -992,7 +1173,7 @@ function playSound(r: Cand, word: string, text: string, tag = "PLAY", volScale =
 //   · an INSTANT phrase that names the sound itself ("dog barks", "gunshot"; library prep writes these once).
 // A bare noun ("my dog", "the door") is never instant. Only the last 6 words are scanned, so a sound is never
 // triggered by something said long ago: late is worse than silent.
-const instantGate = { last: 0, prevTail: [] as string[] };
+const instantGate = { last: 0, prevTail: [] as string[], vetoed: new Set<string>() };
 const REPEAT_MS = 15_000; // the same effect again within 15 s sounds like a glitch
 const usedWord = new Map<string, number>(); // stemmed trigger word → when a sound last fired on it
 const SMALL = new Set(["the", "a", "an", "my", "his", "her", "their", "our", "your", "its", "went", "off", "up", "on", "of", "to", "and", "is", "was", "are"]);
@@ -1000,8 +1181,8 @@ const SMALL = new Set(["the", "a", "an", "my", "his", "her", "their", "our", "yo
 // null until the first update (the library was built for this theme, so everything is allowed until then).
 let fitsNow: Set<string> | null = null;
 // COLD-START SEED (built from the prepared library, or its heuristic phrases, before the talk starts): per sound, the
-// single-word instant phrases that exactly match the sound's own label / id words or tags. Used only while fitsNow is
-// still null, so the first relevant sentence of a cold run can fire before Claude's first reply. Multi-word instant
+// single-word instant phrases that exactly match the sound's own label / id words or tags. Used only before Claude's first reply (fitsNow and state still null),
+// so the first relevant sentence of a cold run can fire before Claude answers. Multi-word instant
 // phrases never needed fitsNow.
 const coldSeed = new Map<string, Set<string>>();
 function seedColdStart(): string {
@@ -1016,21 +1197,21 @@ function seedColdStart(): string {
   }
   return parts.join(" | ") || "(no strong phrases in this library)";
 }
-function instantScan(text: string, lagMs: number, arrived: number): boolean {
+// `final`: the finished sentence (its last word is final too, so it needs no second sighting; see the stability check)
+function instantScan(text: string, lagMs: number, arrived: number, final = false): boolean {
   const now = Date.now();
   if (now - instantGate.last < 1500) return false; // sounds don't pile up ("a gunshot cracked" = one event, not gunshot + glass crack)
   // LOOSER MATCHING: the last 8 words; a phrase's words may be up to 4 words apart, in any order
   // ("engines roared" ~ "the engines are already roaring", "doorbell rang" ~ "the doorbell finally rang")
-  const tailWords = text.split(/\s+/).slice(-8).map(stem).filter(Boolean);
-  const near = (phrase: string) => {
-    const need = phrase.split(/\s+/).map(stem).filter(w => w && !SMALL.has(w));
-    if (!need.length) return false;
-    for (let end = tailWords.length - 1; end >= 0; end--) {
-      if (!need.includes(tailWords[end])) continue;
-      const win = tailWords.slice(Math.max(0, end - need.length - 4), end + 1);
-      if (need.every(w => win.includes(w))) return true;
-    }
-    return false;
+  const allWords = text.split(/\s+/).filter(Boolean);
+  const off = Math.max(0, allWords.length - 8);
+  const tailWords = allWords.slice(off).map(stem);
+  const near = (phrase: string) => !!phraseAt(tailWords, phrase);
+  // LOCAL NEGATION VETO: "there was no thunder", "her heart wasn't beating": a negator in the 3 words before the cue
+  const negationOf = (phrase: string): string | null => {
+    const at = phraseAt(tailWords, phrase);
+    for (const k of at ?? []) { const n = negatedBefore(allWords, off + k); if (n) return n; }
+    return null;
   };
   const hits: { s: Sound; x: number[]; pr: any; armed?: string; hitPhrase: string; hitWords: string[]; rank: number }[] = [];
   for (const s of CUES) {
@@ -1038,7 +1219,8 @@ function instantScan(text: string, lagMs: number, arrived: number): boolean {
     // a single ARMED word must itself be a noise ("thunder", "bang") or one of the sound's instant phrases; a bare
     // object ("elevator", "door") can be mentioned without the sound ("the elevator at my gym is broken")
     const armable = (w: string) => w.trim().split(/\s+/).length > 1 || EVENT_WORD.test(w.trim().toLowerCase()) || (s.instant ?? []).includes(w.trim().toLowerCase());
-    const armed = liveFor(s.id).find(w => armable(w) && near(w));
+    // Claude's lists can disagree (a phrase armed for a sound its big picture leaves out): the big picture wins
+    const armed = fitsNow && !fitsNow.has(s.id) ? undefined : liveFor(s.id).find(w => armable(w) && near(w));
     const named = armed ? undefined : (s.instant ?? []).find(p => near(p));
     // Only a SINGLE word needs the big picture's blessing ("thunder" in "the thunder in that movie"); a phrase that
     // names the sound happening ("thunder crashed", "doorbell rang") fires on its own. Clearly unrelated speech
@@ -1049,21 +1231,33 @@ function instantScan(text: string, lagMs: number, arrived: number): boolean {
     // ("the PHONE rang" → phone_ring yes; "the castle bells rang" → phone_ring no)
     if (single) {
       const w0 = stem(named!.trim());
-      const ownOther = [...s.id.split("_"), ...(s.description ?? "").split(/\s+/)].map(stem).filter(w => w && w !== w0 && !SMALL.has(w));
+      // (content words only: "in" from "a person screaming in terror" must not back "movies with screaming in them")
+      const ownOther = [...s.id.split("_"), ...(s.description ?? "").split(/\s+/)].map(stem).filter(w => w && w !== w0 && !SMALL.has(w) && !STOP.has(w) && w.length > 2);
       const backed = ownOther.some(w => tailWords.includes(w));
-      // COLD START: until Claude's first big-picture list arrives, a single word seeded from the library itself
+      // COLD START: until Claude's first reply (and its big-picture list) arrives, a single word seeded from the library itself
       // (it IS one of the sound's own label words / tags) counts as approved
-      const seededOk = !fitsNow && (coldSeed.get(s.id)?.has(named!.trim().toLowerCase()) ?? false);
+      // (the seed covers the cold start only: once Claude has replied, a reply without fits_now doesn't keep it on)
+      const seededOk = !fitsNow && !state && (coldSeed.get(s.id)?.has(named!.trim().toLowerCase()) ?? false);
       if ((!backed && !seededOk && (!fitsNow || !fitsNow.has(s.id))) || (state?.sound_need ?? 0.5) < 0.2) continue;
     }
     if (!armed && !named) continue;
+    const negator = negationOf((armed ?? named)!);
+    if (negator) {
+      if (!instantGate.vetoed.has(s.id)) say(C.fast, "RANK", `${s.id} instant VETOED: "${negator}" negates "${armed ?? named}" (local negation)`);
+      instantGate.vetoed.add(s.id); continue; // logged once per sentence
+    }
     // ONE SPOKEN WORD = ONE SOUND: "glass shattered" must not fire both glass_break and plate_crash
     const hitWords = ((armed ?? named)!).split(/\s+/).map(stem).filter(w => w && !SMALL.has(w));
     if (hitWords.some(w => now - (usedWord.get(w) ?? 0) < 4000)) continue;
     if (s.role === "stinger" && planBlocks(s)) continue; // stingers still wait for their moment
     const pr = prior(index + 1).get(s.id);
-    const x = [1, pr?.p ?? 0, 1, 1, 1 - Math.abs((state?.tension ?? 0.3) - s.intensity), state?.on_topic ?? 0.7, 0, state?.sound_need ?? 0.5, 1];
     const hitPhrase = (armed ?? named)!;
+    const sinceMs = now - (lastPlayed.get(s.id) ?? 0);
+    const x = toX({
+      semantic: 0, lexical: armed || hitPhrase.trim().includes(" ") ? 1 : 0.85, implied: 0, prior: pr?.p ?? 0,
+      tensionFit: 1 - Math.abs((state?.tension ?? 0.3) - s.intensity), bigPicture: !fitsNow ? 0 : fitsNow.has(s.id) ? 1 : -1,
+      veto: 0, repeat: sinceMs < 30_000 ? 1 : sinceMs < 90_000 ? 0.5 : 0, offTopic: 1 - (state?.on_topic ?? 0.7),
+    });
     // OWNERSHIP: is the heard word part of what this sound IS (its own id / planner description), not just something Claude
     // armed or a scraped clip's tag? ("creak" belongs to floorboard_creak, not to a door slam whose clip happens to carry that tag)
     const own = new Set([...s.id.split("_"), ...(s.description ?? "").split(/\s+/)].map(stem).filter(Boolean));
@@ -1074,13 +1268,16 @@ function instantScan(text: string, lagMs: number, arrived: number): boolean {
   const lastWord = tailWords[tailWords.length - 1];
   const prevTail = instantGate.prevTail;
   instantGate.prevTail = tailWords;
-  const stable = hits.filter(h => h.hitWords.length > 1 || h.hitWords[0] !== lastWord || prevTail.includes(h.hitWords[0]));
+  // a single word that is the newest word of a PARTIAL must be seen twice (speech-to-text revises the last word);
+  // in the final sentence it is settled, so the last word of a sentence can fire too
+  const stable = hits.filter(h => final || h.hitWords.length > 1 || h.hitWords[0] !== lastWord || prevTail.includes(h.hitWords[0]));
   if (!stable.length) return false;
   const { s, x, pr, armed, hitPhrase, hitWords } = stable.sort((a, b) => b.rank - a.rank)[0];
   instantGate.last = now;
   for (const w of hitWords) usedWord.set(w, now);
   // prominence follows confidence: armed (Claude expected it) full, name-only a little softer
   playSound({ s, x, p: armed ? 0.95 : 0.85, live: !!armed, beat: pr?.beat ?? "" }, hitPhrase, text, "PLAY INSTANT", armed ? 1 : 0.85);
+  logRank("RANK", { s, x, notes: `RULE instant${final ? " (final transcript)" : ""}: ${armed ? `armed "${hitPhrase}" (Claude listen_for)` : `names the sound "${hitPhrase}"`}, sem not computed on this path` }, currentTau().tauNow, "FIRED instant");
   early.played.push({ id: s.id, x });
   const ms = lagMs + (Date.now() - arrived);
   lat.early.push(ms);
@@ -1094,6 +1291,7 @@ function instantScan(text: string, lagMs: number, arrived: number): boolean {
 const early = { played: [] as { id: string; x: number[] }[], busy: false, lastWords: 0, t0: 0 };
 async function handlePartial(text: string, lagMs = 0) {
   const arrived = Date.now();
+  heardHook?.(text, false, arrived);
   duck(); // words are coming in: dip the beds so the voice stays clear
   monitor?.watch(text); // fast lane: named sounds the library doesn't have (background, never waited on)
   if (instantScan(text, lagMs, arrived)) return;
@@ -1105,8 +1303,8 @@ async function handlePartial(text: string, lagMs = 0) {
     const { tauNow } = currentTau();
     if (tauNow === Infinity) return;
     const cf = await contextFit(text, recent);
-    const d = decide(text, index + 1, state.tension, Math.max(cf.fitPrediction, cf.fitStory), await soundMeaning(text));
-    const c = d.ranked.filter(r => r.evidence && !early.played.some(e => e.id === r.s.id));
+    const d = await decide(text, index + 1, state.tension, Math.max(cf.fitPrediction, cf.fitStory));
+    const c = d.ranked.filter(r => r.evidence && !r.vetoed && !early.played.some(e => e.id === r.s.id));
     // fire early when the words confirm a prediction, or when one sound is clearly named (phrase / live keyword)
     if (c.length !== 1 || c[0].weak || c[0].p <= tauNow || planBlocks(c[0].s)) return;
     if (!cf.confirmed && !(c[0].overlap >= 0.75 || c[0].live)) return;
@@ -1115,6 +1313,7 @@ async function handlePartial(text: string, lagMs = 0) {
     if (!word) return; // nothing in the words names it: the sentence-level decision handles it
     say(C.fast, "FIT", `"${text}" confirms "${cf.bestBeat}" (${f2(cf.fitPrediction)}) — firing before the sentence ends`);
     playSound(c[0], word, text, "PLAY EARLY");
+    logRank("RANK", c[0], tauNow, "FIRED early");
     lat.early.push(lagMs + (Date.now() - arrived));
     say(C.fast, "LATENCY", `early sound fired ${lagMs + (Date.now() - arrived)} ms after you said "${word}" (speech-to-text ${lagMs} ms + decision ${Date.now() - arrived} ms)`);
     early.played.push({ id: c[0].s.id, x: c[0].x });
@@ -1143,6 +1342,10 @@ async function handle(text: string, arrived = Date.now()) {
   if (progress() > 1 && !overtimeWarned) { overtimeWarned = true; say(C.music, "TIME", `past the ${clock.estMin} min estimate. Type /time N to extend, or the sound will wind down.`); }
   say(C.heard, "HEARD", text);
   const slot = index + 1;
+  const priorAtStart = prior(slot); // the implied path (after Claude's reply) scores with the prior as it was now
+  // LAST-WORD GAP: the instant path runs on the final transcript too (deduped against what the partials already fired)
+  instantScan(text, sttLag, arrived, true);
+  instantGate.vetoed.clear();
   say(C.fast, "MAP", mapWords(text));
   // What Claude anticipated before this sentence (taken before a play consumes it) — scored against its hindsight later
   const anticipated = [...prior(slot).entries()].filter(([, v]) => v.p >= 0.4).map(([id]) => id);
@@ -1159,9 +1362,9 @@ async function handle(text: string, arrived = Date.now()) {
   say(C.fast, "FIT", `matches prediction ${f2(cf.fitPrediction)}${cf.bestBeat ? ` ("${cf.bestBeat}")` : ""} | follows story ${f2(cf.fitStory)}` +
     (cf.confirmed ? " → PREDICTION CONFIRMED" : cf.insert ? " → looks like a RANDOM INSERT" : ""));
   // FAST: score every sound against these words + everything Claude still expects
-  const meaning = await soundMeaning(text);
-  const d = decide(text, slot, state?.tension ?? 0.3, Math.max(cf.fitPrediction, cf.fitStory), meaning);
-  say(C.fast, "FAST", d.ranked.slice(0, 3).map(r => `${r.s.id} p=${f2(r.p)} (claude ${f2(r.pri)}, words ${f2(r.overlap)})`).join(" | "));
+  const fitNow = Math.max(cf.fitPrediction, cf.fitStory);
+  const d = await decide(text, slot, state?.tension ?? 0.3, fitNow);
+  say(C.fast, "FAST", d.ranked.slice(0, 3).map(r => `${r.s.id} p=${f2(r.p)} (claude ${f2(r.pri)}, words ${f2(r.overlap)}, sem ${f2(r.sem)})`).join(" | "));
   // Clearly unrelated speech (< 0.3) gets no sound effects; somewhat off-topic raises the bar
   const { onTopic, need, tauNow } = currentTau();
   // Sounds already fired while you were talking (streaming) count for this sentence; don't play them twice
@@ -1174,7 +1377,13 @@ async function handle(text: string, arrived = Date.now()) {
   // Every sound whose words appear is offered (top 4), even if the fast loop scores it low:
   // Claude sees the whole sentence and may know better (e.g. "thunder crashed" before "door").
   // A random insert never triggers sound, however well its words match
-  const contenders = tauNow === Infinity || cf.insert || already.length ? [] : d.ranked.filter(r => r.evidence && !already.some(a => a.id === r.s.id)).slice(0, 4);
+  // Vetoed sounds (negated / metaphor) are out. WEAK ones (only an object word or a paraphrase, nothing Claude expected) are
+  // not fired or arbitrated here: they wait for Claude's reading of this sentence (implied_now, in the update_story reply
+  // that is made for every sentence anyway), which fires them if the story means them (see impliedPath).
+  const pool = tauNow === Infinity || cf.insert || already.length ? [] : d.ranked.filter(r => r.evidence && !r.vetoed && !already.some(a => a.id === r.s.id));
+  const contenders = pool.filter(r => !r.weak).slice(0, 4);
+  const deferred = pool.filter(r => r.weak).slice(0, 3);
+  if (deferred.length) say(C.fast, "DEFER", `${deferred.map(r => `${r.s.id} (p ${f2(r.p)}, ${r.lex.tier || "prior"} "${r.word}")`).join(", ")} → weak alone, left for Claude's reading of the sentence`);
   let picks: { r: typeof d.ranked[number]; word: string }[] = [];
   let claudeSaid = ""; // Claude's reason when it checked this sentence
   let arbiterChose = false; // the picks came from the arbiter (Claude answered in time)
@@ -1184,7 +1393,7 @@ async function handle(text: string, arrived = Date.now()) {
     picks = [{ r: contenders[0], word: triggerWord(text, contenders[0].s)?.word ?? "" }];
   } else if (contenders.length >= 2 && !contenders[0].weak && contenders[0].p > tauNow && contenders[0].p - contenders[1].p >= 0.2) {
     picks = [{ r: contenders[0], word: triggerWord(text, contenders[0].s)?.word ?? "" }]; // clear leader: no round trip
-  } else if (contenders.length >= 2 || (contenders.length === 1 && contenders[0].p > tauNow * 0.5)) {
+  } else if (contenders.length >= 2 && contenders[0].p > tauNow * 0.5) {
     const cands = contenders.slice(0, 4).map(r => ({ id: r.s.id, p: r.p, word: triggerWord(text, r.s)?.word ?? "?" }));
     const why = cands.length > 1 ? `${cands.length} sounds match` : contenders[0].weak ? "weak match only" : "words match but the prediction isn't confirmed";
     say(C.slow, "ASK", `${why} (${cands.map(c => `${c.id} on "${c.word}"`).join(", ")}) → asking Claude to check the context`);
@@ -1213,8 +1422,11 @@ async function handle(text: string, arrived = Date.now()) {
     const blocked = planBlocks(r.s);
     if (blocked) { lastBlock = `${r.s.id} fits, but ${blocked}`; continue; }
     played.push(r.s.id);
-    playSound(r, word, text, "PLAY", 1, arbiterChose ? "arbiter" : "decide");
+    playSound(r, word || (r.lex.tier && r.lex.tier !== "nn" ? r.word : ""), text, "PLAY", 1, arbiterChose ? "arbiter" : "decide");
+    logRank("RANK", r, tauNow, `FIRED ${arbiterChose ? "arbiter" : "decide"}`);
   }
+  logNearMisses(d.ranked, tauNow, new Set(played), "decide");
+  sentenceInfo.set(slot, { text, at: Date.now(), prevLines: [...recent], prior: priorAtStart, fired: new Set(played), tension: state?.tension ?? 0.3, fit: fitNow });
   const sound = played.join(" + ");
   const decideMs = Date.now() - arrived;
   if (!claudeSaid) lat.fast.push(decideMs);
@@ -1242,7 +1454,7 @@ async function handle(text: string, arrived = Date.now()) {
   recent.push(`[${index}] ${text}`); if (recent.length > 8) recent.shift();
   if (!cfInsert) { active.lines.push(text); if (active.lines.length > 6) active.lines.shift(); heardQueue.push(text); topUp(""); } // what was just said drives the next scrape round, without waiting for Claude's prediction
   const i = index;
-  const job = predictNext3([...recent], i, state).then(r => {
+  const job = predictNext3([...recent], i, state).then(async r => {
     // stale only if a NEWER reply has already been applied (lastTracked moves only when a reply is applied)
     if (!r || i <= lastTracked) return;
     // THREADS (Claude's verdict): resume a paused thread, start a new one, or keep the active one
@@ -1311,8 +1523,41 @@ async function handle(text: string, arrived = Date.now()) {
     if (onThread) setArc(r.state.arc);
     if (onThread) vote("music", r.state.mood);
     if (onThread) vote("ambience", r.state.setting);
+    await impliedPath(i, r);
   }).catch(e => { engineErrors++; console.error(`[claude] applying the predictNext3 reply for [${i}] failed: ${(e as Error)?.stack ?? e}`); });
   inFlight.add(job); job.finally(() => inFlight.delete(job));
+}
+// IMPLIED PATH — "adaptively listening": when Claude's reading of sentence i lands, every sound it says that sentence
+// implies (implied_now) is scored by the ranker with that confidence, and fires if the confidence reaches impliedMin,
+// neither Claude (negated) nor the local negation check vetoes it, it clears the bar and the reply isn't too late.
+// No keyword is needed. What fired is logged with the full feature breakdown; so is each near miss.
+const sentenceInfo = new Map<number, { text: string; at: number; prevLines: string[]; prior: Map<string, { p: number; beat: string }>; fired: Set<string>; tension: number; fit: number }>();
+async function impliedPath(i: number, r: { implied: Implied[]; negated: string[] }) {
+  const info = sentenceInfo.get(i);
+  for (const k of [...sentenceInfo.keys()]) if (k < i - 3) sentenceInfo.delete(k);
+  if (!info) return;
+  const negated = new Set(r.negated);
+  const regret = [...info.fired].filter(id => negated.has(id));
+  if (negated.size) say(C.slow, "RANK", `Claude: [${i}] mentions but does not play ${[...negated].join(", ")}${regret.length ? ` (already FIRED ${regret.join(", ")}: a false fire)` : ""}`);
+  const implied = new Map(r.implied.filter(x => !negated.has(x.sound_id)).map(x => [x.sound_id, x] as const)); // never in both lists
+  if (!r.implied.length) return;
+  say(C.slow, "IMPLIED", `[${i}] Claude reads: ${r.implied.map(x => `${x.sound_id} "${x.cue_span}" ${f2(x.confidence)} (${x.reason})`).join("; ")}`);
+  if (!implied.size) return;
+  const lateMs = Date.now() - info.at;
+  const tooLate = index - i > 1 || lateMs > PARAMS.impliedMaxLateMs ? `too late (${lateMs} ms after the sentence, ${index - i} sentence(s) on)` : "";
+  const d = await decide(info.text, i, state?.tension ?? info.tension, info.fit, { prevLines: info.prevLines, implied, negated, priorMap: info.prior });
+  const { tauNow } = currentTau();
+  for (const rk of d.ranked) {
+    const imp = implied.get(rk.s.id);
+    if (!imp) continue;
+    if (info.fired.has(rk.s.id)) { say(C.slow, "RANK", `${rk.s.id} implied by Claude, already fired in [${i}]`); continue; }
+    const why = imp.confidence < PARAMS.impliedMin ? `confidence ${f2(imp.confidence)} < ${PARAMS.impliedMin}` : rk.vetoed ? "vetoed"
+      : !(rk.p >= tauNow) ? "below the bar" : info.fired.size >= 2 ? "2 sounds already in this sentence" : tooLate || planBlocks(rk.s) || "";
+    if (why) { logRank(Math.abs(rk.p - tauNow) <= NEAR_BAND || rk.p >= tauNow ? "NEAR" : "RANK", rk, tauNow, `implied, not fired: ${why}`); continue; }
+    info.fired.add(rk.s.id);
+    playSound(rk, imp.cue_span, info.text, "PLAY IMPLIED", 1, "implied");
+    logRank("RANK", rk, tauNow, `FIRED implied (${lateMs} ms after the sentence ended)`);
+  }
 }
 // background Claude predictions still running (the replay harness waits for them before its summary)
 const inFlight = new Set<Promise<unknown>>();
@@ -1489,7 +1734,10 @@ async function startup() {
   let prepLate = false;
   const [prep] = await Promise.all([
     withDeadline(prepareLibrary().catch(e => `prep crashed (${(e as Error).message}), using the library's own tags`).then(r => {
-      if (prepLate) console.log(`[prep] arrived late (${r}); cold-start phrases now: ${seedColdStart()}`);
+      if (prepLate) {
+        console.log(`[prep] arrived late (${r}); cold-start phrases now: ${seedColdStart()}`);
+        primeSemantic("[SEMANTIC] re-indexed after the late prep").then(m => console.log(m), e => console.error(`[SEMANTIC] re-index failed: ${(e as Error).message}`));
+      }
       return r;
     }), PREP_TIMEOUT_MS + 1500, () => { prepLate = true; return "prep TIMED OUT, using the library's own tags (it may still land during the talk)"; }),
     withDeadline(loadEmbedder().then(() => true), EMBEDDER_TIMEOUT_MS, () => false).then(done =>
@@ -1500,10 +1748,12 @@ async function startup() {
   const prepFailed = /fail|TIMED OUT|nothing|crashed/.test(prep);
   console.log(`${prepFailed ? "[prep] " : ""}Sound library: ${LIBRARY.length} sounds from ${existsSync(LIBRARY_FILE) ? LIBRARY_FILE : "the built-in demo"} → ${prep}\n  planner metadata (length / softness / attack / tail / emphasis) on ${withMeta}/${sfxLib.length} effects${withMeta < sfxLib.length ? " (the rest use the measured clip + defaults)" : ""}`);
   console.log(`Cold-start phrases (fire before Claude's first reply): ${seedColdStart()}`);
+  console.log(await primeSemantic("[SEMANTIC] MiniLM is the primary path").catch(e => `[SEMANTIC] index FAILED (${(e as Error).message}), embedding on demand`));
   console.log(`Sound plan for a ${clock.estMin} min talk${clock.speed !== 1 ? ` (test clock ${clock.speed}x)` : ""}:`);
   console.table(Object.fromEntries(ARCS.map(a => [a, { ...PLAN[a], sounds: budget(a) }])));
-  console.log(learnedLoaded ? `Weights: ${WEIGHTS_FILE} defaults + learned ${LEARNED_FILE} (LEARN_PERSIST=1, clamped to ±2× defaults)`
-    : `Weights: ${WEIGHTS_FILE} defaults (read-only)${LEARN_PERSIST ? `; what this run learns is saved to ${LEARNED_FILE}` : "; nothing learned is kept (LEARN_PERSIST=1 to keep it)"}`);
+  console.log(learnedLoaded ? `Weights: ${weightsNote} defaults + learned ${LEARNED_FILE} (LEARN_PERSIST=1, online learning on, clamped to ±2× defaults)`
+    : `Weights: ${weightsNote} (read-only)${LEARN_PERSIST ? `; online learning ON, saved to ${LEARNED_FILE}` : "; online learning OFF (LEARN_PERSIST=1 turns it on)"}`);
+  console.log(`Ranker: ${FEATS.map((f, k) => `${f} ${W[k]}`).join(", ")} | τ ${STORY.density} ${f2(TAU)} | semantic ${PARAMS.semLo}..${PARAMS.semHi}, word NN ≥ ${PARAMS.wordNN}, implied ≥ ${PARAMS.impliedMin} within ${PARAMS.impliedMaxLateMs} ms`);
 }
 
 function applyPreset(preset: any) {
@@ -1707,12 +1957,33 @@ export const engine = {
   /** resolves when every queued sentence is handled and every background Claude prediction has landed */
   async drain() { for (let k = 0; k < 50; k++) { await chain; if (!inFlight.size) { await chain; if (!inFlight.size) return; } await Promise.allSettled([...inFlight]); } },
   onFire(fn: ((e: FireEvent) => void) | null) { fireHook = fn; },
+  onHeard(fn: ((text: string, final: boolean, at: number) => void) | null) { heardHook = fn; },
   errors: () => engineErrors,
   start() { clock.startedAt = Date.now(); active.story = STORY.summary; if (!threads.includes(active)) threads.push(active); vote("music", MOODS[0]); },
   printTimeline,
   /** what /end does with the weights: writes weights.learned.json only when LEARN_PERSIST=1 */
   saveWeights,
   library: () => ({ file: existsSync(LIBRARY_FILE) ? LIBRARY_FILE : "built-in demo", sounds: LIBRARY.length, cues: CUES.map(s => s.id) }),
+  /** threshold tuning (scripts/tuneSemantic.ts): per sound, the rolling-window cosine, the exact lexical tier, and the best
+   *  near-synonym cosine of any spoken word that is NOT an exact library word (whatever the current wordNN threshold) */
+  async probe(text: string, prevLines: string[] = []) {
+    const sem = await semanticScores(text, prevLines);
+    const raw = text.split(/\s+/).filter(Boolean);
+    const out: { id: string; cos: number; lexTier: string; nn: { word: string; via: string; cos: number } }[] = [];
+    for (const s of CUES) {
+      const v = vocabOf(s);
+      let nn = { word: "", via: "", cos: 0 };
+      for (const w of raw) {
+        const c = cleanWord(w);
+        if (v.event.has(stem(w)) || v.own.has(stem(w)) || c.length <= 2 || STOP.has(c) || SMALL.has(c)) continue;
+        const wv = await embeds.get(c);
+        if (wv) for (const x of v.words) { const xv = await embeds.get(x.w); if (xv) { const d = dot(wv, xv); if (d > nn.cos) nn = { word: c, via: x.w, cos: d }; } }
+      }
+      const exact = (await lexicalEvidence(text, s)).best;
+      out.push({ id: s.id, cos: sem.get(s.id)?.cos ?? 0, lexTier: exact.tier === "nn" ? "" : exact.tier, nn });
+    }
+    return out;
+  },
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

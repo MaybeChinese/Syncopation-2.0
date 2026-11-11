@@ -1,0 +1,14 @@
+# c_cupfinal: sports (a school cup final in a storm). HELD OUT: not used to tune anything.
+[00:00.0] My little brother plays goalkeeper for the school team, and Saturday was the cup final.
+[00:05.0] {L:car_engine@engine} Dad started the engine before sunrise and we drove an hour to the stadium.
+[00:10.5] {P:wind@snapping} Up in the stands the flags were snapping and our hats kept flying off.
+[00:15.5] {L:crowd_cheer@cheered} When the teams walked out, the whole crowd cheered and stamped their feet.
+[00:20.5] For the first half nothing much happened and both sides looked nervous.
+[00:25.5] {P:thunder@open} Right after halftime the sky split open right above the pitch.
+[00:30.5] {P:rain@drenched} Within seconds everyone was drenched and the grass turned to mud.
+[00:35.5] {T:glass_break@glass} Their striker had a shot that could break glass, my dad said.
+[00:40.5] {P:crowd_cheer@erupted} Then my brother dove left and tipped the penalty around the post, and the stands erupted.
+[00:47.0] {T:heartbeat@beating} Mom said her heart wasn't beating at all during the shootout.
+[00:52.0] {L:running@ran} When the final whistle blew we ran down to the fence to hug him.
+[00:57.0] {P:water_splash@cooler} His teammates emptied the whole drinks cooler over his head.
+[01:02.0] We got pizza on the way home and he fell asleep holding his medal.

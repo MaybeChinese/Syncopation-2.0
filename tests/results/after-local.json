@@ -1,0 +1,960 @@
+{
+  "label": "after-local",
+  "mode": "local-only (CLAUDE_MOCK=tests/fixtures/claude-mock-eval.json)",
+  "rev": "cf41dc2+dirty",
+  "date": "2026-11-11T06:18:36.629Z",
+  "library": "tests/fixtures/eval-library.json",
+  "prepCache": "tests/fixtures/eval-library.prepared.json",
+  "stories": [
+    {
+      "name": "a_cabin",
+      "counts": {
+        "fires": 1,
+        "correct": 1,
+        "L": 3,
+        "Lhit": 1,
+        "P": 5,
+        "Phit": 0,
+        "T": 2,
+        "Tfired": 0,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 1,
+        "literalRecall": 0.3333333333333333,
+        "paraphraseRecall": 0,
+        "trapFalseFireRate": 0,
+        "noneFires": 0,
+        "medianLatencyMs": 1038
+      },
+      "latencies": [
+        1038
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "Last winter my cousin Jonah and I rented a tiny cabin deep in the pine forest.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "We lit the stove and the logs crackled while we unpacked our bags.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "fire_crackle"
+              ],
+              "cue": "crackled",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 2,
+          "text": "Somewhere above the roof a bird kept asking who, who, who into the dark.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "owl"
+              ],
+              "cue": "who",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 3,
+          "text": "Jonah joked that there were no wolves out here, only bored raccoons.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "wolf_howl"
+              ],
+              "cue": "wolves",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 4,
+          "text": "Then the gale picked up and the pines bent and moaned around the cabin.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "wind"
+              ],
+              "cue": "gale",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 5,
+          "text": "Just after midnight there was a slow knocking at the front door.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "knock"
+              ],
+              "cue": "knocking",
+              "fired": true,
+              "by": "knock/instant",
+              "latencyMs": 1038
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "knock",
+              "path": "instant",
+              "word": "knock",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 6,
+          "text": "Neither of us moved, and Jonah whispered that it was probably just a branch.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 7,
+          "text": "The handle turned by itself and the old door groaned slowly inward.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "door_creak"
+              ],
+              "cue": "groaned",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 8,
+          "text": "Something padded closer across the floorboards toward the stove.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "footsteps"
+              ],
+              "cue": "padded",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 9,
+          "text": "Jonah screamed so loudly that he dropped the lantern on the rug.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "scream"
+              ],
+              "cue": "screamed",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 10,
+          "text": "There was no thunder that night, just a terrible silence outside.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "thunder",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 11,
+          "text": "I yanked the door shut behind us so hard the whole wall shook.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "door_slam"
+              ],
+              "cue": "shut",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 12,
+          "text": "In the morning we laughed about it, but neither of us ever went back.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [
+        "[7] door_creak",
+        "[11] door_slam"
+      ],
+      "claudeCalls": 14,
+      "claudeByLabel": {
+        "planWholeSpeech": 1,
+        "predictNext3": 13
+      },
+      "claudeFailures": 0,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 5,
+          "word": "knock",
+          "soundId": "knock",
+          "path": "instant",
+          "msSinceStart": 27842
+        }
+      ],
+      "rankLog": [
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 4 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] fire_crackle (p 0.86, event \"crackled\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[PLAY INSTANT] knock on \"knock\", merged +3.7 dB vs music, soften 0.43 (low-pass 12430 Hz), room 0.84, fade in 30 / out 376 ms  (p 0.85, 1/2 in rising)",
+        "[RANK] knock FIRED instant: p 0.48 (z -0.08, τ 0.46) = bias -4.00 lex 0.85→+3.82 tension 1.00→+0.50 offtopic 0.20→-0.40 | RULE instant: names the sound \"knock\", sem not computed on this path",
+        "[NEAR] door_creak decide not fired: p 0.44 (z -0.24, τ 0.46) = bias -4.00 sem 0.48→+0.96 lex 0.60→+2.70 tension 1.00→+0.50 offtopic 0.20→-0.40 | own \"door.\"; cos 0.33",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] door_creak (p 0.69, own \"door\"), door_slam (p 0.40, own \"door\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] door_slam decide not fired: p 0.40 (z -0.42, τ 0.46) = bias -4.00 sem 0.47→+0.93 lex 0.60→+2.70 tension 0.70→+0.35 offtopic 0.20→-0.40 | own \"door\"; cos 0.33",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] scream (p 0.80, event \"screamed\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] door_slam (p 0.40, own \"door\"), door_creak (p 0.23, own \"door\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] door_slam decide not fired (weak: left for Claude's reading): p 0.40 (z -0.40, τ 0.34) = bias -4.00 sem 0.47→+0.95 lex 0.60→+2.70 tension 0.70→+0.35 offtopic 0.20→-0.40 | own \"door\"; cos 0.33",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values"
+      ]
+    },
+    {
+      "name": "b_commute",
+      "counts": {
+        "fires": 3,
+        "correct": 3,
+        "L": 4,
+        "Lhit": 3,
+        "P": 5,
+        "Phit": 0,
+        "T": 4,
+        "Tfired": 0,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 1,
+        "literalRecall": 0.75,
+        "paraphraseRecall": 0,
+        "trapFalseFireRate": 0,
+        "noneFires": 0,
+        "medianLatencyMs": 7
+      },
+      "latencies": [
+        17,
+        7,
+        0
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "Monday started like every other week, with too little sleep and too much coffee.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "At six thirty my phone rang on the nightstand and I nearly knocked it over.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "phone_ring"
+              ],
+              "cue": "rang",
+              "fired": true,
+              "by": "phone_ring/early",
+              "latencyMs": 17
+            },
+            {
+              "kind": "T",
+              "ids": [
+                "knock"
+              ],
+              "cue": "knocked",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "phone_ring",
+              "path": "early",
+              "word": "phone",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 2,
+          "text": "Halfway to the bus stop I stepped right into a deep puddle and soaked my shoes.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "water_splash"
+              ],
+              "cue": "puddle",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 3,
+          "text": "The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "dog_bark"
+              ],
+              "cue": "yapping",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 4,
+          "text": "A delivery van revved hard and pulled out right in front of me.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "car_engine"
+              ],
+              "cue": "revved",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 5,
+          "text": "My boss had promised a round of thunderous applause for whoever finished the report first.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "thunderous",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            },
+            {
+              "kind": "T",
+              "ids": [
+                "crowd_cheer"
+              ],
+              "cue": "applause",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 6,
+          "text": "I spent the whole ride answering emails and pretending to be awake.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 7,
+          "text": "When I got off the bus, heavy rain was pouring down on the street.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "rain"
+              ],
+              "cue": "rain",
+              "fired": true,
+              "by": "rain/early",
+              "latencyMs": 7
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "rain",
+              "path": "early",
+              "word": "rain",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 8,
+          "text": "I started running for the office doors with my bag over my head.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "running"
+              ],
+              "cue": "running",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 9,
+          "text": "Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "glass_break"
+              ],
+              "cue": "pieces",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 10,
+          "text": "At lunch my coworker said she hates horror movies with screaming in them.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "scream"
+              ],
+              "cue": "screaming",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 11,
+          "text": "All afternoon the clock on the wall was ticking louder than my keyboard.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "clock_tick"
+              ],
+              "cue": "ticking",
+              "fired": true,
+              "by": "clock_tick/instant",
+              "latencyMs": 0
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "clock_tick",
+              "path": "instant",
+              "word": "clock ticking",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 12,
+          "text": "When my boss finally called my name, I could feel my pulse pounding in my ears.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "heartbeat"
+              ],
+              "cue": "pounding",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 13,
+          "text": "In the end she only wanted to say the report was fine and I could go home.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [
+        "[4] car_engine",
+        "[12] heartbeat"
+      ],
+      "claudeCalls": 15,
+      "claudeByLabel": {
+        "planWholeSpeech": 1,
+        "predictNext3": 14
+      },
+      "claudeFailures": 0,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 1,
+          "word": "phone",
+          "soundId": "phone_ring",
+          "path": "early",
+          "msSinceStart": 6302
+        },
+        {
+          "sentenceIdx": 7,
+          "word": "rain",
+          "soundId": "rain",
+          "path": "early",
+          "msSinceStart": 40306
+        },
+        {
+          "sentenceIdx": 11,
+          "word": "clock ticking",
+          "soundId": "clock_tick",
+          "path": "instant",
+          "msSinceStart": 62057
+        }
+      ],
+      "rankLog": [
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 4 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[PLAY EARLY] phone_ring on \"phone\", in front +4.1 dB vs music, soften 0.44 (low-pass 12138 Hz), room 0.85, fade in 31 / out 390 ms  (p 0.82, 1/2 in rising)",
+        "[RANK] phone_ring FIRED early: p 0.82 (z +1.49, τ 0.46) = bias -4.00 sem 0.44→+0.89 lex 1.00→+4.50 tension 1.00→+0.50 offtopic 0.20→-0.40 | phrase \"phone rang\" (phone ringing); cos 0.33",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] car_engine (p 0.23, own \"revved\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] crowd_cheer (p 0.46, event \"applause\"), thunder (p 0.27, nn \"thunderous\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] crowd_cheer decide not fired (weak: left for Claude's reading): p 0.46 (z -0.16, τ 0.41) = bias -4.00 sem 0.01→+0.02 lex 0.85→+3.82 tension 0.80→+0.40 offtopic 0.20→-0.40 | event \"applause\"; cos 0.26",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[PLAY EARLY] rain on \"rain\", in front +4.1 dB vs music, soften 0.71 (low-pass 7074 Hz), room 1.07, fade in 69 / out 830 ms  (p 0.91, 2/2 in rising)",
+        "[RANK] rain FIRED early: p 0.91 (z +2.26, τ 0.32) = bias -4.00 sem 0.86→+1.71 lex 1.00→+4.50 tension 0.90→+0.45 offtopic 0.20→-0.40 | phrase \"rain\" (it's raining); cos 0.39",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] door_creak (p 0.23, own \"doors\"), running (p 0.22, own \"running\"), door_slam (p 0.21, own \"doors\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[PLAY INSTANT] clock_tick on \"clock ticking\", merged +3.5 dB vs music, soften 0.63 (low-pass 8401 Hz), room 1.00, fade in 55 / out 667 ms  (p 0.85, 3/2 in rising)",
+        "[RANK] clock_tick FIRED instant: p 0.61 (z +0.45, τ 0.46) = bias -4.00 lex 1.00→+4.50 tension 0.70→+0.35 offtopic 0.20→-0.40 | RULE instant: names the sound \"clock ticking\", sem not computed on this path",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] heartbeat (p 0.33, own \"pulse\"), door_slam (p 0.11, nn \"pounding\"), phone_ring (p 0.06, own \"called\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values"
+      ]
+    },
+    {
+      "name": "c_cupfinal",
+      "counts": {
+        "fires": 2,
+        "correct": 1,
+        "L": 3,
+        "Lhit": 1,
+        "P": 5,
+        "Phit": 0,
+        "T": 2,
+        "Tfired": 1,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 0.5,
+        "literalRecall": 0.3333333333333333,
+        "paraphraseRecall": 0,
+        "trapFalseFireRate": 0.5,
+        "noneFires": 0,
+        "medianLatencyMs": 263
+      },
+      "latencies": [
+        263
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "My little brother plays goalkeeper for the school team, and Saturday was the cup final.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "Dad started the engine before sunrise and we drove an hour to the stadium.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "car_engine"
+              ],
+              "cue": "engine",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 2,
+          "text": "Up in the stands the flags were snapping and our hats kept flying off.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "wind"
+              ],
+              "cue": "snapping",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 3,
+          "text": "When the teams walked out, the whole crowd cheered and stamped their feet.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "crowd_cheer"
+              ],
+              "cue": "cheered",
+              "fired": true,
+              "by": "crowd_cheer/instant",
+              "latencyMs": 263
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "crowd_cheer",
+              "path": "instant",
+              "word": "cheer",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 4,
+          "text": "For the first half nothing much happened and both sides looked nervous.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 5,
+          "text": "Right after halftime the sky split open right above the pitch.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "open",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 6,
+          "text": "Within seconds everyone was drenched and the grass turned to mud.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "rain"
+              ],
+              "cue": "drenched",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 7,
+          "text": "Their striker had a shot that could break glass, my dad said.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "glass_break"
+              ],
+              "cue": "glass",
+              "fired": true,
+              "by": "glass_break/instant",
+              "latencyMs": 0
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "glass_break",
+              "path": "instant",
+              "word": "breaking glass",
+              "ok": false
+            }
+          ],
+          "correct": 0
+        },
+        {
+          "idx": 8,
+          "text": "Then my brother dove left and tipped the penalty around the post, and the stands erupted.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "crowd_cheer"
+              ],
+              "cue": "erupted",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 9,
+          "text": "Mom said her heart wasn't beating at all during the shootout.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "heartbeat"
+              ],
+              "cue": "beating",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 10,
+          "text": "When the final whistle blew we ran down to the fence to hug him.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "running"
+              ],
+              "cue": "ran",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 11,
+          "text": "His teammates emptied the whole drinks cooler over his head.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "water_splash"
+              ],
+              "cue": "cooler",
+              "fired": false,
+              "by": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 12,
+          "text": "We got pizza on the way home and he fell asleep holding his medal.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [],
+      "claudeCalls": 14,
+      "claudeByLabel": {
+        "planWholeSpeech": 1,
+        "predictNext3": 13
+      },
+      "claudeFailures": 0,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 3,
+          "word": "cheer",
+          "soundId": "crowd_cheer",
+          "path": "instant",
+          "msSinceStart": 17852
+        },
+        {
+          "sentenceIdx": 7,
+          "word": "breaking glass",
+          "soundId": "glass_break",
+          "path": "instant",
+          "msSinceStart": 37564
+        }
+      ],
+      "rankLog": [
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 4 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] car_engine (p 0.23, own \"engine\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[PLAY INSTANT] crowd_cheer on \"cheer\", merged +3.9 dB vs music, soften 0.55 (low-pass 9804 Hz), room 0.94, fade in 44 / out 539 ms  (p 0.85, 1/2 in rising)",
+        "[RANK] crowd_cheer FIRED instant: p 0.46 (z -0.18, τ 0.46) = bias -4.00 lex 0.85→+3.82 tension 0.80→+0.40 offtopic 0.20→-0.40 | RULE instant: names the sound \"cheer\", sem not computed on this path",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] water_splash (p 0.14, nn \"drenched\"), rain (p 0.12, nn \"drenched\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[PLAY INSTANT] glass_break on \"breaking glass\", in front +4.2 dB vs music, soften 0.30, room 0.74, fade in 19 / out 246 ms  (p 0.85, 2/2 in rising)",
+        "[RANK] glass_break FIRED instant: p 0.61 (z +0.45, τ 0.46) = bias -4.00 lex 1.00→+4.50 tension 0.70→+0.35 offtopic 0.20→-0.40 | RULE instant: names the sound \"breaking glass\", sem not computed on this path",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[RANK] heartbeat instant VETOED: \"wasn't\" negates \"beating heart\" (local negation)",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[DEFER] wind (p 0.28, own \"whistle\"), running (p 0.22, own \"ran\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values",
+        "[CLAUDE] reply left out scene, focus — kept the previous values"
+      ]
+    }
+  ],
+  "total": {
+    "counts": {
+      "fires": 6,
+      "correct": 5,
+      "L": 10,
+      "Lhit": 5,
+      "P": 15,
+      "Phit": 0,
+      "T": 8,
+      "Tfired": 1,
+      "noneSentences": 9,
+      "noneFires": 0
+    },
+    "metrics": {
+      "precision": 0.8333333333333334,
+      "literalRecall": 0.5,
+      "paraphraseRecall": 0,
+      "trapFalseFireRate": 0.125,
+      "noneFires": 0,
+      "medianLatencyMs": 17
+    },
+    "claudeCalls": 43
+  }
+}

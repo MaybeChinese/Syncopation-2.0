@@ -1,0 +1,77 @@
+// lib/ranker.ts — the sound ranker: one transparent logistic score per sound, p(play) = sigmoid(w · x).
+//
+// Every feature is 0..1 (big picture is -1 / 0 / +1) and every weight is hand-set and documented in docs/RANKING.md;
+// weights.json holds the same numbers (read-only defaults). A sound fires when p ≥ τ (the density's threshold, moved
+// by predict.ts's currentTau for off-topic / low-need moments). breakdown() prints what each feature contributed, so a
+// fire or a near miss can be read off one log line.
+//
+// Pure functions only (no engine state), so the scoring can be checked in isolation.
+
+export const FEATS = ["bias", "semantic", "lexical", "implied", "claude prior", "tension fit", "big picture", "veto", "repeat", "off-topic"] as const;
+export type Feature = typeof FEATS[number];
+
+// Hand-set defaults (see docs/RANKING.md for the reasoning behind each number). τ = 0.5 means z = w · x ≥ 0.
+export const DEFAULT_W: number[] = [-4.0, 2.0, 4.5, 7.0, 2.5, 0.5, 1.5, -8.0, -4.0, -2.0];
+export const DEFAULT_TAU = { subtle: 0.65, normal: 0.5, expressive: 0.4 };
+// Local thresholds of the semantic layers (tuned on the a_cabin + b_commute stories, checked on held-out c_cupfinal)
+export const DEFAULT_PARAMS = {
+  semLo: 0.26,       // window cosine at or below this = no semantic evidence (feature 0)
+  semHi: 0.41,       // window cosine at or above this = full semantic evidence (feature 1)
+  wordNN: 0.65,      // paraphrase layer: a spoken word counts as a near-synonym of a sound word at cosine ≥ this
+  impliedMin: 0.6,   // Claude implied_now confidence needed before an implied sound may fire
+  impliedMaxLateMs: 6000, // an implied sound fires only if Claude's reply lands within this long after the sentence ended
+};
+export type Params = typeof DEFAULT_PARAMS;
+
+export type Features = {
+  semantic: number;  // rolling-window MiniLM similarity to the sound, normalised by semLo / semHi
+  lexical: number;   // word evidence: 1 phrase / armed, 0.85 event word, 0.6 own word, 0.3..0.7 paraphrase (near-synonym)
+  implied: number;   // Claude implied_now confidence for this sound in this sentence (0 until Claude's reply)
+  prior: number;     // Claude's slot prior (it expected this sound in the coming moments)
+  tensionFit: number;// 1 - |scene tension - sound intensity|
+  bigPicture: number;// +1 in Claude's fits_now, -1 left out of it, 0 unknown (cold start) or not applicable
+  veto: number;      // 1 = negated / metaphor (Claude's negated, or no/not/never/without within 3 words before the cue)
+  repeat: number;    // 1 = played < 30 s ago, 0.5 = < 90 s ago
+  offTopic: number;  // 1 - Claude's on_topic
+};
+
+export const toX = (f: Features): number[] =>
+  [1, f.semantic, f.lexical, f.implied, f.prior, f.tensionFit, f.bigPicture, f.veto, f.repeat, f.offTopic];
+
+const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
+export function score(x: number[], W: number[]): { z: number; p: number } {
+  const z = x.reduce((a, v, i) => a + v * (W[i] ?? 0), 0);
+  return { z, p: sigmoid(z) };
+}
+
+const SHORT: Record<Feature, string> = {
+  bias: "bias", semantic: "sem", lexical: "lex", implied: "implied", "claude prior": "prior", "tension fit": "tension",
+  "big picture": "fits", veto: "VETO", repeat: "repeat", "off-topic": "offtopic",
+};
+const sgn = (v: number) => (v >= 0 ? "+" : "") + v.toFixed(2);
+/** `p 0.62 (z +0.49, τ 0.50) = bias -4.00 lex 0.85→+3.83 sem 0.40→+0.80 …` (zero terms left out) */
+export function breakdown(x: number[], W: number[], tau: number, notes = ""): string {
+  const { z, p } = score(x, W);
+  const terms = FEATS.map((f, i) => ({ f, v: x[i], c: x[i] * (W[i] ?? 0) }))
+    .filter(t => t.f === "bias" || Math.abs(t.c) >= 0.005)
+    .map(t => (t.f === "bias" ? `bias ${sgn(t.c)}` : `${SHORT[t.f]} ${t.v.toFixed(2)}→${sgn(t.c)}`));
+  return `p ${p.toFixed(2)} (z ${sgn(z)}, τ ${Number.isFinite(tau) ? tau.toFixed(2) : "∞"}) = ${terms.join(" ")}${notes ? ` | ${notes}` : ""}`;
+}
+
+// LOCAL NEGATION: "there was no thunder", "it wasn't raining", "without a sound". Checked in the 3 words before the cue.
+const NEGATORS = new Set(["no", "not", "never", "without", "nor", "none", "nobody", "nothing", "neither"]);
+const isNegator = (w: string) => { const c = w.toLowerCase().replace(/[^a-z']/g, ""); return NEGATORS.has(c) || /n't$/.test(c) || c === "cannot"; };
+/** the negating word, if one of the `span` words before position `pos` negates (positions are word indexes) */
+export function negatedBefore(words: string[], pos: number, span = 3): string | null {
+  for (let k = Math.max(0, pos - span); k < pos; k++) if (isNegator(words[k] ?? "")) return words[k];
+  return null;
+}
+
+// Weights file: { W, feats, tau, params }. Anything that doesn't match the feature list falls back to the defaults.
+export function parseWeights(raw: any): { W: number[]; tau: typeof DEFAULT_TAU; params: Params; ok: boolean } {
+  const okW = Array.isArray(raw?.W) && raw.W.length === FEATS.length && raw.W.every((v: any) => typeof v === "number" && Number.isFinite(v))
+    && Array.isArray(raw?.feats) && raw.feats.join("|") === FEATS.join("|");
+  const tau = { ...DEFAULT_TAU, ...(raw?.tau && typeof raw.tau === "object" ? raw.tau : {}) };
+  const params = { ...DEFAULT_PARAMS, ...(raw?.params && typeof raw.params === "object" ? raw.params : {}) };
+  return { W: okW ? [...raw.W] : [...DEFAULT_W], tau, params, ok: okW };
+}

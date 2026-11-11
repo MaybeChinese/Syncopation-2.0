@@ -1,0 +1,15 @@
+# b_commute: everyday (a bad Monday commute). Tuning set.
+[00:00.0] Monday started like every other week, with too little sleep and too much coffee.
+[00:05.0] {L:phone_ring@rang, T:knock@knocked} At six thirty my phone rang on the nightstand and I nearly knocked it over.
+[00:11.0] {P:water_splash@puddle} Halfway to the bus stop I stepped right into a deep puddle and soaked my shoes.
+[00:16.5] {P:dog_bark@yapping} The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.
+[00:22.5] {P:car_engine@revved} A delivery van revved hard and pulled out right in front of me.
+[00:27.5] {T:thunder@thunderous, T:crowd_cheer@applause} My boss had promised a round of thunderous applause for whoever finished the report first.
+[00:33.5] I spent the whole ride answering emails and pretending to be awake.
+[00:38.5] {L:rain@rain} When I got off the bus, heavy rain was pouring down on the street.
+[00:43.5] {L:running@running} I started running for the office doors with my bag over my head.
+[00:48.5] {P:glass_break@pieces} Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.
+[00:55.0] {T:scream@screaming} At lunch my coworker said she hates horror movies with screaming in them.
+[01:00.0] {L:clock_tick@ticking} All afternoon the clock on the wall was ticking louder than my keyboard.
+[01:05.0] {P:heartbeat@pounding} When my boss finally called my name, I could feel my pulse pounding in my ears.
+[01:10.5] In the end she only wanted to say the report was fine and I could go home.

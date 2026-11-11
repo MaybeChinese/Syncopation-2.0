@@ -1,0 +1,14 @@
+# a_cabin: spooky. Tuning set.
+[00:00.0] Last winter my cousin Jonah and I rented a tiny cabin deep in the pine forest.
+[00:05.0] {L:fire_crackle@crackled} We lit the stove and the logs crackled while we unpacked our bags.
+[00:10.0] {P:owl@who} Somewhere above the roof a bird kept asking who, who, who into the dark.
+[00:15.0] {T:wolf_howl@wolves} Jonah joked that there were no wolves out here, only bored raccoons.
+[00:20.0] {P:wind@gale} Then the gale picked up and the pines bent and moaned around the cabin.
+[00:25.0] {L:knock@knocking} Just after midnight there was a slow knocking at the front door.
+[00:30.0] Neither of us moved, and Jonah whispered that it was probably just a branch.
+[00:35.0] {P:door_creak@groaned} The handle turned by itself and the old door groaned slowly inward.
+[00:40.5] {P:footsteps@padded} Something padded closer across the floorboards toward the stove.
+[00:45.5] {L:scream@screamed} Jonah screamed so loudly that he dropped the lantern on the rug.
+[00:51.0] {T:thunder@thunder} There was no thunder that night, just a terrible silence outside.
+[00:56.0] {P:door_slam@shut} I yanked the door shut behind us so hard the whole wall shook.
+[01:01.0] In the morning we laughed about it, but neither of us ever went back.

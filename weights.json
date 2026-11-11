@@ -1,25 +1,8 @@
 {
-  "W": [
-    -2.8425568533845462,
-    1.6403252115105689,
-    5.408529799284391,
-    0.540284748045009,
-    -1.3928323023294338,
-    -1.9228269099336355,
-    1.122638452571364,
-    -0.8955011760271125,
-    -0.3947351847155807
-  ],
-  "feats": [
-    "bias",
-    "claude",
-    "words",
-    "keyword",
-    "tension fit",
-    "on-topic",
-    "repeat",
-    "need",
-    "context fit"
-  ],
-  "updated": "2026-10-25T10:43:05.502Z"
+  "_doc": "Ranker defaults (read-only). p(play) = sigmoid(sum W[i] * x[i]) over feats; fire when p >= tau[density] (moved by currentTau for off-topic / low-need moments). Every number is explained in docs/RANKING.md. Online learning is OFF unless LEARN_PERSIST=1 (then it writes weights.learned.json, never this file).",
+  "feats": ["bias", "semantic", "lexical", "implied", "claude prior", "tension fit", "big picture", "veto", "repeat", "off-topic"],
+  "W": [-4.0, 2.0, 4.5, 7.0, 2.5, 0.5, 1.5, -8.0, -4.0, -2.0],
+  "tau": { "subtle": 0.65, "normal": 0.5, "expressive": 0.4 },
+  "params": { "semLo": 0.26, "semHi": 0.41, "wordNN": 0.65, "impliedMin": 0.6, "impliedMaxLateMs": 6000 },
+  "updated": "2026-11-10"
 }

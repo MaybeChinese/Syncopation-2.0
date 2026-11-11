@@ -6,6 +6,8 @@
 //   · returns a typed result or throws a typed ClaudeError; logClaudeError() prints one clear, rate-limited line
 //   · request bodies are sent as given, so prompt caching (cache_control) works exactly as before
 //   · CLAUDE_MOCK=<fixture.json> answers offline with canned tool outputs keyed by tool name (see tests/fixtures/claude-mock.json)
+//   · CLAUDE_RECORD=<file.jsonl> appends every live forced-tool reply ({tool, input, ms}) so a run can be replayed offline
+//     (scripts/eval.ts turns a recording into a CLAUDE_MOCK fixture)
 //
 // Uses only fetch (no node: imports at load time) so convex/lib/planner.ts can share it.
 
@@ -206,11 +208,26 @@ async function callOnce(body: object, opts: ClaudeCallOpts): Promise<ClaudeResul
 
 /** Forced tool call: returns the tool's input, or throws ClaudeError("no_tool"). */
 export async function callTool<T = any>(body: object, opts: ClaudeCallOpts): Promise<ClaudeToolResult<T>> {
-  const r = await callClaude(body, opts);
+  let r: ClaudeResult;
+  try { r = await callClaude(body, opts); } catch (e) {
+    // failures are recorded too, so a replayed recording stays aligned call for call
+    if (process.env.CLAUDE_RECORD && !process.env.CLAUDE_MOCK)
+      await record({ tool: (body as any)?.tool_choice?.name ?? `_${opts.label}`, error: e instanceof ClaudeError ? e.kind : "other", status: e instanceof ClaudeError ? e.status : undefined });
+    throw e;
+  }
   const input = r.data?.content?.find((b: any) => b.type === "tool_use")?.input;
   if (input === undefined || input === null)
     throw new ClaudeError("no_tool", opts.label, `reply had no tool call (stop_reason ${r.stopReason || "?"})`, undefined, r.attempts);
+  if (process.env.CLAUDE_RECORD && !r.mocked) await record({ tool: (body as any)?.tool_choice?.name ?? `_${opts.label}`, input, ms: r.ms });
   return { ...r, input };
+}
+
+async function record(entry: object) {
+  try {
+    const fsName = "node:fs"; // same trick as the mock: no node:fs in bundles that never record
+    const fs: any = await import(fsName);
+    fs.appendFileSync(process.env.CLAUDE_RECORD!, JSON.stringify(entry) + "\n");
+  } catch { /* recording is best-effort, never breaks a call */ }
 }
 
 // ---------- logging ----------

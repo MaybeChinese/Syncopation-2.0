@@ -1,0 +1,26 @@
+{
+  "_comment": "CLAUDE_MOCK fixture for the LOCAL-ONLY eval (npm run eval -- --local). Claude is replaced by a neutral, content-free reader: it never arms words, never implies or negates a sound, predicts nothing and gives no big-picture list, and the arbiter always 'times out' (529), so the engine falls back to its strongest local match. Whatever fires comes from the local layers (instant phrases, lexical/paraphrase, MiniLM, local negation). The library prep is not mocked: it comes from the frozen tests/fixtures/eval-library.prepared.json.",
+  "_preflight": { "_text": "ok" },
+  "plan": {
+    "setup": { "music": 0.3, "ambience": 0.4, "sfxBudget": 3, "stingers": false, "gap": 0 },
+    "rising": { "music": 0.45, "ambience": 0.4, "sfxBudget": 3, "stingers": false, "gap": 0 },
+    "climax": { "music": 0.7, "ambience": 0.3, "sfxBudget": 3, "stingers": true, "gap": 0 },
+    "falling": { "music": 0.4, "ambience": 0.4, "sfxBudget": 2, "stingers": false, "gap": 0 },
+    "resolution": { "music": 0.2, "ambience": 0.3, "sfxBudget": 1, "stingers": false, "gap": 0 }
+  },
+  "update_story": {
+    "_delayMs": 1500,
+    "implied_now": [],
+    "negated": [],
+    "state": {
+      "scene": "", "setting": "none", "tension": 0.5, "arc": "rising", "mood": "uneasy", "on_topic": 0.8, "last_sound": "none",
+      "listen_for": [], "sound_need": 0.6, "focus": "", "focus_changed": false, "continues_story": 1, "current_story": "",
+      "adopt_new_story": false, "thread": "t1", "space": "room", "fx_blend": 0.5
+    },
+    "slots": [
+      { "offset": 1, "beat": "", "sounds": [] }, { "offset": 2, "beat": "", "sounds": [] }, { "offset": 3, "beat": "", "sounds": [] },
+      { "offset": 4, "beat": "", "sounds": [] }, { "offset": 5, "beat": "", "sounds": [] }
+    ]
+  },
+  "choose": { "_error": 529, "_message": "mocked: arbiter unavailable in the local-only eval" }
+}

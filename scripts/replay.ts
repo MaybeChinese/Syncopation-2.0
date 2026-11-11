@@ -4,6 +4,7 @@
 //   CLAUDE_MOCK=tests/fixtures/claude-mock.json npm run replay      offline, canned Claude answers
 //   npm run replay -- --demo                        the built-in demo library instead of public/library.json
 //   npm run replay -- --story <file> --library <library.json> --rate 2 --setup <setup.json> --quiet
+//   npm run replay -- --trace                       also one JSON line per partial transcript the engine receives (eval latency)
 //
 // Each sentence goes through the same path as `npm run type -- --stream`: partial transcripts word by word
 // (instant + early paths), then the final sentence (decide + arbiter paths, Claude's background prediction).
@@ -83,6 +84,10 @@ async function run(): Promise<number> {
     out(JSON.stringify(f));
   });
 
+  // --trace: when each partial transcript reached the engine (scripts/eval.ts measures cue word → fire from these)
+  if (has("trace")) (engine as any).onHeard?.((text: string, final: boolean, at: number) => {
+    if (!final) out(JSON.stringify({ heard: text, sentenceIdx: Math.max(feeding, 0), msSinceStart: at - startedAt }));
+  });
   engine.start();
   startedAt = Date.now();
   for (const l of story) {

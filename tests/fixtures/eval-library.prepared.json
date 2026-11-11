@@ -1,0 +1,474 @@
+{
+  "key": "v4[[\"door_creak\",\"sfx\",[\"door\",\"creak\",\"creaking\",\"creaky door\"],\"an old wooden door creaking slowly open\"],[\"door_slam\",\"sfx\",[\"door\",\"slam\",\"slamming\",\"door slam\"],\"a heavy door slammed shut\"],[\"knock\",\"sfx\",[\"knock\",\"knocking\",\"knock on door\"],\"knuckles knocking on a wooden door\"],[\"thunder\",\"sfx\",[\"thunder\",\"thunderclap\",\"storm\",\"lightning\"],\"a loud crack of thunder during a storm\"],[\"rain\",\"sfx\",[\"rain\",\"raining\",\"rainfall\",\"rainstorm\"],\"heavy rain falling on a roof and windows\"],[\"wind\",\"sfx\",[\"wind\",\"windy\",\"gust\",\"howling wind\"],\"strong wind gusting and whistling\"],[\"footsteps\",\"sfx\",[\"footsteps\",\"steps\",\"walking\",\"footstep\"],\"slow footsteps on a wooden floor\"],[\"running\",\"sfx\",[\"running\",\"run\",\"sprint\",\"running feet\"],\"someone running fast, quick heavy steps\"],[\"glass_break\",\"sfx\",[\"glass\",\"break\",\"breaking glass\",\"smash\"],\"a pane of glass breaking and falling\"],[\"scream\",\"sfx\",[\"scream\",\"screaming\",\"shriek\"],\"a person screaming in terror\"],[\"wolf_howl\",\"sfx\",[\"wolf\",\"howl\",\"howling\",\"wolf howl\"],\"a lone wolf howling in the distance\"],[\"dog_bark\",\"sfx\",[\"dog\",\"bark\",\"barking\",\"dog bark\"],\"a dog barking loudly\"],[\"heartbeat\",\"sfx\",[\"heartbeat\",\"heart\",\"beating heart\",\"heart beating\"],\"a slow heavy heartbeat thumping\"],[\"clock_tick\",\"sfx\",[\"clock\",\"tick\",\"ticking\",\"clock ticking\"],\"a clock ticking steadily in a quiet room\"],[\"fire_crackle\",\"sfx\",[\"fire\",\"crackle\",\"crackling\",\"campfire\",\"fireplace\"],\"wood crackling and popping in a fire\"],[\"car_engine\",\"sfx\",[\"car\",\"engine\",\"motor\",\"car engine\"],\"a car engine starting and idling\"],[\"phone_ring\",\"sfx\",[\"phone\",\"ring\",\"ringing\",\"phone ringing\",\"ringtone\"],\"a phone ringing\"],[\"crowd_cheer\",\"sfx\",[\"crowd\",\"cheer\",\"cheering\",\"applause\"],\"a big crowd cheering and clapping\"],[\"water_splash\",\"sfx\",[\"water\",\"splash\",\"splashing\"],\"water splashing\"],[\"owl\",\"sfx\",[\"owl\",\"hoot\",\"hooting\"],\"an owl hooting at night\"]]",
+  "library": [
+    {
+      "id": "door_creak",
+      "tags": [
+        "door",
+        "creak",
+        "creaking",
+        "creaky door",
+        "creaks",
+        "door creaks",
+        "slowly opens",
+        "creaking open"
+      ],
+      "intensity": 0.5,
+      "role": "sfx",
+      "description": "an old wooden door creaking slowly open",
+      "files": [],
+      "emphasis": 0.2,
+      "softness": 0.4,
+      "instant": [
+        "creaking",
+        "creaks",
+        "creak"
+      ]
+    },
+    {
+      "id": "door_slam",
+      "tags": [
+        "door",
+        "slam",
+        "slamming",
+        "door slam",
+        "slammed",
+        "slams",
+        "slammed shut",
+        "door slams",
+        "slamming the door"
+      ],
+      "intensity": 0.8,
+      "role": "sfx",
+      "description": "a heavy door slammed shut",
+      "files": [],
+      "emphasis": 0.5,
+      "softness": 0,
+      "instant": [
+        "slams shut",
+        "door slams",
+        "slammed the door",
+        "slam",
+        "slamming",
+        "slammed",
+        "slams"
+      ]
+    },
+    {
+      "id": "knock",
+      "tags": [
+        "knock",
+        "knocking",
+        "knock on door",
+        "knocks",
+        "knocked",
+        "knock on the door"
+      ],
+      "intensity": 0.5,
+      "role": "sfx",
+      "description": "knuckles knocking on a wooden door",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.2,
+      "instant": [
+        "knocks on the door",
+        "knocking on the door",
+        "knock knock",
+        "knock",
+        "knocking",
+        "knocks",
+        "knocked"
+      ]
+    },
+    {
+      "id": "thunder",
+      "tags": [
+        "thunder",
+        "thunderclap",
+        "storm",
+        "lightning",
+        "thunder crashed"
+      ],
+      "intensity": 0.9,
+      "role": "sfx",
+      "description": "a loud crack of thunder during a storm",
+      "files": [],
+      "emphasis": 0.5,
+      "softness": 0.3,
+      "instant": [
+        "thunder cracks",
+        "thunder rumbles",
+        "thunderclap",
+        "thunder"
+      ]
+    },
+    {
+      "id": "rain",
+      "tags": [
+        "rain",
+        "raining",
+        "rainfall",
+        "rainstorm",
+        "downpour",
+        "pouring rain"
+      ],
+      "intensity": 0.4,
+      "role": "sfx",
+      "description": "heavy rain falling on a roof and windows",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.9,
+      "instant": [
+        "rain falls",
+        "it's raining",
+        "rain pours down"
+      ]
+    },
+    {
+      "id": "wind",
+      "tags": [
+        "wind",
+        "windy",
+        "gust",
+        "howling wind",
+        "gusting",
+        "whistling"
+      ],
+      "intensity": 0.5,
+      "role": "sfx",
+      "description": "strong wind gusting and whistling",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.7,
+      "instant": [
+        "wind howls",
+        "wind gusts",
+        "gusts of wind"
+      ]
+    },
+    {
+      "id": "footsteps",
+      "tags": [
+        "footsteps",
+        "steps",
+        "walking",
+        "footstep",
+        "footsteps approach"
+      ],
+      "intensity": 0.4,
+      "role": "sfx",
+      "description": "slow footsteps on a wooden floor",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.5,
+      "instant": [
+        "footsteps approach",
+        "footsteps echo"
+      ]
+    },
+    {
+      "id": "running",
+      "tags": [
+        "running",
+        "run",
+        "sprint",
+        "running feet",
+        "sprinting",
+        "ran",
+        "racing"
+      ],
+      "intensity": 0.6,
+      "role": "sfx",
+      "description": "someone running fast, quick heavy steps",
+      "files": [],
+      "emphasis": 0.5,
+      "softness": 0.2,
+      "instant": [
+        "sprints off",
+        "running footsteps"
+      ]
+    },
+    {
+      "id": "glass_break",
+      "tags": [
+        "glass",
+        "break",
+        "breaking glass",
+        "smash",
+        "broke",
+        "breaking",
+        "shattered",
+        "smashed",
+        "window shattered"
+      ],
+      "intensity": 0.8,
+      "role": "sfx",
+      "description": "a pane of glass breaking and falling",
+      "files": [],
+      "emphasis": 0.6,
+      "softness": 0,
+      "instant": [
+        "glass shatters",
+        "glass breaks",
+        "window smashes",
+        "smash",
+        "shattered",
+        "smashed"
+      ]
+    },
+    {
+      "id": "scream",
+      "tags": [
+        "scream",
+        "screaming",
+        "shriek",
+        "screamed",
+        "shrieked",
+        "shrieking"
+      ],
+      "intensity": 0.95,
+      "role": "sfx",
+      "description": "a person screaming in terror",
+      "files": [],
+      "emphasis": 0.7,
+      "softness": 0.1,
+      "instant": [
+        "screams",
+        "she screamed",
+        "he screamed",
+        "shrieks",
+        "scream",
+        "screaming",
+        "screamed"
+      ]
+    },
+    {
+      "id": "wolf_howl",
+      "tags": [
+        "wolf",
+        "howl",
+        "howling",
+        "wolf howl",
+        "wolves"
+      ],
+      "intensity": 0.6,
+      "role": "sfx",
+      "description": "a lone wolf howling in the distance",
+      "files": [],
+      "emphasis": 0.4,
+      "softness": 0.6,
+      "instant": [
+        "wolf howls",
+        "wolf howling",
+        "howl",
+        "howling"
+      ]
+    },
+    {
+      "id": "dog_bark",
+      "tags": [
+        "dog",
+        "bark",
+        "barking",
+        "dog bark",
+        "barks",
+        "woof"
+      ],
+      "intensity": 0.6,
+      "role": "sfx",
+      "description": "a dog barking loudly",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.1,
+      "instant": [
+        "dog barks",
+        "dog barking",
+        "barking",
+        "bark",
+        "barks"
+      ]
+    },
+    {
+      "id": "heartbeat",
+      "tags": [
+        "heartbeat",
+        "heart",
+        "beating heart",
+        "heart beating",
+        "heart pounding",
+        "pulse",
+        "heart racing"
+      ],
+      "intensity": 0.5,
+      "role": "sfx",
+      "description": "a slow heavy heartbeat thumping",
+      "files": [],
+      "emphasis": 0.5,
+      "softness": 0.4,
+      "instant": [
+        "heartbeat thumping",
+        "heart pounding"
+      ]
+    },
+    {
+      "id": "clock_tick",
+      "tags": [
+        "clock",
+        "tick",
+        "ticking",
+        "clock ticking",
+        "tick tock"
+      ],
+      "intensity": 0.2,
+      "role": "sfx",
+      "description": "a clock ticking steadily in a quiet room",
+      "files": [],
+      "emphasis": 0.2,
+      "softness": 0.6,
+      "instant": [
+        "clock ticks",
+        "clock ticking"
+      ]
+    },
+    {
+      "id": "fire_crackle",
+      "tags": [
+        "fire",
+        "crackle",
+        "crackling",
+        "campfire",
+        "fireplace",
+        "logs popping"
+      ],
+      "intensity": 0.3,
+      "role": "sfx",
+      "description": "wood crackling and popping in a fire",
+      "files": [],
+      "emphasis": 0.2,
+      "softness": 0.8,
+      "instant": [
+        "fire crackles",
+        "wood crackling",
+        "crackle",
+        "crackling"
+      ]
+    },
+    {
+      "id": "car_engine",
+      "tags": [
+        "car",
+        "engine",
+        "motor",
+        "car engine",
+        "starts the car",
+        "engine roars",
+        "revving"
+      ],
+      "intensity": 0.5,
+      "role": "sfx",
+      "description": "a car engine starting and idling",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.4,
+      "instant": [
+        "engine starts",
+        "car engine starting",
+        "engine roars"
+      ]
+    },
+    {
+      "id": "phone_ring",
+      "tags": [
+        "phone",
+        "ring",
+        "ringing",
+        "phone ringing",
+        "ringtone",
+        "phone rings",
+        "calls"
+      ],
+      "intensity": 0.5,
+      "role": "sfx",
+      "description": "a phone ringing",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.3,
+      "instant": [
+        "phone rings",
+        "phone ringing",
+        "ringtone",
+        "ring",
+        "ringing"
+      ]
+    },
+    {
+      "id": "crowd_cheer",
+      "tags": [
+        "crowd",
+        "cheer",
+        "cheering",
+        "applause",
+        "clapping",
+        "cheers"
+      ],
+      "intensity": 0.7,
+      "role": "sfx",
+      "description": "a big crowd cheering and clapping",
+      "files": [],
+      "emphasis": 0.4,
+      "softness": 0.5,
+      "instant": [
+        "crowd cheers",
+        "crowd cheering",
+        "applause",
+        "cheer",
+        "cheering",
+        "clapping",
+        "cheers"
+      ]
+    },
+    {
+      "id": "water_splash",
+      "tags": [
+        "water",
+        "splash",
+        "splashing",
+        "splashed",
+        "dove in",
+        "plunge"
+      ],
+      "intensity": 0.5,
+      "role": "sfx",
+      "description": "water splashing",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.2,
+      "instant": [
+        "water splashes",
+        "splash",
+        "splashing",
+        "splashed"
+      ]
+    },
+    {
+      "id": "owl",
+      "tags": [
+        "owl",
+        "hoot",
+        "hooting",
+        "hoots",
+        "owls"
+      ],
+      "intensity": 0.3,
+      "role": "sfx",
+      "description": "an owl hooting at night",
+      "files": [],
+      "emphasis": 0.3,
+      "softness": 0.7,
+      "instant": [
+        "owl hoots",
+        "owl hooting"
+      ]
+    }
+  ]
+}

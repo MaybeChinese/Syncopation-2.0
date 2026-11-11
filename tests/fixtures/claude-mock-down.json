@@ -1,0 +1,7 @@
+{
+  "_comment": "CLAUDE_MOCK fixture for the 'Claude down' local-only eval (npm run eval -- --local --mock tests/fixtures/claude-mock-down.json): every Claude call fails (529), so the engine never gets a story state and runs on its local layers and cold-start rules alone, like a real outage. Compare with claude-mock-eval.json, where Claude 'replies' with a content-free state.",
+  "_preflight": { "_text": "ok" },
+  "plan": { "_error": 529, "_message": "mocked outage" },
+  "update_story": { "_error": 529, "_message": "mocked outage" },
+  "choose": { "_error": 529, "_message": "mocked outage" }
+}

@@ -1,0 +1,27 @@
+{
+  "_comment": "Metadata-only sound library for scripts/eval.ts (no audio: run with SYNC_AUDIO=off). Same record schema toSounds() reads from public/library.json: id, role, label, tags, description, intensity. Tags deliberately avoid the paraphrase words used in tests/fixtures/semantic/*.txt.",
+  "theme": "eval",
+  "density": "normal",
+  "sounds": [
+    { "id": "door_creak", "role": "sfx", "label": "Door creak", "tags": ["door", "creak", "creaking", "creaky door"], "description": "an old wooden door creaking slowly open", "intensity": 0.5 },
+    { "id": "door_slam", "role": "sfx", "label": "Door slam", "tags": ["door", "slam", "slamming", "door slam"], "description": "a heavy door slammed shut", "intensity": 0.8 },
+    { "id": "knock", "role": "sfx", "label": "Knock on door", "tags": ["knock", "knocking", "knock on door"], "description": "knuckles knocking on a wooden door", "intensity": 0.5 },
+    { "id": "thunder", "role": "sfx", "label": "Thunder", "tags": ["thunder", "thunderclap", "storm", "lightning"], "description": "a loud crack of thunder during a storm", "intensity": 0.9 },
+    { "id": "rain", "role": "sfx", "label": "Heavy rain", "tags": ["rain", "raining", "rainfall", "rainstorm"], "description": "heavy rain falling on a roof and windows", "intensity": 0.4 },
+    { "id": "wind", "role": "sfx", "label": "Strong wind", "tags": ["wind", "windy", "gust", "howling wind"], "description": "strong wind gusting and whistling", "intensity": 0.5 },
+    { "id": "footsteps", "role": "sfx", "label": "Footsteps", "tags": ["footsteps", "steps", "walking", "footstep"], "description": "slow footsteps on a wooden floor", "intensity": 0.4 },
+    { "id": "running", "role": "sfx", "label": "Running feet", "tags": ["running", "run", "sprint", "running feet"], "description": "someone running fast, quick heavy steps", "intensity": 0.6 },
+    { "id": "glass_break", "role": "sfx", "label": "Glass breaking", "tags": ["glass", "break", "breaking glass", "smash"], "description": "a pane of glass breaking and falling", "intensity": 0.8 },
+    { "id": "scream", "role": "sfx", "label": "Scream", "tags": ["scream", "screaming", "shriek"], "description": "a person screaming in terror", "intensity": 0.95 },
+    { "id": "wolf_howl", "role": "sfx", "label": "Wolf howl", "tags": ["wolf", "howl", "howling", "wolf howl"], "description": "a lone wolf howling in the distance", "intensity": 0.6 },
+    { "id": "dog_bark", "role": "sfx", "label": "Dog barking", "tags": ["dog", "bark", "barking", "dog bark"], "description": "a dog barking loudly", "intensity": 0.6 },
+    { "id": "heartbeat", "role": "sfx", "label": "Heartbeat", "tags": ["heartbeat", "heart", "beating heart", "heart beating"], "description": "a slow heavy heartbeat thumping", "intensity": 0.5 },
+    { "id": "clock_tick", "role": "sfx", "label": "Clock ticking", "tags": ["clock", "tick", "ticking", "clock ticking"], "description": "a clock ticking steadily in a quiet room", "intensity": 0.2 },
+    { "id": "fire_crackle", "role": "sfx", "label": "Fire crackling", "tags": ["fire", "crackle", "crackling", "campfire", "fireplace"], "description": "wood crackling and popping in a fire", "intensity": 0.3 },
+    { "id": "car_engine", "role": "sfx", "label": "Car engine", "tags": ["car", "engine", "motor", "car engine"], "description": "a car engine starting and idling", "intensity": 0.5 },
+    { "id": "phone_ring", "role": "sfx", "label": "Phone ringing", "tags": ["phone", "ring", "ringing", "phone ringing", "ringtone"], "description": "a phone ringing", "intensity": 0.5 },
+    { "id": "crowd_cheer", "role": "sfx", "label": "Crowd cheering", "tags": ["crowd", "cheer", "cheering", "applause"], "description": "a big crowd cheering and clapping", "intensity": 0.7 },
+    { "id": "water_splash", "role": "sfx", "label": "Water splash", "tags": ["water", "splash", "splashing"], "description": "water splashing", "intensity": 0.5 },
+    { "id": "owl", "role": "sfx", "label": "Owl hooting", "tags": ["owl", "hoot", "hooting"], "description": "an owl hooting at night", "intensity": 0.3 }
+  ]
+}
