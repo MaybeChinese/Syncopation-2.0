@@ -1,0 +1,2822 @@
+{
+ "_comment": "Curated seed concepts for scripts/seedLibrary.ts (npm run seed): one CC0 / CC-BY Freesound file each. query is searched first, alt if it finds nothing; durationS = accepted [min, max] seconds; layer sfx | ambience | music.",
+ "version": 1,
+ "concepts": [
+  {
+   "id": "thunder_clap",
+   "category": "weather",
+   "query": "thunder clap",
+   "alt": "thunder",
+   "tags": [
+    "thunder",
+    "storm",
+    "lightning",
+    "crack",
+    "boom"
+   ],
+   "description": "a single sharp thunder clap close overhead",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "thunder_rumble",
+   "category": "weather",
+   "query": "distant thunder rumble",
+   "alt": "thunder rumble",
+   "tags": [
+    "thunder",
+    "rumble",
+    "storm",
+    "distant",
+    "low"
+   ],
+   "description": "a long low rumble of distant thunder",
+   "layer": "sfx",
+   "durationS": [3, 15]
+  },
+  {
+   "id": "lightning_strike",
+   "category": "weather",
+   "query": "lightning strike",
+   "alt": "lightning crack",
+   "tags": [
+    "lightning",
+    "strike",
+    "electric",
+    "crack",
+    "storm"
+   ],
+   "description": "a lightning bolt striking with an electric crack",
+   "layer": "sfx",
+   "durationS": [0.5, 6]
+  },
+  {
+   "id": "rain_heavy",
+   "category": "weather",
+   "query": "heavy rain",
+   "alt": "rain downpour",
+   "tags": [
+    "rain",
+    "downpour",
+    "heavy",
+    "storm",
+    "wet"
+   ],
+   "description": "steady heavy rain pouring down",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "rain_light",
+   "category": "weather",
+   "query": "light rain",
+   "alt": "drizzle",
+   "tags": [
+    "rain",
+    "drizzle",
+    "light",
+    "gentle",
+    "wet"
+   ],
+   "description": "light gentle rain falling",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "rain_on_window",
+   "category": "weather",
+   "query": "rain on window",
+   "alt": "rain glass",
+   "tags": [
+    "rain",
+    "window",
+    "glass",
+    "patter",
+    "indoor"
+   ],
+   "description": "rain pattering on a window pane, heard from inside",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "rain_on_roof",
+   "category": "weather",
+   "query": "rain on roof",
+   "alt": "rain tin roof",
+   "tags": [
+    "rain",
+    "roof",
+    "patter",
+    "drumming",
+    "shelter"
+   ],
+   "description": "rain drumming on a roof",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "wind_howling",
+   "category": "weather",
+   "query": "howling wind",
+   "alt": "strong wind",
+   "tags": [
+    "wind",
+    "howl",
+    "storm",
+    "gust",
+    "cold"
+   ],
+   "description": "a strong wind howling and gusting",
+   "layer": "ambience",
+   "durationS": [8, 90]
+  },
+  {
+   "id": "wind_gust",
+   "category": "weather",
+   "query": "wind gust",
+   "alt": "whoosh wind",
+   "tags": [
+    "wind",
+    "gust",
+    "whoosh",
+    "blast"
+   ],
+   "description": "a single sudden gust of wind",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "hail",
+   "category": "weather",
+   "query": "hail falling",
+   "alt": "hailstorm",
+   "tags": [
+    "hail",
+    "ice",
+    "storm",
+    "pelting"
+   ],
+   "description": "hailstones pelting the ground",
+   "layer": "ambience",
+   "durationS": [5, 60]
+  },
+  {
+   "id": "blizzard",
+   "category": "weather",
+   "query": "blizzard wind",
+   "alt": "snowstorm",
+   "tags": [
+    "snow",
+    "blizzard",
+    "wind",
+    "winter",
+    "cold"
+   ],
+   "description": "a cold blizzard wind with blowing snow",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "ocean_waves",
+   "category": "weather",
+   "query": "ocean waves",
+   "alt": "sea waves",
+   "tags": [
+    "ocean",
+    "waves",
+    "sea",
+    "surf",
+    "beach"
+   ],
+   "description": "ocean waves rolling onto a shore",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "waves_crashing",
+   "category": "weather",
+   "query": "waves crashing rocks",
+   "alt": "wave crash",
+   "tags": [
+    "waves",
+    "crash",
+    "rocks",
+    "sea",
+    "storm"
+   ],
+   "description": "big waves crashing against rocks",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "forest_birds",
+   "category": "nature",
+   "query": "forest birds",
+   "alt": "birdsong",
+   "tags": [
+    "forest",
+    "birds",
+    "birdsong",
+    "morning",
+    "nature"
+   ],
+   "description": "birds singing in a forest",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "night_crickets",
+   "category": "nature",
+   "query": "crickets night",
+   "alt": "crickets",
+   "tags": [
+    "crickets",
+    "night",
+    "insects",
+    "summer",
+    "field"
+   ],
+   "description": "crickets chirping on a summer night",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "stream",
+   "category": "nature",
+   "query": "stream water",
+   "alt": "creek",
+   "tags": [
+    "stream",
+    "creek",
+    "water",
+    "brook",
+    "flowing"
+   ],
+   "description": "a small stream flowing over stones",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "waterfall",
+   "category": "nature",
+   "query": "waterfall",
+   "alt": "water falling",
+   "tags": [
+    "waterfall",
+    "water",
+    "roar",
+    "river"
+   ],
+   "description": "a waterfall roaring",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "campfire",
+   "category": "nature",
+   "query": "campfire crackle",
+   "alt": "fire crackling",
+   "tags": [
+    "campfire",
+    "fire",
+    "crackle",
+    "burning",
+    "wood"
+   ],
+   "description": "a campfire crackling and popping",
+   "layer": "ambience",
+   "durationS": [8, 90]
+  },
+  {
+   "id": "fire_whoosh",
+   "category": "nature",
+   "query": "fire whoosh",
+   "alt": "flame burst",
+   "tags": [
+    "fire",
+    "whoosh",
+    "flame",
+    "ignite",
+    "burst"
+   ],
+   "description": "flames bursting up with a whoosh",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "branch_snap",
+   "category": "nature",
+   "query": "branch snap",
+   "alt": "twig snap",
+   "tags": [
+    "branch",
+    "twig",
+    "snap",
+    "crack",
+    "forest"
+   ],
+   "description": "a dry branch snapping underfoot",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "leaves_rustle",
+   "category": "nature",
+   "query": "leaves rustling",
+   "alt": "rustle bushes",
+   "tags": [
+    "leaves",
+    "rustle",
+    "bushes",
+    "forest",
+    "movement"
+   ],
+   "description": "something rustling through leaves and bushes",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "tree_falling",
+   "category": "nature",
+   "query": "tree falling",
+   "alt": "tree crash",
+   "tags": [
+    "tree",
+    "fall",
+    "crash",
+    "timber",
+    "forest"
+   ],
+   "description": "a tree cracking and crashing down",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "dog_bark",
+   "category": "animals",
+   "query": "dog bark",
+   "alt": "dog barking",
+   "tags": [
+    "dog",
+    "bark",
+    "woof",
+    "barking"
+   ],
+   "description": "a dog barking",
+   "layer": "sfx",
+   "durationS": [0.3, 4]
+  },
+  {
+   "id": "dog_growl",
+   "category": "animals",
+   "query": "dog growl",
+   "alt": "growling dog",
+   "tags": [
+    "dog",
+    "growl",
+    "snarl",
+    "angry"
+   ],
+   "description": "a dog growling low and threatening",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "wolf_howl",
+   "category": "animals",
+   "query": "wolf howl",
+   "alt": "howling wolf",
+   "tags": [
+    "wolf",
+    "howl",
+    "night",
+    "wild"
+   ],
+   "description": "a lone wolf howling",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "cat_meow",
+   "category": "animals",
+   "query": "cat meow",
+   "alt": "meow",
+   "tags": [
+    "cat",
+    "meow",
+    "kitten",
+    "pet"
+   ],
+   "description": "a cat meowing",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "cat_hiss",
+   "category": "animals",
+   "query": "cat hiss",
+   "alt": "hissing cat",
+   "tags": [
+    "cat",
+    "hiss",
+    "angry",
+    "scared"
+   ],
+   "description": "a cat hissing angrily",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "owl_hoot",
+   "category": "animals",
+   "query": "owl hoot",
+   "alt": "owl",
+   "tags": [
+    "owl",
+    "hoot",
+    "night",
+    "forest",
+    "bird"
+   ],
+   "description": "an owl hooting at night",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "crow_caw",
+   "category": "animals",
+   "query": "crow caw",
+   "alt": "crow",
+   "tags": [
+    "crow",
+    "caw",
+    "raven",
+    "bird"
+   ],
+   "description": "a crow cawing",
+   "layer": "sfx",
+   "durationS": [0.3, 4]
+  },
+  {
+   "id": "rooster",
+   "category": "animals",
+   "query": "rooster crow",
+   "alt": "rooster",
+   "tags": [
+    "rooster",
+    "cock",
+    "crow",
+    "morning",
+    "farm"
+   ],
+   "description": "a rooster crowing at dawn",
+   "layer": "sfx",
+   "durationS": [1, 5]
+  },
+  {
+   "id": "horse_neigh",
+   "category": "animals",
+   "query": "horse neigh",
+   "alt": "horse whinny",
+   "tags": [
+    "horse",
+    "neigh",
+    "whinny"
+   ],
+   "description": "a horse neighing",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "horse_gallop",
+   "category": "animals",
+   "query": "horse galloping",
+   "alt": "gallop hooves",
+   "tags": [
+    "horse",
+    "gallop",
+    "hooves",
+    "riding"
+   ],
+   "description": "a horse galloping past",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "cow_moo",
+   "category": "animals",
+   "query": "cow moo",
+   "alt": "cow",
+   "tags": [
+    "cow",
+    "moo",
+    "farm",
+    "cattle"
+   ],
+   "description": "a cow mooing",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "seagulls",
+   "category": "animals",
+   "query": "seagulls",
+   "alt": "gulls",
+   "tags": [
+    "seagull",
+    "gulls",
+    "birds",
+    "coast",
+    "harbor"
+   ],
+   "description": "seagulls crying over the coast",
+   "layer": "sfx",
+   "durationS": [1, 10]
+  },
+  {
+   "id": "bees_buzz",
+   "category": "animals",
+   "query": "bees buzzing",
+   "alt": "bee buzz",
+   "tags": [
+    "bee",
+    "bees",
+    "buzz",
+    "insect",
+    "swarm"
+   ],
+   "description": "bees buzzing around",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "lion_roar",
+   "category": "animals",
+   "query": "lion roar",
+   "alt": "roar",
+   "tags": [
+    "lion",
+    "roar",
+    "big cat",
+    "wild"
+   ],
+   "description": "a lion roaring",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "frog_croak",
+   "category": "animals",
+   "query": "frog croak",
+   "alt": "frogs",
+   "tags": [
+    "frog",
+    "croak",
+    "ribbit",
+    "pond"
+   ],
+   "description": "a frog croaking",
+   "layer": "sfx",
+   "durationS": [0.3, 5]
+  },
+  {
+   "id": "mouse_squeak",
+   "category": "animals",
+   "query": "mouse squeak",
+   "alt": "squeak",
+   "tags": [
+    "mouse",
+    "rat",
+    "squeak"
+   ],
+   "description": "a mouse squeaking",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "door_creak",
+   "category": "domestic",
+   "query": "door creak",
+   "alt": "creaky door",
+   "tags": [
+    "door",
+    "creak",
+    "open",
+    "squeak",
+    "hinge"
+   ],
+   "description": "an old door creaking slowly open",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "door_slam",
+   "category": "domestic",
+   "query": "door slam",
+   "alt": "slam door",
+   "tags": [
+    "door",
+    "slam",
+    "shut",
+    "bang"
+   ],
+   "description": "a door slammed shut hard",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "door_knock",
+   "category": "domestic",
+   "query": "knocking on door",
+   "alt": "door knock",
+   "tags": [
+    "knock",
+    "door",
+    "knocking",
+    "wood"
+   ],
+   "description": "knocking on a wooden door",
+   "layer": "sfx",
+   "durationS": [0.3, 4]
+  },
+  {
+   "id": "doorbell",
+   "category": "domestic",
+   "query": "doorbell",
+   "alt": "door bell",
+   "tags": [
+    "doorbell",
+    "bell",
+    "ding dong",
+    "ring"
+   ],
+   "description": "a doorbell ringing",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "footsteps_wood",
+   "category": "domestic",
+   "query": "footsteps wooden floor",
+   "alt": "footsteps",
+   "tags": [
+    "footsteps",
+    "steps",
+    "walking",
+    "wood",
+    "floor"
+   ],
+   "description": "footsteps on a creaky wooden floor",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "stairs_creak",
+   "category": "domestic",
+   "query": "stairs creak",
+   "alt": "creaking stairs",
+   "tags": [
+    "stairs",
+    "creak",
+    "steps",
+    "old house"
+   ],
+   "description": "someone stepping on creaking stairs",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "clock_ticking",
+   "category": "domestic",
+   "query": "clock ticking",
+   "alt": "tick tock",
+   "tags": [
+    "clock",
+    "tick",
+    "tock",
+    "time"
+   ],
+   "description": "a clock ticking",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "grandfather_clock",
+   "category": "domestic",
+   "query": "clock chime",
+   "alt": "grandfather clock",
+   "tags": [
+    "clock",
+    "chime",
+    "bell",
+    "midnight"
+   ],
+   "description": "a grandfather clock chiming",
+   "layer": "sfx",
+   "durationS": [2, 12]
+  },
+  {
+   "id": "phone_ring",
+   "category": "domestic",
+   "query": "telephone ring",
+   "alt": "phone ringing",
+   "tags": [
+    "phone",
+    "ring",
+    "telephone",
+    "call"
+   ],
+   "description": "an old telephone ringing",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "light_switch",
+   "category": "domestic",
+   "query": "light switch",
+   "alt": "switch click",
+   "tags": [
+    "switch",
+    "click",
+    "light",
+    "on",
+    "off"
+   ],
+   "description": "a light switch clicked",
+   "layer": "sfx",
+   "durationS": [0.1, 1.5]
+  },
+  {
+   "id": "keys_jingle",
+   "category": "domestic",
+   "query": "keys jingle",
+   "alt": "keys",
+   "tags": [
+    "keys",
+    "jingle",
+    "keychain",
+    "lock"
+   ],
+   "description": "a bunch of keys jingling",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "lock_unlock",
+   "category": "domestic",
+   "query": "door unlock",
+   "alt": "key lock",
+   "tags": [
+    "lock",
+    "key",
+    "unlock",
+    "door",
+    "click"
+   ],
+   "description": "a key turning in a lock",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "glass_shatter",
+   "category": "domestic",
+   "query": "glass shatter",
+   "alt": "glass break",
+   "tags": [
+    "glass",
+    "shatter",
+    "break",
+    "smash",
+    "window"
+   ],
+   "description": "a glass window shattering",
+   "layer": "sfx",
+   "durationS": [0.3, 4]
+  },
+  {
+   "id": "toilet_flush",
+   "category": "domestic",
+   "query": "toilet flush",
+   "alt": "flush",
+   "tags": [
+    "toilet",
+    "flush",
+    "bathroom",
+    "water"
+   ],
+   "description": "a toilet flushing",
+   "layer": "sfx",
+   "durationS": [2, 8]
+  },
+  {
+   "id": "shower",
+   "category": "domestic",
+   "query": "shower running",
+   "alt": "shower",
+   "tags": [
+    "shower",
+    "water",
+    "bathroom",
+    "running"
+   ],
+   "description": "a shower running",
+   "layer": "ambience",
+   "durationS": [5, 60]
+  },
+  {
+   "id": "vacuum",
+   "category": "domestic",
+   "query": "vacuum cleaner",
+   "alt": "hoover",
+   "tags": [
+    "vacuum",
+    "cleaner",
+    "hoover",
+    "cleaning"
+   ],
+   "description": "a vacuum cleaner running",
+   "layer": "sfx",
+   "durationS": [2, 15]
+  },
+  {
+   "id": "zipper",
+   "category": "domestic",
+   "query": "zipper",
+   "alt": "zip",
+   "tags": [
+    "zipper",
+    "zip",
+    "bag",
+    "jacket"
+   ],
+   "description": "a zipper pulled open",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "kettle_whistle",
+   "category": "kitchen",
+   "query": "kettle whistle",
+   "alt": "kettle",
+   "tags": [
+    "kettle",
+    "whistle",
+    "boil",
+    "tea"
+   ],
+   "description": "a kettle whistling as it boils",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "frying_sizzle",
+   "category": "kitchen",
+   "query": "frying sizzle",
+   "alt": "sizzle pan",
+   "tags": [
+    "frying",
+    "sizzle",
+    "pan",
+    "cooking",
+    "oil"
+   ],
+   "description": "food sizzling in a frying pan",
+   "layer": "sfx",
+   "durationS": [2, 15]
+  },
+  {
+   "id": "chopping",
+   "category": "kitchen",
+   "query": "chopping vegetables",
+   "alt": "knife chop",
+   "tags": [
+    "chopping",
+    "knife",
+    "cutting",
+    "board",
+    "cooking"
+   ],
+   "description": "a knife chopping vegetables on a board",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "microwave_beep",
+   "category": "kitchen",
+   "query": "microwave beep",
+   "alt": "microwave",
+   "tags": [
+    "microwave",
+    "beep",
+    "ding",
+    "kitchen"
+   ],
+   "description": "a microwave beeping when done",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "plate_smash",
+   "category": "kitchen",
+   "query": "plate smash",
+   "alt": "dish break",
+   "tags": [
+    "plate",
+    "smash",
+    "break",
+    "dish",
+    "crash"
+   ],
+   "description": "a plate smashing on the floor",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "glass_clink",
+   "category": "kitchen",
+   "query": "glasses clink",
+   "alt": "cheers toast",
+   "tags": [
+    "glass",
+    "clink",
+    "toast",
+    "cheers"
+   ],
+   "description": "glasses clinking in a toast",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "pouring_drink",
+   "category": "kitchen",
+   "query": "pouring water glass",
+   "alt": "pour",
+   "tags": [
+    "pour",
+    "water",
+    "glass",
+    "drink"
+   ],
+   "description": "water poured into a glass",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "bottle_pop",
+   "category": "kitchen",
+   "query": "cork pop",
+   "alt": "champagne pop",
+   "tags": [
+    "cork",
+    "pop",
+    "champagne",
+    "bottle",
+    "celebration"
+   ],
+   "description": "a champagne cork popping",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "can_open",
+   "category": "kitchen",
+   "query": "soda can open",
+   "alt": "can opening",
+   "tags": [
+    "can",
+    "soda",
+    "open",
+    "fizz",
+    "crack"
+   ],
+   "description": "a soda can cracked open",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "dishes_clatter",
+   "category": "kitchen",
+   "query": "dishes clatter",
+   "alt": "cutlery",
+   "tags": [
+    "dishes",
+    "clatter",
+    "cutlery",
+    "kitchen"
+   ],
+   "description": "dishes and cutlery clattering",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "eating_crunch",
+   "category": "kitchen",
+   "query": "eating crunch",
+   "alt": "crunch",
+   "tags": [
+    "eating",
+    "crunch",
+    "chewing",
+    "bite"
+   ],
+   "description": "someone biting into something crunchy",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "car_horn",
+   "category": "urban",
+   "query": "car horn",
+   "alt": "honk",
+   "tags": [
+    "car",
+    "horn",
+    "honk",
+    "traffic"
+   ],
+   "description": "a car horn honking",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "police_siren",
+   "category": "urban",
+   "query": "police siren",
+   "alt": "siren",
+   "tags": [
+    "siren",
+    "police",
+    "emergency",
+    "wail"
+   ],
+   "description": "a police siren passing",
+   "layer": "sfx",
+   "durationS": [3, 15]
+  },
+  {
+   "id": "ambulance_siren",
+   "category": "urban",
+   "query": "ambulance siren",
+   "alt": "emergency siren",
+   "tags": [
+    "ambulance",
+    "siren",
+    "emergency"
+   ],
+   "description": "an ambulance siren",
+   "layer": "sfx",
+   "durationS": [3, 15]
+  },
+  {
+   "id": "church_bells",
+   "category": "urban",
+   "query": "church bells",
+   "alt": "bell ringing",
+   "tags": [
+    "church",
+    "bells",
+    "bell",
+    "toll",
+    "ring"
+   ],
+   "description": "church bells ringing",
+   "layer": "sfx",
+   "durationS": [3, 20]
+  },
+  {
+   "id": "construction",
+   "category": "urban",
+   "query": "construction site",
+   "alt": "jackhammer",
+   "tags": [
+    "construction",
+    "jackhammer",
+    "drill",
+    "building"
+   ],
+   "description": "a jackhammer at a construction site",
+   "layer": "sfx",
+   "durationS": [2, 15]
+  },
+  {
+   "id": "city_street",
+   "category": "urban",
+   "query": "busy street",
+   "alt": "city street",
+   "tags": [
+    "street",
+    "city",
+    "traffic",
+    "pedestrians",
+    "urban"
+   ],
+   "description": "a busy city street with traffic and people",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "subway_train",
+   "category": "urban",
+   "query": "subway train",
+   "alt": "metro",
+   "tags": [
+    "subway",
+    "metro",
+    "train",
+    "underground",
+    "station"
+   ],
+   "description": "a subway train arriving at a station",
+   "layer": "sfx",
+   "durationS": [5, 30]
+  },
+  {
+   "id": "city_park",
+   "category": "urban",
+   "query": "park ambience",
+   "alt": "city park",
+   "tags": [
+    "park",
+    "children",
+    "birds",
+    "city"
+   ],
+   "description": "a city park with distant voices and birds",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "elevator_ding",
+   "category": "urban",
+   "query": "elevator ding",
+   "alt": "lift bell",
+   "tags": [
+    "elevator",
+    "lift",
+    "ding",
+    "bell"
+   ],
+   "description": "an elevator arrival ding",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "cash_register",
+   "category": "urban",
+   "query": "cash register",
+   "alt": "cha ching",
+   "tags": [
+    "cash",
+    "register",
+    "money",
+    "till",
+    "ching"
+   ],
+   "description": "a cash register ringing up a sale",
+   "layer": "sfx",
+   "durationS": [0.5, 3]
+  },
+  {
+   "id": "car_start",
+   "category": "vehicles",
+   "query": "car engine start",
+   "alt": "engine start",
+   "tags": [
+    "car",
+    "engine",
+    "start",
+    "ignition"
+   ],
+   "description": "a car engine starting",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "car_pass",
+   "category": "vehicles",
+   "query": "car passing",
+   "alt": "car drive by",
+   "tags": [
+    "car",
+    "pass",
+    "drive by",
+    "traffic"
+   ],
+   "description": "a car driving past",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "tires_screech",
+   "category": "vehicles",
+   "query": "tires screech",
+   "alt": "car skid",
+   "tags": [
+    "tires",
+    "screech",
+    "skid",
+    "brake"
+   ],
+   "description": "tires screeching as a car brakes hard",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "car_crash",
+   "category": "vehicles",
+   "query": "car crash",
+   "alt": "crash impact",
+   "tags": [
+    "car",
+    "crash",
+    "collision",
+    "accident",
+    "metal"
+   ],
+   "description": "a car crash impact",
+   "layer": "sfx",
+   "durationS": [0.5, 6]
+  },
+  {
+   "id": "car_door",
+   "category": "vehicles",
+   "query": "car door close",
+   "alt": "car door",
+   "tags": [
+    "car",
+    "door",
+    "close",
+    "slam"
+   ],
+   "description": "a car door closing",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "windshield_wipers",
+   "category": "vehicles",
+   "query": "windshield wipers",
+   "alt": "wipers",
+   "tags": [
+    "wipers",
+    "windshield",
+    "car",
+    "rain",
+    "driving"
+   ],
+   "description": "windshield wipers sweeping back and forth",
+   "layer": "sfx",
+   "durationS": [2, 15]
+  },
+  {
+   "id": "car_interior_rain",
+   "category": "vehicles",
+   "query": "car interior rain",
+   "alt": "driving in rain",
+   "tags": [
+    "car",
+    "interior",
+    "rain",
+    "driving",
+    "road"
+   ],
+   "description": "inside a car driving at night in the rain",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "motorcycle",
+   "category": "vehicles",
+   "query": "motorcycle pass",
+   "alt": "motorbike",
+   "tags": [
+    "motorcycle",
+    "motorbike",
+    "engine",
+    "pass"
+   ],
+   "description": "a motorcycle roaring past",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "train_horn",
+   "category": "vehicles",
+   "query": "train horn",
+   "alt": "train whistle",
+   "tags": [
+    "train",
+    "horn",
+    "whistle",
+    "railway"
+   ],
+   "description": "a train horn blowing",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "train_passing",
+   "category": "vehicles",
+   "query": "train passing",
+   "alt": "train",
+   "tags": [
+    "train",
+    "railway",
+    "passing",
+    "tracks"
+   ],
+   "description": "a train rushing past on the tracks",
+   "layer": "sfx",
+   "durationS": [4, 20]
+  },
+  {
+   "id": "airplane_flyover",
+   "category": "vehicles",
+   "query": "airplane flyover",
+   "alt": "jet flyby",
+   "tags": [
+    "airplane",
+    "plane",
+    "jet",
+    "flyover"
+   ],
+   "description": "an airplane flying overhead",
+   "layer": "sfx",
+   "durationS": [4, 20]
+  },
+  {
+   "id": "helicopter",
+   "category": "vehicles",
+   "query": "helicopter",
+   "alt": "chopper",
+   "tags": [
+    "helicopter",
+    "chopper",
+    "rotor",
+    "blades"
+   ],
+   "description": "a helicopter passing overhead",
+   "layer": "sfx",
+   "durationS": [3, 20]
+  },
+  {
+   "id": "boat_horn",
+   "category": "vehicles",
+   "query": "ship horn",
+   "alt": "foghorn",
+   "tags": [
+    "ship",
+    "horn",
+    "foghorn",
+    "boat",
+    "harbor"
+   ],
+   "description": "a ship foghorn blowing",
+   "layer": "sfx",
+   "durationS": [1, 10]
+  },
+  {
+   "id": "heartbeat",
+   "category": "human",
+   "query": "heartbeat",
+   "alt": "heart beat",
+   "tags": [
+    "heartbeat",
+    "heart",
+    "pulse",
+    "tension"
+   ],
+   "description": "a heart beating fast",
+   "layer": "sfx",
+   "durationS": [2, 15]
+  },
+  {
+   "id": "breathing_heavy",
+   "category": "human",
+   "query": "heavy breathing",
+   "alt": "panting",
+   "tags": [
+    "breathing",
+    "breath",
+    "panting",
+    "scared"
+   ],
+   "description": "heavy frightened breathing",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "gasp",
+   "category": "human",
+   "query": "gasp",
+   "alt": "surprised gasp",
+   "tags": [
+    "gasp",
+    "surprise",
+    "shock",
+    "breath"
+   ],
+   "description": "a sharp surprised gasp",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "scream_female",
+   "category": "human",
+   "query": "woman scream",
+   "alt": "scream",
+   "tags": [
+    "scream",
+    "woman",
+    "terror",
+    "horror"
+   ],
+   "description": "a woman screaming in terror",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "scream_male",
+   "category": "human",
+   "query": "man scream",
+   "alt": "male scream",
+   "tags": [
+    "scream",
+    "man",
+    "yell",
+    "terror"
+   ],
+   "description": "a man screaming",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "cough",
+   "category": "human",
+   "query": "cough",
+   "alt": "coughing",
+   "tags": [
+    "cough",
+    "coughing",
+    "throat"
+   ],
+   "description": "someone coughing",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "sneeze",
+   "category": "human",
+   "query": "sneeze",
+   "alt": "achoo",
+   "tags": [
+    "sneeze",
+    "achoo",
+    "cold"
+   ],
+   "description": "someone sneezing",
+   "layer": "sfx",
+   "durationS": [0.3, 2]
+  },
+  {
+   "id": "laugh",
+   "category": "human",
+   "query": "man laughing",
+   "alt": "laugh",
+   "tags": [
+    "laugh",
+    "laughing",
+    "chuckle"
+   ],
+   "description": "a person laughing",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "clapping_single",
+   "category": "human",
+   "query": "slow clap",
+   "alt": "single person clapping",
+   "tags": [
+    "clap",
+    "clapping",
+    "hands",
+    "applause"
+   ],
+   "description": "one person clapping slowly",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "whistle",
+   "category": "human",
+   "query": "human whistle",
+   "alt": "whistling",
+   "tags": [
+    "whistle",
+    "whistling",
+    "call"
+   ],
+   "description": "a person whistling sharply",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "punch",
+   "category": "human",
+   "query": "punch impact",
+   "alt": "punch",
+   "tags": [
+    "punch",
+    "hit",
+    "fight",
+    "impact"
+   ],
+   "description": "a punch landing",
+   "layer": "sfx",
+   "durationS": [0.1, 2]
+  },
+  {
+   "id": "body_fall",
+   "category": "human",
+   "query": "body fall",
+   "alt": "body thud",
+   "tags": [
+    "body",
+    "fall",
+    "thud",
+    "collapse"
+   ],
+   "description": "a body falling to the floor",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "stomach_growl",
+   "category": "human",
+   "query": "stomach growl",
+   "alt": "hungry stomach",
+   "tags": [
+    "stomach",
+    "growl",
+    "hungry",
+    "rumble"
+   ],
+   "description": "a stomach growling with hunger",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "applause",
+   "category": "crowds",
+   "query": "applause",
+   "alt": "audience clapping",
+   "tags": [
+    "applause",
+    "clapping",
+    "audience",
+    "crowd"
+   ],
+   "description": "an audience applauding",
+   "layer": "sfx",
+   "durationS": [3, 15]
+  },
+  {
+   "id": "crowd_cheer",
+   "category": "crowds",
+   "query": "crowd cheering",
+   "alt": "cheer",
+   "tags": [
+    "cheer",
+    "crowd",
+    "cheering",
+    "celebration"
+   ],
+   "description": "a crowd cheering",
+   "layer": "sfx",
+   "durationS": [2, 12]
+  },
+  {
+   "id": "crowd_laugh",
+   "category": "crowds",
+   "query": "audience laughter",
+   "alt": "crowd laughing",
+   "tags": [
+    "laughter",
+    "audience",
+    "crowd",
+    "laugh"
+   ],
+   "description": "an audience laughing",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "crowd_gasp",
+   "category": "crowds",
+   "query": "crowd gasp",
+   "alt": "audience gasp",
+   "tags": [
+    "gasp",
+    "crowd",
+    "audience",
+    "shock"
+   ],
+   "description": "a crowd gasping in shock",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "crowd_boo",
+   "category": "crowds",
+   "query": "crowd booing",
+   "alt": "boo",
+   "tags": [
+    "boo",
+    "booing",
+    "crowd",
+    "audience"
+   ],
+   "description": "a crowd booing",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "restaurant",
+   "category": "crowds",
+   "query": "restaurant ambience",
+   "alt": "cafe chatter",
+   "tags": [
+    "restaurant",
+    "cafe",
+    "chatter",
+    "dining"
+   ],
+   "description": "a busy restaurant with chatter and cutlery",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "party",
+   "category": "crowds",
+   "query": "party crowd",
+   "alt": "party chatter",
+   "tags": [
+    "party",
+    "crowd",
+    "chatter",
+    "celebration"
+   ],
+   "description": "a lively party crowd",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "kids_playground",
+   "category": "crowds",
+   "query": "children playground",
+   "alt": "kids playing",
+   "tags": [
+    "children",
+    "kids",
+    "playground",
+    "playing"
+   ],
+   "description": "children playing in a playground",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "whistle_referee",
+   "category": "sports",
+   "query": "referee whistle",
+   "alt": "sports whistle",
+   "tags": [
+    "whistle",
+    "referee",
+    "sports",
+    "foul"
+   ],
+   "description": "a referee blowing a whistle",
+   "layer": "sfx",
+   "durationS": [0.3, 3]
+  },
+  {
+   "id": "stadium_crowd",
+   "category": "sports",
+   "query": "stadium crowd",
+   "alt": "football crowd",
+   "tags": [
+    "stadium",
+    "crowd",
+    "football",
+    "fans"
+   ],
+   "description": "a stadium crowd roaring",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "ball_kick",
+   "category": "sports",
+   "query": "football kick",
+   "alt": "ball kick",
+   "tags": [
+    "ball",
+    "kick",
+    "football",
+    "soccer"
+   ],
+   "description": "a football being kicked",
+   "layer": "sfx",
+   "durationS": [0.1, 2]
+  },
+  {
+   "id": "basketball_bounce",
+   "category": "sports",
+   "query": "basketball bounce",
+   "alt": "ball bounce",
+   "tags": [
+    "basketball",
+    "bounce",
+    "dribble",
+    "ball"
+   ],
+   "description": "a basketball bouncing",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "tennis_hit",
+   "category": "sports",
+   "query": "tennis ball hit",
+   "alt": "tennis",
+   "tags": [
+    "tennis",
+    "racket",
+    "ball",
+    "hit"
+   ],
+   "description": "a tennis ball struck with a racket",
+   "layer": "sfx",
+   "durationS": [0.1, 2]
+  },
+  {
+   "id": "golf_swing",
+   "category": "sports",
+   "query": "golf swing",
+   "alt": "golf hit",
+   "tags": [
+    "golf",
+    "swing",
+    "club",
+    "ball"
+   ],
+   "description": "a golf club hitting a ball",
+   "layer": "sfx",
+   "durationS": [0.2, 3]
+  },
+  {
+   "id": "starting_gun",
+   "category": "sports",
+   "query": "starting pistol",
+   "alt": "gunshot start",
+   "tags": [
+    "gun",
+    "start",
+    "pistol",
+    "race"
+   ],
+   "description": "a starting pistol fired",
+   "layer": "sfx",
+   "durationS": [0.2, 3]
+  },
+  {
+   "id": "buzzer",
+   "category": "sports",
+   "query": "game buzzer",
+   "alt": "buzzer",
+   "tags": [
+    "buzzer",
+    "game",
+    "end",
+    "horn"
+   ],
+   "description": "a game-over buzzer",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "keyboard_typing",
+   "category": "office",
+   "query": "keyboard typing",
+   "alt": "typing",
+   "tags": [
+    "keyboard",
+    "typing",
+    "computer",
+    "office"
+   ],
+   "description": "fast typing on a keyboard",
+   "layer": "sfx",
+   "durationS": [2, 12]
+  },
+  {
+   "id": "mouse_click",
+   "category": "office",
+   "query": "mouse click",
+   "alt": "click",
+   "tags": [
+    "mouse",
+    "click",
+    "computer"
+   ],
+   "description": "a computer mouse click",
+   "layer": "sfx",
+   "durationS": [0.05, 1]
+  },
+  {
+   "id": "printer",
+   "category": "office",
+   "query": "printer printing",
+   "alt": "printer",
+   "tags": [
+    "printer",
+    "printing",
+    "office",
+    "paper"
+   ],
+   "description": "a printer printing a page",
+   "layer": "sfx",
+   "durationS": [2, 15]
+  },
+  {
+   "id": "phone_vibrate",
+   "category": "office",
+   "query": "phone vibrate",
+   "alt": "vibration",
+   "tags": [
+    "phone",
+    "vibrate",
+    "buzz",
+    "mobile"
+   ],
+   "description": "a mobile phone vibrating",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "notification",
+   "category": "office",
+   "query": "notification sound",
+   "alt": "message ping",
+   "tags": [
+    "notification",
+    "ping",
+    "message",
+    "alert"
+   ],
+   "description": "a phone notification ping",
+   "layer": "sfx",
+   "durationS": [0.1, 2]
+  },
+  {
+   "id": "camera_shutter",
+   "category": "office",
+   "query": "camera shutter",
+   "alt": "photo click",
+   "tags": [
+    "camera",
+    "shutter",
+    "photo",
+    "click"
+   ],
+   "description": "a camera shutter clicking",
+   "layer": "sfx",
+   "durationS": [0.1, 2]
+  },
+  {
+   "id": "paper_crumple",
+   "category": "office",
+   "query": "paper crumple",
+   "alt": "crumple",
+   "tags": [
+    "paper",
+    "crumple",
+    "crunch",
+    "trash"
+   ],
+   "description": "a sheet of paper crumpled up",
+   "layer": "sfx",
+   "durationS": [0.5, 4]
+  },
+  {
+   "id": "office_ambience",
+   "category": "office",
+   "query": "office ambience",
+   "alt": "office room",
+   "tags": [
+    "office",
+    "workplace",
+    "computers",
+    "ambience"
+   ],
+   "description": "a quiet office with distant typing and air conditioning",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "error_beep",
+   "category": "office",
+   "query": "error beep",
+   "alt": "computer error",
+   "tags": [
+    "error",
+    "beep",
+    "computer",
+    "alert"
+   ],
+   "description": "a computer error beep",
+   "layer": "sfx",
+   "durationS": [0.1, 2]
+  },
+  {
+   "id": "ghost_whisper",
+   "category": "horror",
+   "query": "ghostly whisper",
+   "alt": "whisper",
+   "tags": [
+    "whisper",
+    "ghost",
+    "voice",
+    "eerie"
+   ],
+   "description": "a ghostly unintelligible whisper",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "evil_laugh",
+   "category": "horror",
+   "query": "evil laugh",
+   "alt": "witch cackle",
+   "tags": [
+    "laugh",
+    "evil",
+    "cackle",
+    "witch",
+    "villain"
+   ],
+   "description": "an evil cackling laugh",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "chains_rattle",
+   "category": "horror",
+   "query": "chains rattling",
+   "alt": "chains",
+   "tags": [
+    "chains",
+    "rattle",
+    "metal",
+    "prison"
+   ],
+   "description": "heavy chains rattling",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "monster_growl",
+   "category": "horror",
+   "query": "monster growl",
+   "alt": "creature growl",
+   "tags": [
+    "monster",
+    "growl",
+    "creature",
+    "beast"
+   ],
+   "description": "a deep monster growl",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "zombie_groan",
+   "category": "horror",
+   "query": "zombie groan",
+   "alt": "groan",
+   "tags": [
+    "zombie",
+    "groan",
+    "undead",
+    "moan"
+   ],
+   "description": "a zombie groaning",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "creepy_music_box",
+   "category": "horror",
+   "query": "music box",
+   "alt": "creepy music box",
+   "tags": [
+    "music box",
+    "lullaby",
+    "creepy"
+   ],
+   "description": "a creepy music box tune",
+   "layer": "sfx",
+   "durationS": [3, 20]
+  },
+  {
+   "id": "knife_stab",
+   "category": "horror",
+   "query": "knife stab",
+   "alt": "stab",
+   "tags": [
+    "knife",
+    "stab",
+    "blade",
+    "slash"
+   ],
+   "description": "a knife stabbing",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "bones_crack",
+   "category": "horror",
+   "query": "bone crack",
+   "alt": "bones break",
+   "tags": [
+    "bone",
+    "crack",
+    "break",
+    "snap"
+   ],
+   "description": "bones cracking",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "horror_drone",
+   "category": "horror",
+   "query": "horror drone",
+   "alt": "dark ambience",
+   "tags": [
+    "drone",
+    "dark",
+    "horror",
+    "eerie",
+    "dread"
+   ],
+   "description": "a dark eerie horror drone",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "scratching",
+   "category": "horror",
+   "query": "scratching wall",
+   "alt": "scratching",
+   "tags": [
+    "scratch",
+    "scratching",
+    "claws",
+    "wall"
+   ],
+   "description": "something scratching on a wall",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "wind_chimes_eerie",
+   "category": "horror",
+   "query": "wind chimes",
+   "alt": "chimes",
+   "tags": [
+    "wind chimes",
+    "chimes",
+    "eerie",
+    "bells"
+   ],
+   "description": "wind chimes tinkling in the dark",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "laser_shot",
+   "category": "scifi",
+   "query": "laser gun",
+   "alt": "laser",
+   "tags": [
+    "laser",
+    "blaster",
+    "shot",
+    "sci-fi"
+   ],
+   "description": "a laser gun shot",
+   "layer": "sfx",
+   "durationS": [0.1, 2]
+  },
+  {
+   "id": "spaceship_flyby",
+   "category": "scifi",
+   "query": "spaceship flyby",
+   "alt": "spaceship",
+   "tags": [
+    "spaceship",
+    "spacecraft",
+    "flyby",
+    "sci-fi"
+   ],
+   "description": "a spaceship flying past",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "teleport",
+   "category": "scifi",
+   "query": "teleport",
+   "alt": "sci fi transporter",
+   "tags": [
+    "teleport",
+    "transport",
+    "beam",
+    "sci-fi"
+   ],
+   "description": "a teleport beam effect",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "robot_beeps",
+   "category": "scifi",
+   "query": "robot beeps",
+   "alt": "robot",
+   "tags": [
+    "robot",
+    "beep",
+    "droid",
+    "electronic"
+   ],
+   "description": "robot beeps and bloops",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "computer_hum",
+   "category": "scifi",
+   "query": "computer room hum",
+   "alt": "server room",
+   "tags": [
+    "hum",
+    "computer",
+    "server",
+    "machine"
+   ],
+   "description": "the hum of a computer room",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "alarm_klaxon",
+   "category": "scifi",
+   "query": "alarm klaxon",
+   "alt": "warning alarm",
+   "tags": [
+    "alarm",
+    "klaxon",
+    "warning",
+    "emergency"
+   ],
+   "description": "a warning klaxon alarm",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "force_field",
+   "category": "scifi",
+   "query": "force field hum",
+   "alt": "energy shield",
+   "tags": [
+    "force field",
+    "energy",
+    "shield",
+    "hum"
+   ],
+   "description": "an energy force field humming",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "explosion",
+   "category": "scifi",
+   "query": "explosion",
+   "alt": "blast",
+   "tags": [
+    "explosion",
+    "blast",
+    "boom",
+    "bomb"
+   ],
+   "description": "a big explosion",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "power_down",
+   "category": "scifi",
+   "query": "power down",
+   "alt": "shut down",
+   "tags": [
+    "power down",
+    "shutdown",
+    "electric",
+    "machine"
+   ],
+   "description": "a machine powering down",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "boing",
+   "category": "comedy",
+   "query": "boing",
+   "alt": "spring boing",
+   "tags": [
+    "boing",
+    "spring",
+    "cartoon",
+    "bounce"
+   ],
+   "description": "a cartoon spring boing",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "slide_whistle",
+   "category": "comedy",
+   "query": "slide whistle",
+   "alt": "whistle slide",
+   "tags": [
+    "slide whistle",
+    "cartoon",
+    "fall",
+    "comedy"
+   ],
+   "description": "a cartoon slide whistle going down",
+   "layer": "sfx",
+   "durationS": [0.5, 3]
+  },
+  {
+   "id": "rimshot",
+   "category": "comedy",
+   "query": "rimshot",
+   "alt": "ba dum tss",
+   "tags": [
+    "rimshot",
+    "drum",
+    "joke",
+    "comedy"
+   ],
+   "description": "a drum rimshot after a joke",
+   "layer": "sfx",
+   "durationS": [0.5, 3]
+  },
+  {
+   "id": "sad_trombone",
+   "category": "comedy",
+   "query": "sad trombone",
+   "alt": "wah wah",
+   "tags": [
+    "trombone",
+    "sad",
+    "fail",
+    "wah wah"
+   ],
+   "description": "a sad trombone fail sound",
+   "layer": "sfx",
+   "durationS": [1, 5]
+  },
+  {
+   "id": "cartoon_slip",
+   "category": "comedy",
+   "query": "cartoon slip",
+   "alt": "banana slip",
+   "tags": [
+    "slip",
+    "cartoon",
+    "fall",
+    "comedy"
+   ],
+   "description": "a cartoon slip and fall",
+   "layer": "sfx",
+   "durationS": [0.5, 3]
+  },
+  {
+   "id": "clown_horn",
+   "category": "comedy",
+   "query": "clown horn",
+   "alt": "bike horn",
+   "tags": [
+    "horn",
+    "clown",
+    "honk",
+    "squeeze"
+   ],
+   "description": "a squeezed clown horn honk",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "record_scratch",
+   "category": "comedy",
+   "query": "record scratch",
+   "alt": "vinyl scratch",
+   "tags": [
+    "record",
+    "scratch",
+    "vinyl",
+    "stop"
+   ],
+   "description": "a record scratch that stops everything",
+   "layer": "sfx",
+   "durationS": [0.3, 2]
+  },
+  {
+   "id": "awkward_crickets",
+   "category": "comedy",
+   "query": "crickets awkward silence",
+   "alt": "crickets chirp",
+   "tags": [
+    "crickets",
+    "awkward",
+    "silence",
+    "joke"
+   ],
+   "description": "crickets chirping in awkward silence",
+   "layer": "sfx",
+   "durationS": [2, 8]
+  },
+  {
+   "id": "whoosh_swish",
+   "category": "comedy",
+   "query": "whoosh",
+   "alt": "swish",
+   "tags": [
+    "whoosh",
+    "swish",
+    "swoosh",
+    "fast"
+   ],
+   "description": "a fast whoosh",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "fart",
+   "category": "comedy",
+   "query": "fart",
+   "alt": "toot",
+   "tags": [
+    "fart",
+    "toot",
+    "funny"
+   ],
+   "description": "a comic fart",
+   "layer": "sfx",
+   "durationS": [0.2, 2]
+  },
+  {
+   "id": "horror_stinger",
+   "category": "stingers",
+   "query": "horror stinger",
+   "alt": "scare hit",
+   "tags": [
+    "stinger",
+    "horror",
+    "scare",
+    "hit",
+    "jump scare"
+   ],
+   "description": "a sudden horror jump-scare stinger",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "suspense_stinger",
+   "category": "stingers",
+   "query": "suspense sting",
+   "alt": "dramatic sting",
+   "tags": [
+    "stinger",
+    "suspense",
+    "dramatic",
+    "reveal"
+   ],
+   "description": "a short dramatic suspense sting",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "cinematic_boom",
+   "category": "stingers",
+   "query": "cinematic boom",
+   "alt": "trailer hit",
+   "tags": [
+    "boom",
+    "impact",
+    "cinematic",
+    "trailer",
+    "hit"
+   ],
+   "description": "a deep cinematic boom impact",
+   "layer": "sfx",
+   "durationS": [1, 8]
+  },
+  {
+   "id": "riser",
+   "category": "stingers",
+   "query": "tension riser",
+   "alt": "riser",
+   "tags": [
+    "riser",
+    "tension",
+    "build",
+    "cinematic"
+   ],
+   "description": "a rising tension riser",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "reverse_swell",
+   "category": "stingers",
+   "query": "reverse cymbal",
+   "alt": "swell",
+   "tags": [
+    "swell",
+    "reverse",
+    "cymbal",
+    "transition"
+   ],
+   "description": "a reverse cymbal swell",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "success_jingle",
+   "category": "stingers",
+   "query": "success jingle",
+   "alt": "win fanfare",
+   "tags": [
+    "jingle",
+    "success",
+    "win",
+    "fanfare",
+    "level up"
+   ],
+   "description": "a short success fanfare jingle",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "fail_jingle",
+   "category": "stingers",
+   "query": "game over jingle",
+   "alt": "lose jingle",
+   "tags": [
+    "jingle",
+    "fail",
+    "lose",
+    "game over"
+   ],
+   "description": "a short game-over jingle",
+   "layer": "sfx",
+   "durationS": [1, 6]
+  },
+  {
+   "id": "magic_chime",
+   "category": "stingers",
+   "query": "magic chime",
+   "alt": "sparkle",
+   "tags": [
+    "magic",
+    "chime",
+    "sparkle",
+    "twinkle"
+   ],
+   "description": "a magical sparkle chime",
+   "layer": "sfx",
+   "durationS": [0.5, 5]
+  },
+  {
+   "id": "gong",
+   "category": "stingers",
+   "query": "gong",
+   "alt": "gong hit",
+   "tags": [
+    "gong",
+    "hit",
+    "dramatic",
+    "bell"
+   ],
+   "description": "a gong struck",
+   "layer": "sfx",
+   "durationS": [2, 12]
+  },
+  {
+   "id": "drum_roll",
+   "category": "stingers",
+   "query": "drum roll",
+   "alt": "snare roll",
+   "tags": [
+    "drum roll",
+    "drum",
+    "suspense",
+    "reveal"
+   ],
+   "description": "a snare drum roll",
+   "layer": "sfx",
+   "durationS": [2, 10]
+  },
+  {
+   "id": "coast_wind_waves",
+   "category": "ambience",
+   "query": "coastal wind waves",
+   "alt": "seaside storm",
+   "tags": [
+    "coast",
+    "sea",
+    "wind",
+    "waves",
+    "cliff"
+   ],
+   "description": "a windy coast with waves breaking below",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "harbor",
+   "category": "ambience",
+   "query": "harbor ambience",
+   "alt": "port",
+   "tags": [
+    "harbor",
+    "port",
+    "boats",
+    "seagulls",
+    "water"
+   ],
+   "description": "a harbor with boats creaking and gulls",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "night_city",
+   "category": "ambience",
+   "query": "city night ambience",
+   "alt": "night traffic",
+   "tags": [
+    "city",
+    "night",
+    "distant",
+    "traffic"
+   ],
+   "description": "a city at night with distant traffic",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "cave_drips",
+   "category": "ambience",
+   "query": "cave dripping",
+   "alt": "cave water drops",
+   "tags": [
+    "cave",
+    "drip",
+    "drops",
+    "echo",
+    "underground"
+   ],
+   "description": "water dripping in an echoing cave",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "old_house",
+   "category": "ambience",
+   "query": "old house ambience",
+   "alt": "creaky house",
+   "tags": [
+    "house",
+    "creak",
+    "old",
+    "interior",
+    "quiet"
+   ],
+   "description": "the quiet creaks of an old house at night",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "room_tone",
+   "category": "ambience",
+   "query": "room tone",
+   "alt": "quiet room",
+   "tags": [
+    "room tone",
+    "quiet",
+    "interior",
+    "silence"
+   ],
+   "description": "the quiet tone of an empty room",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "airport",
+   "category": "ambience",
+   "query": "airport terminal",
+   "alt": "airport ambience",
+   "tags": [
+    "airport",
+    "terminal",
+    "announcements",
+    "travel"
+   ],
+   "description": "a busy airport terminal",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "train_interior",
+   "category": "ambience",
+   "query": "train interior",
+   "alt": "inside train",
+   "tags": [
+    "train",
+    "interior",
+    "rail",
+    "clatter"
+   ],
+   "description": "inside a moving train",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "jungle",
+   "category": "ambience",
+   "query": "jungle ambience",
+   "alt": "rainforest",
+   "tags": [
+    "jungle",
+    "rainforest",
+    "birds",
+    "insects"
+   ],
+   "description": "a dense jungle with birds and insects",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "underwater",
+   "category": "ambience",
+   "query": "underwater",
+   "alt": "under water",
+   "tags": [
+    "underwater",
+    "bubbles",
+    "submerged"
+   ],
+   "description": "the muffled sound of being underwater",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "spaceship_interior",
+   "category": "ambience",
+   "query": "spaceship interior hum",
+   "alt": "engine room hum",
+   "tags": [
+    "spaceship",
+    "interior",
+    "hum",
+    "engine",
+    "sci-fi"
+   ],
+   "description": "the steady hum inside a spaceship",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "hospital",
+   "category": "ambience",
+   "query": "hospital ambience",
+   "alt": "hospital ward",
+   "tags": [
+    "hospital",
+    "ward",
+    "beeps",
+    "monitor"
+   ],
+   "description": "a hospital ward with monitors beeping",
+   "layer": "ambience",
+   "durationS": [10, 90]
+  },
+  {
+   "id": "calm_piano",
+   "category": "music",
+   "query": "calm piano",
+   "alt": "soft piano",
+   "tags": [
+    "piano",
+    "calm",
+    "gentle",
+    "soft",
+    "ambient"
+   ],
+   "description": "a calm soft piano bed",
+   "layer": "music",
+   "durationS": [20, 240]
+  },
+  {
+   "id": "tense_strings",
+   "category": "music",
+   "query": "tense strings",
+   "alt": "suspense strings",
+   "tags": [
+    "strings",
+    "tense",
+    "suspense",
+    "cinematic"
+   ],
+   "description": "tense suspenseful strings",
+   "layer": "music",
+   "durationS": [20, 240]
+  },
+  {
+   "id": "dark_ambient",
+   "category": "music",
+   "query": "dark ambient pad",
+   "alt": "dark ambient",
+   "tags": [
+    "dark",
+    "ambient",
+    "pad",
+    "eerie"
+   ],
+   "description": "a dark ambient pad",
+   "layer": "music",
+   "durationS": [20, 240]
+  },
+  {
+   "id": "upbeat_acoustic",
+   "category": "music",
+   "query": "upbeat acoustic guitar",
+   "alt": "happy acoustic",
+   "tags": [
+    "upbeat",
+    "acoustic",
+    "guitar",
+    "happy"
+   ],
+   "description": "an upbeat acoustic guitar loop",
+   "layer": "music",
+   "durationS": [20, 240]
+  },
+  {
+   "id": "lofi_beat",
+   "category": "music",
+   "query": "lofi beat",
+   "alt": "chill lofi",
+   "tags": [
+    "lofi",
+    "chill",
+    "beat",
+    "relaxed"
+   ],
+   "description": "a relaxed lofi beat",
+   "layer": "music",
+   "durationS": [20, 240]
+  },
+  {
+   "id": "epic_orchestral",
+   "category": "music",
+   "query": "epic orchestral",
+   "alt": "cinematic epic",
+   "tags": [
+    "epic",
+    "orchestral",
+    "cinematic",
+    "heroic"
+   ],
+   "description": "an epic orchestral cue",
+   "layer": "music",
+   "durationS": [20, 240]
+  }
+ ]
+}

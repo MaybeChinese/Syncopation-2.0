@@ -14,7 +14,8 @@
 
 import { fromToolInput } from "./convex/lib/planner";
 import type { SfxSlot, SoundRecord } from "./convex/lib/types";
-import { fetchSlots } from "./scripts/buildLibrary";
+import { appendToLibrary, fetchSlots } from "./scripts/buildLibrary";
+import { copyToSession, scanText, slugify } from "./lib/masterLibrary";
 import { callTool, ClaudeError, logClaudeError, rateLimitedLog } from "./lib/claude";
 
 export type Found = { rec: SoundRecord & { url: string }; word: string; heardAt: number; askedMs: number; totalMs: number };
@@ -63,6 +64,7 @@ export function createMonitor(o: {
   library: () => string[];                        // ids (with short descriptions) of what's already there
   onFound: (f: Found) => void | Promise<void>;
   log: (msg: string) => void;
+  masterIds?: () => Set<string>;                 // master-library entries already in the talk (checked first, no network)
 }) {
   const asked = new Set<string>();                // ids and words already requested this talk: never twice
   let lastAt = 0, lastWords = 0, inFlight = 0, utterance = "";
@@ -95,10 +97,31 @@ export function createMonitor(o: {
     finally { inFlight--; }
   }
 
+  // MASTER FIRST (lib/masterLibrary.ts): a sound whose trigger / learned phrase is in the newest words and that the master
+  // library already keeps is copied into the session straight away: no Claude call, no search (ms instead of ~2-3 s)
+  function fromMaster(words: string[], heardAt: number) {
+    if (!o.masterIds) return;
+    const t0 = Date.now();
+    const have = o.masterIds();
+    const libIds = new Set(o.library().map(s => s.split(" ")[0]));
+    const hits = scanText(words.slice(-12).join(" "), e => have.has(e.id) || asked.has(`master:${e.id}`) || libIds.has(slugify(e.label)) || asked.has(slugify(e.label)), 12).slice(0, 2);
+    for (const h of hits) {
+      const slot = slugify(h.entry.label);
+      asked.add(`master:${h.entry.id}`); asked.add(slot); asked.add(h.phrase);
+      try {
+        const rec = copyToSession(h.entry, o.dir, slot);
+        void appendToLibrary(o.dir, [rec]);
+        o.log(`"${h.phrase}" isn't in the library → master:${h.entry.id} (no network, ${Date.now() - t0} ms)`);
+        void o.onFound({ rec, word: h.phrase, heardAt, askedMs: 0, totalMs: Date.now() - heardAt });
+      } catch (e) { rateLimitedLog("monitor:master", `copying master:${h.entry.id} failed: ${(e as Error)?.message ?? e}`, o.log); }
+    }
+  }
+
   return {
     /** Every partial and final transcript goes here; cheap when nothing needs checking. */
     watch(text: string, final = false) {
       const words = text.trim().split(/\s+/).filter(Boolean);
+      fromMaster(words, Date.now());
       // a new utterance (the recogniser started over) resets the word count
       if (!text.startsWith(utterance.slice(0, Math.min(utterance.length, 12)))) lastWords = 0;
       utterance = text;

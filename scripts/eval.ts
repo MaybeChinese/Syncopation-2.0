@@ -84,7 +84,8 @@ function mockFromRecording(jsonl: string, file: string) {
 }
 
 function runStory(story: string, setup: string | undefined, name: string): Promise<{ stdout: string[]; stderr: string[]; code: number }> {
-  const env: Record<string, string | undefined> = { ...process.env, SYNC_PREFLIGHT: "off", SYNC_PLAN_LIMITS: "off", SYNC_PREP_CACHE: prepCache };
+  // SYNC_MASTER=off: the master library (docs/LIBRARY.md) neither injects learned phrases nor records eval runs, so scores stay comparable
+  const env: Record<string, string | undefined> = { ...process.env, SYNC_PREFLIGHT: "off", SYNC_PLAN_LIMITS: "off", SYNC_PREP_CACHE: prepCache, SYNC_MASTER: "off" };
   if (local) env.CLAUDE_MOCK = localMock;
   if (replayClaude) {
     const rec = join(RESULTS, `${replayClaude}.${name}.claude.jsonl`);

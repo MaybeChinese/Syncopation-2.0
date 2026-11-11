@@ -7,7 +7,7 @@ export type Density = "subtle" | "normal" | "expressive";
 /** Speculative sounds may fire on a prediction alone; committed ones only after a trigger word. */
 export type Safety = "speculative" | "committed";
 
-export type SourceName = "freesound" | "apify" | "elevenlabs" | "cartesia" | "local";
+export type SourceName = "freesound" | "apify" | "elevenlabs" | "cartesia" | "local" | "master"; // master = lib/masterLibrary.ts
 
 /** What the user set on the Setup screen (spec: User flow, steps 1–5). */
 export interface SetupInput {
@@ -93,6 +93,7 @@ export interface ResolvedSound {
   candidate: Candidate;
   bytes: ArrayBuffer;
   contentType: string;
+  masterId?: string; // the master-library entry this sound is (lib/masterLibrary.ts), set when it was matched or kept
 }
 
 /** The row stored per sound; matches the spec's `sounds` table plus provenance fields. */
@@ -120,6 +121,7 @@ export interface SoundRecord {
   license: string;
   attribution?: string;
   pageUrl?: string;
+  masterId?: string; // master-library entry (lib/masterLibrary.ts): end-of-run stats and learned phrases go back to it
 }
 
 export interface ProgressEvent {

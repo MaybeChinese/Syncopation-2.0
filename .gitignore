@@ -10,3 +10,6 @@ library.prepared.json
 sessions/
 .cache/
 weights.learned.json
+
+# persistent master sound library (lib/masterLibrary.ts): audio + index, never committed
+library-master/

@@ -1,0 +1,2678 @@
+{
+ "_comment": "Which Freesound file the seed chose per concept (rebuild with: npm run seed -- --from-manifest). No audio is committed.",
+ "version": 1,
+ "updatedAt": "2026-11-11T07:07:40.518Z",
+ "concepts": {
+  "airplane_flyover": {
+   "freesoundId": "275042",
+   "name": "Jet Plane_Fly Over_Night_Ext.wav",
+   "url": "https://freesound.org/people/Cell31_Sound_Productions/sounds/275042/",
+   "preview": "https://cdn.freesound.org/previews/275/275042_3571756-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Jet Plane_Fly Over_Night_Ext.wav\" by Cell31_Sound_Productions (freesound.org, CC-BY)",
+   "durationS": 17.8422,
+   "phrases": [
+    "airplane flew overhead",
+    "the plane flew over",
+    "jet roared overhead",
+    "the aircraft passed overhead"
+   ]
+  },
+  "airport": {
+   "freesoundId": "210786",
+   "name": "Quiet airport terminal.flac",
+   "url": "https://freesound.org/people/jrosin/sounds/210786/",
+   "preview": "https://cdn.freesound.org/previews/210/210786_2713464-hq.mp3",
+   "license": "CC0",
+   "durationS": 81.4458,
+   "phrases": [
+    "announcements echoed in the terminal",
+    "people moved through the airport",
+    "busy airport terminal",
+    "luggage rolled through the terminal"
+   ]
+  },
+  "alarm_klaxon": {
+   "freesoundId": "609837",
+   "name": "Klaxon 6",
+   "url": "https://freesound.org/people/SieuAmThanh/sounds/609837/",
+   "preview": "https://cdn.freesound.org/previews/609/609837_7554526-hq.mp3",
+   "license": "CC0",
+   "durationS": 6.37188,
+   "phrases": [
+    "klaxon sounded",
+    "alarm blared",
+    "the siren wailed",
+    "warning alarm went off"
+   ]
+  },
+  "ambulance_siren": {
+   "freesoundId": "469412",
+   "name": "Ambulance siren",
+   "url": "https://freesound.org/people/sofialomba/sounds/469412/",
+   "preview": "https://cdn.freesound.org/previews/469/469412_9715821-hq.mp3",
+   "license": "CC0",
+   "durationS": 8.8468,
+   "phrases": [
+    "ambulance siren wailing",
+    "the ambulance sirens",
+    "siren blaring past",
+    "ambulance went by with its siren",
+    "sirens screaming"
+   ]
+  },
+  "applause": {
+   "freesoundId": "119022",
+   "name": "polite_applause_02.wav",
+   "url": "https://freesound.org/people/joedeshon/sounds/119022/",
+   "preview": "https://cdn.freesound.org/previews/119/119022_1218676-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"polite_applause_02.wav\" by joedeshon (freesound.org, CC-BY)",
+   "durationS": 8.63662,
+   "phrases": [
+    "the audience applauded",
+    "applause broke out",
+    "people clapping",
+    "the crowd applauded",
+    "applause filled the room"
+   ]
+  },
+  "awkward_crickets": {
+   "freesoundId": "352789",
+   "name": "cricket.ogg",
+   "url": "https://freesound.org/people/vintprox/sounds/352789/",
+   "preview": "https://cdn.freesound.org/previews/352/352789_3428684-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"cricket.ogg\" by vintprox (freesound.org, CC-BY)",
+   "durationS": 3.76163,
+   "phrases": [
+    "crickets chirped",
+    "awkward crickets",
+    "the crickets chirping",
+    "silence with crickets"
+   ]
+  },
+  "ball_kick": {
+   "freesoundId": "555042",
+   "name": "Soccer Ball Kick",
+   "url": "https://freesound.org/people/bittermelonheart/sounds/555042/",
+   "preview": "https://cdn.freesound.org/previews/555/555042_11910076-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.738958,
+   "phrases": [
+    "kicked the ball",
+    "the football was kicked",
+    "kick the soccer ball",
+    "ball kicked hard",
+    "kicking a football"
+   ]
+  },
+  "basketball_bounce": {
+   "freesoundId": "646368",
+   "name": "basketball.wav",
+   "url": "https://freesound.org/people/VideoCheese3773/sounds/646368/",
+   "preview": "https://cdn.freesound.org/previews/646/646368_14192136-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"basketball.wav\" by VideoCheese3773 (freesound.org, CC-BY)",
+   "durationS": 1.43032,
+   "phrases": [
+    "the basketball bounced",
+    "bouncing the ball",
+    "basketball bounce",
+    "dribbling the basketball",
+    "the ball bounced on the floor"
+   ]
+  },
+  "bees_buzz": {
+   "freesoundId": "421726",
+   "name": "Bees swarming",
+   "url": "https://freesound.org/people/Frederik_Sunne/sounds/421726/",
+   "preview": "https://cdn.freesound.org/previews/421/421726_2845145-hq.mp3",
+   "license": "CC0",
+   "durationS": 6.24675,
+   "phrases": [
+    "the bees buzzed",
+    "bees buzzing",
+    "buzzing bees",
+    "the bee buzzed past"
+   ]
+  },
+  "blizzard": {
+   "freesoundId": "608281",
+   "name": "Strong Blizzard",
+   "url": "https://freesound.org/people/ZwelinSounds/sounds/608281/",
+   "preview": "https://cdn.freesound.org/previews/608/608281_13449559-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Strong Blizzard\" by ZwelinSounds (freesound.org, CC-BY)",
+   "durationS": 46.1013,
+   "phrases": [
+    "blizzard winds blowing",
+    "snow whipping in the blizzard",
+    "the blizzard howled",
+    "icy winds swept the snow"
+   ]
+  },
+  "boat_horn": {
+   "freesoundId": "437683",
+   "name": "Loud fog horn",
+   "url": "https://freesound.org/people/SamsterBirdies/sounds/437683/",
+   "preview": "https://cdn.freesound.org/previews/437/437683_5487341-hq.mp3",
+   "license": "CC0",
+   "durationS": 5.3522,
+   "phrases": [
+    "foghorn blew",
+    "the ship sounded its foghorn",
+    "the foghorn sounded",
+    "loud foghorn blared"
+   ]
+  },
+  "body_fall": {
+   "freesoundId": "346693",
+   "name": "Body fall_03.wav",
+   "url": "https://freesound.org/people/deleted_user_2104797/sounds/346693/",
+   "preview": "https://cdn.freesound.org/previews/346/346693_2104797-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.96562,
+   "phrases": [
+    "body fell to the floor",
+    "the body dropped",
+    "he collapsed",
+    "body falling",
+    "thud of a body hitting the ground"
+   ]
+  },
+  "boing": {
+   "freesoundId": "540790",
+   "name": "Boing 2",
+   "url": "https://freesound.org/people/magnuswaker/sounds/540790/",
+   "preview": "https://cdn.freesound.org/previews/540/540790_11537497-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.13303,
+   "phrases": [
+    "it went boing",
+    "boinged",
+    "spring boing",
+    "bounced with a boing"
+   ]
+  },
+  "bones_crack": {
+   "freesoundId": "147993",
+   "name": "Bone Cracking.wav",
+   "url": "https://freesound.org/people/bewareofkites20/sounds/147993/",
+   "preview": "https://cdn.freesound.org/previews/147/147993_2610233-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.696599,
+   "phrases": [
+    "bones cracked",
+    "bone cracking",
+    "cracked his knuckles",
+    "the bone snapped"
+   ]
+  },
+  "bottle_pop": {
+   "freesoundId": "486161",
+   "name": "Champagne cork pop",
+   "url": "https://freesound.org/people/Ruben_Uitenweerde/sounds/486161/",
+   "preview": "https://cdn.freesound.org/previews/486/486161_10438319-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Champagne cork pop\" by Ruben_Uitenweerde (freesound.org, CC-BY)",
+   "durationS": 1.89935,
+   "phrases": [
+    "cork popped",
+    "champagne cork popping",
+    "the cork popped",
+    "pop of the cork",
+    "popped the champagne"
+   ]
+  },
+  "branch_snap": {
+   "freesoundId": "164472",
+   "name": "Crack of branch 3.wav",
+   "url": "https://freesound.org/people/deleted_user_2104797/sounds/164472/",
+   "preview": "https://cdn.freesound.org/previews/164/164472_2104797-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.632042,
+   "phrases": [
+    "a branch snapped",
+    "the twig broke underfoot",
+    "a dry branch cracked",
+    "wood snapped in two"
+   ]
+  },
+  "breathing_heavy": {
+   "freesoundId": "235519",
+   "name": "Heavy Breathing.wav",
+   "url": "https://freesound.org/people/ceberation/sounds/235519/",
+   "preview": "https://cdn.freesound.org/previews/235/235519_3770095-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Heavy Breathing.wav\" by ceberation (freesound.org, CC-BY)",
+   "durationS": 5,
+   "phrases": [
+    "breathing heavily",
+    "heavy breathing",
+    "panting in fear",
+    "he was breathing hard"
+   ]
+  },
+  "buzzer": {
+   "freesoundId": "510026",
+   "name": "buzzer sportif.wav",
+   "url": "https://freesound.org/people/Na%C3%AFma/sounds/510026/",
+   "preview": "https://cdn.freesound.org/previews/510/510026_8371354-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.34665,
+   "phrases": [
+    "the buzzer sounded",
+    "buzzer went off",
+    "game over buzzer",
+    "the buzzer rang",
+    "buzzer blared"
+   ]
+  },
+  "calm_piano": {
+   "freesoundId": "810857",
+   "name": "Piano Ambience chord progression 82bpm (sharps keys not quantized, natural)",
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/810857/",
+   "preview": "https://cdn.freesound.org/previews/810/810857_2520418-hq.mp3",
+   "license": "CC0",
+   "durationS": 99.2607,
+   "phrases": [
+    "soft piano played",
+    "calm piano melody",
+    "piano drifted softly",
+    "gentle piano chords"
+   ]
+  },
+  "camera_shutter": {
+   "freesoundId": "271010",
+   "name": "Camera Shutter Click",
+   "url": "https://freesound.org/people/Kodack/sounds/271010/",
+   "preview": "https://cdn.freesound.org/previews/271/271010_2276808-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.56249,
+   "phrases": [
+    "camera clicked",
+    "shutter clicked",
+    "the shutter snapped",
+    "camera shutter clicking"
+   ]
+  },
+  "campfire": {
+   "freesoundId": "350757",
+   "name": "campfire.wav",
+   "url": "https://freesound.org/people/aerror/sounds/350757/",
+   "preview": "https://cdn.freesound.org/previews/350/350757_2472895-hq.mp3",
+   "license": "CC0",
+   "durationS": 39.5635,
+   "phrases": [
+    "the campfire crackled",
+    "the fire popped and crackled",
+    "logs cracking in the fire",
+    "sparks popping from the campfire"
+   ]
+  },
+  "can_open": {
+   "freesoundId": "667672",
+   "name": "opening-soda-can.wav",
+   "url": "https://freesound.org/people/DeltaCode/sounds/667672/",
+   "preview": "https://cdn.freesound.org/previews/667/667672_3271378-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.801088,
+   "phrases": [
+    "cracked open the can",
+    "opened the soda can",
+    "can opening",
+    "the can hissed open",
+    "popped the soda tab"
+   ]
+  },
+  "car_crash": {
+   "freesoundId": "426021",
+   "name": "Car Accident with Squeal and Crash",
+   "url": "https://freesound.org/people/HoBoTrails/sounds/426021/",
+   "preview": "https://cdn.freesound.org/previews/426/426021_6842851-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.43655,
+   "phrases": [
+    "car crashed",
+    "crash impact",
+    "the cars collided",
+    "crash and squeal",
+    "smashed into the car"
+   ]
+  },
+  "car_door": {
+   "freesoundId": "345066",
+   "name": "CAR DOOR CLOSING FROM INSIDE.wav",
+   "url": "https://freesound.org/people/metrostock99/sounds/345066/",
+   "preview": "https://cdn.freesound.org/previews/345/345066_1256155-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.62912,
+   "phrases": [
+    "car door closing",
+    "the car door slammed shut",
+    "closing the car door",
+    "car door shut"
+   ]
+  },
+  "car_horn": {
+   "freesoundId": "435497",
+   "name": "Car Horn Honk",
+   "url": "https://freesound.org/people/etcd_09/sounds/435497/",
+   "preview": "https://cdn.freesound.org/previews/435/435497_4816720-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Car Horn Honk\" by etcd_09 (freesound.org, CC-BY)",
+   "durationS": 1.53317,
+   "phrases": [
+    "car horn honked",
+    "honking the horn",
+    "beep beep",
+    "horn blared",
+    "the car honked"
+   ]
+  },
+  "car_interior_rain": {
+   "freesoundId": "563295",
+   "name": "Car stands in milder rain (Interior)",
+   "url": "https://freesound.org/people/Cinetony/sounds/563295/",
+   "preview": "https://cdn.freesound.org/previews/563/563295_5985747-hq.mp3",
+   "license": "CC0",
+   "durationS": 19.9707,
+   "phrases": [
+    "rain drumming on the car roof",
+    "driving through the rain at night",
+    "rain outside the car window",
+    "the car rumbled through the rain"
+   ]
+  },
+  "car_pass": {
+   "freesoundId": "715371",
+   "name": "car_11",
+   "url": "https://freesound.org/people/Vsalmi/sounds/715371/",
+   "preview": "https://cdn.freesound.org/previews/715/715371_15517018-hq.mp3",
+   "license": "CC0",
+   "durationS": 5.31136,
+   "phrases": [
+    "car drove past",
+    "car passing by",
+    "a car zoomed by",
+    "cars driving past",
+    "the car went past"
+   ]
+  },
+  "car_start": {
+   "freesoundId": "459367",
+   "name": "Engine start",
+   "url": "https://freesound.org/people/Guran89/sounds/459367/",
+   "preview": "https://cdn.freesound.org/previews/459/459367_7568147-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.55522,
+   "phrases": [
+    "car engine started",
+    "started the engine",
+    "the car turned over",
+    "engine turned on",
+    "ignition clicked and the engine started"
+   ]
+  },
+  "cartoon_slip": {
+   "freesoundId": "533233",
+   "name": "Slip.wav",
+   "url": "https://freesound.org/people/fordps3/sounds/533233/",
+   "preview": "https://cdn.freesound.org/previews/533/533233_2731232-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Slip.wav\" by fordps3 (freesound.org, CC-BY)",
+   "durationS": 2.22229,
+   "phrases": [
+    "slipped and fell",
+    "cartoon slip",
+    "he slipped on the banana",
+    "slipped with a cartoon fall"
+   ]
+  },
+  "cash_register": {
+   "freesoundId": "209578",
+   "name": "Cash Register Purchase",
+   "url": "https://freesound.org/people/Zott820/sounds/209578/",
+   "preview": "https://cdn.freesound.org/previews/209/209578_2558531-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.75449,
+   "phrases": [
+    "cash register rang",
+    "the register opened",
+    "ka-ching of the register",
+    "cash drawer opened",
+    "rang up the sale"
+   ]
+  },
+  "cat_hiss": {
+   "freesoundId": "634661",
+   "name": "Cat hiss #2",
+   "url": "https://freesound.org/people/AUDACITIER/sounds/634661/",
+   "preview": "https://cdn.freesound.org/previews/634/634661_13682949-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Cat hiss #2\" by AUDACITIER (freesound.org, CC-BY)",
+   "durationS": 0.667324,
+   "phrases": [
+    "the cat hissed",
+    "cat hissing",
+    "hissss",
+    "the cat spat"
+   ]
+  },
+  "cat_meow": {
+   "freesoundId": "732520",
+   "name": "Young Cat Meow",
+   "url": "https://freesound.org/people/Lukey1028/sounds/732520/",
+   "preview": "https://cdn.freesound.org/previews/732/732520_13416215-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.18096,
+   "phrases": [
+    "the cat meowed",
+    "cat meowing",
+    "meow",
+    "the kitten mewed"
+   ]
+  },
+  "cave_drips": {
+   "freesoundId": "343742",
+   "name": "cave 01",
+   "url": "https://freesound.org/people/rucisko/sounds/343742/",
+   "preview": "https://cdn.freesound.org/previews/343/343742_2978883-hq.mp3",
+   "license": "CC0",
+   "durationS": 75.5337,
+   "phrases": [
+    "water dripped in the cave",
+    "drops echoed in the cave",
+    "dripping water echoed",
+    "the cave drip"
+   ]
+  },
+  "chains_rattle": {
+   "freesoundId": "235960",
+   "name": "Chains Rattling.wav",
+   "url": "https://freesound.org/people/mffm/sounds/235960/",
+   "preview": "https://cdn.freesound.org/previews/235/235960_3840145-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.54975,
+   "phrases": [
+    "chains rattled",
+    "rattling chains",
+    "the chains clanked",
+    "chains jingled"
+   ]
+  },
+  "chopping": {
+   "freesoundId": "360790",
+   "name": "snijden_champignons.wav",
+   "url": "https://freesound.org/people/dutchlady/sounds/360790/",
+   "preview": "https://cdn.freesound.org/previews/360/360790_6606253-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.93533,
+   "phrases": [
+    "chopped the vegetables",
+    "the knife chopped",
+    "chopping mushrooms",
+    "knife thudded on the board"
+   ]
+  },
+  "church_bells": {
+   "freesoundId": "509104",
+   "name": "Church Bells",
+   "url": "https://freesound.org/people/tripjazz/sounds/509104/",
+   "preview": "https://cdn.freesound.org/previews/509/509104_7473420-hq.mp3",
+   "license": "CC0",
+   "durationS": 10.4924,
+   "phrases": [
+    "church bells rang",
+    "the bells rang",
+    "bells ringing",
+    "church bell tolled",
+    "the bells chimed"
+   ]
+  },
+  "cinematic_boom": {
+   "freesoundId": "255111",
+   "name": "Cinematic_Boom_Rhapsodize.wav",
+   "url": "https://freesound.org/people/rhapsodize/sounds/255111/",
+   "preview": "https://cdn.freesound.org/previews/255/255111_2472317-hq.mp3",
+   "license": "CC0",
+   "durationS": 7.73467,
+   "phrases": [
+    "cinematic boom hit",
+    "deep boom rolled",
+    "the bass boomed",
+    "impact boom"
+   ]
+  },
+  "city_park": {
+   "freesoundId": "118148",
+   "name": "Park 4_mono.wav",
+   "url": "https://freesound.org/people/KarlSalamander/sounds/118148/",
+   "preview": "https://cdn.freesound.org/previews/118/118148_439521-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Park 4_mono.wav\" by KarlSalamander (freesound.org, CC-BY)",
+   "durationS": 62.9943,
+   "phrases": [
+    "birds singing in the park",
+    "park voices",
+    "birdsong in the park",
+    "people in the park",
+    "the park was quiet"
+   ]
+  },
+  "city_street": {
+   "freesoundId": "465692",
+   "name": "Old Delhi Street Ambience",
+   "url": "https://freesound.org/people/Nielsvdb/sounds/465692/",
+   "preview": "https://cdn.freesound.org/previews/465/465692_3315462-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Old Delhi Street Ambience\" by Nielsvdb (freesound.org, CC-BY)",
+   "durationS": 71.8421,
+   "phrases": [
+    "busy street traffic",
+    "cars rushing by",
+    "city traffic noise",
+    "street bustling",
+    "horns in traffic"
+   ]
+  },
+  "clapping_single": {
+   "freesoundId": "154399",
+   "name": "hand clap.wav",
+   "url": "https://freesound.org/people/semccab/sounds/154399/",
+   "preview": "https://cdn.freesound.org/previews/154/154399_2592496-hq.mp3",
+   "license": "CC0",
+   "durationS": 5.63063,
+   "phrases": [
+    "clapped slowly",
+    "hand clap",
+    "the person clapped",
+    "slow clapping"
+   ]
+  },
+  "clock_ticking": {
+   "freesoundId": "388903",
+   "name": "Tabletop clock ticking, original speed",
+   "url": "https://freesound.org/people/ycbcr/sounds/388903/",
+   "preview": "https://cdn.freesound.org/previews/388/388903_1181971-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Tabletop clock ticking, original speed\" by ycbcr (freesound.org, CC-BY)",
+   "durationS": 3.99546,
+   "phrases": [
+    "the clock ticked",
+    "clock ticking",
+    "tick tock went the clock",
+    "the clock was ticking loudly"
+   ]
+  },
+  "clown_horn": {
+   "freesoundId": "588570",
+   "name": "Clown Horn (Single Honk).wav",
+   "url": "https://freesound.org/people/Gimp_Revival/sounds/588570/",
+   "preview": "https://cdn.freesound.org/previews/588/588570_13295818-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.6,
+   "phrases": [
+    "the clown horn honked",
+    "honk honk",
+    "squeezed the clown horn",
+    "bike horn honked"
+   ]
+  },
+  "coast_wind_waves": {
+   "freesoundId": "866068",
+   "name": "Close waves breaking on the shore (wind noise)",
+   "url": "https://freesound.org/people/apintofmild/sounds/866068/",
+   "preview": "https://cdn.freesound.org/previews/866/866068_9813501-hq.mp3",
+   "license": "CC0",
+   "durationS": 59.9228,
+   "phrases": [
+    "waves crashed on the shore",
+    "wind blew over the coast",
+    "waves breaking below",
+    "coastal wind"
+   ]
+  },
+  "computer_hum": {
+   "freesoundId": "610761",
+   "name": "Computer Server Room Ambience Loop.wav",
+   "url": "https://freesound.org/people/DeVern/sounds/610761/",
+   "preview": "https://cdn.freesound.org/previews/610/610761_2866779-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Computer Server Room Ambience Loop.wav\" by DeVern (freesound.org, CC-BY)",
+   "durationS": 36,
+   "phrases": [
+    "the computer hummed",
+    "server fans hum",
+    "the machines hummed",
+    "computer room hum"
+   ]
+  },
+  "construction": {
+   "freesoundId": "110621",
+   "name": "industrial_tools_jackhammer_operating_001.wav",
+   "url": "https://freesound.org/people/soundscalpel.com/sounds/110621/",
+   "preview": "https://cdn.freesound.org/previews/110/110621_1930766-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"industrial_tools_jackhammer_operating_001.wav\" by soundscalpel.com (freesound.org, CC-BY)",
+   "durationS": 10.1977,
+   "phrases": [
+    "jackhammer started",
+    "hammering at the site",
+    "drilling at the construction site",
+    "jackhammer rattled",
+    "the drill pounded"
+   ]
+  },
+  "cough": {
+   "freesoundId": "743358",
+   "name": "Triple Cough",
+   "url": "https://freesound.org/people/qubodup/sounds/743358/",
+   "preview": "https://cdn.freesound.org/previews/743/743358_71257-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.68,
+   "phrases": [
+    "coughed",
+    "someone coughing",
+    "coughing fit",
+    "cough"
+   ]
+  },
+  "cow_moo": {
+   "freesoundId": "546479",
+   "name": "Cow Moo 2",
+   "url": "https://freesound.org/people/invertedturtle/sounds/546479/",
+   "preview": "https://cdn.freesound.org/previews/546/546479_11588763-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.62379,
+   "phrases": [
+    "the cow mooed",
+    "cow mooing",
+    "moooo",
+    "the cattle lowed"
+   ]
+  },
+  "creepy_music_box": {
+   "freesoundId": "170089",
+   "name": "music box loop 19.wav",
+   "url": "https://freesound.org/people/klankbeeld/sounds/170089/",
+   "preview": "https://cdn.freesound.org/previews/170/170089_1648170-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"music box loop 19.wav\" by klankbeeld (freesound.org, CC-BY)",
+   "durationS": 15.0202,
+   "phrases": [
+    "music box played",
+    "music box tune",
+    "the music box chimed",
+    "winding up the music box"
+   ]
+  },
+  "crow_caw": {
+   "freesoundId": "741365",
+   "name": "Hooded Crow: Panic Cawing",
+   "url": "https://freesound.org/people/Mish7913/sounds/741365/",
+   "preview": "https://cdn.freesound.org/previews/741/741365_16104671-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.80932,
+   "phrases": [
+    "the crow cawed",
+    "crows cawing",
+    "caw caw",
+    "the crow called"
+   ]
+  },
+  "crowd_boo": {
+   "freesoundId": "333392",
+   "name": "Boo 6 Get Off the Stage.wav",
+   "url": "https://freesound.org/people/jayfrosting/sounds/333392/",
+   "preview": "https://cdn.freesound.org/previews/333/333392_5884138-hq.mp3",
+   "license": "CC0",
+   "durationS": 5.51667,
+   "phrases": [
+    "the crowd booed",
+    "boos from the audience",
+    "people booing",
+    "the audience booed",
+    "booing filled the hall"
+   ]
+  },
+  "crowd_cheer": {
+   "freesoundId": "267249",
+   "name": "BerlinGameScene.com Crowd Cheer 1",
+   "url": "https://freesound.org/people/BerlinGameScene/sounds/267249/",
+   "preview": "https://cdn.freesound.org/previews/267/267249_5052946-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.37771,
+   "phrases": [
+    "the crowd cheered",
+    "crowd cheering",
+    "the audience cheered",
+    "cheers erupted",
+    "the crowd roared"
+   ]
+  },
+  "crowd_gasp": {
+   "freesoundId": "763990",
+   "name": "CRWDReac_Crowd Gasping In Surprise, Unvoiced_ShaneVincent_GSC24_BIN-AmbeoVR.wav",
+   "url": "https://freesound.org/people/ShangusBurger/sounds/763990/",
+   "preview": "https://cdn.freesound.org/previews/763/763990_11744683-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.24667,
+   "phrases": [
+    "the crowd gasped",
+    "everyone gasped",
+    "a collective gasp",
+    "the audience gasped in shock",
+    "gasps from the crowd"
+   ]
+  },
+  "crowd_laugh": {
+   "freesoundId": "150968",
+   "name": "Laughing_Audience",
+   "url": "https://freesound.org/people/unchaz/sounds/150968/",
+   "preview": "https://cdn.freesound.org/previews/150/150968_1339744-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Laughing_Audience\" by unchaz (freesound.org, CC-BY)",
+   "durationS": 6.30964,
+   "phrases": [
+    "the audience laughed",
+    "crowd laughing",
+    "everyone laughed",
+    "laughter rippled through the room",
+    "the crowd burst out laughing"
+   ]
+  },
+  "dark_ambient": {
+   "freesoundId": "240102",
+   "name": "hg dark pad loop 100bpm 16bars 222992.flac",
+   "url": "https://freesound.org/people/arseniiv/sounds/240102/",
+   "preview": "https://cdn.freesound.org/previews/240/240102_1951924-hq.mp3",
+   "license": "CC0",
+   "durationS": 39.1034,
+   "phrases": [
+    "dark pad drifted",
+    "the ambient pad hummed",
+    "a dark pad swelled",
+    "low dark drone"
+   ]
+  },
+  "dog_bark": {
+   "freesoundId": "418107",
+   "name": "single dog bark 1",
+   "url": "https://freesound.org/people/crazymonke9/sounds/418107/",
+   "preview": "https://cdn.freesound.org/previews/418/418107_6078577-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"single dog bark 1\" by crazymonke9 (freesound.org, CC-BY)",
+   "durationS": 0.599796,
+   "phrases": [
+    "the dog barked",
+    "dog barking",
+    "woof",
+    "the dog bark"
+   ]
+  },
+  "dog_growl": {
+   "freesoundId": "625500",
+   "name": "Animal Dog Growl 01.wav",
+   "url": "https://freesound.org/people/abhisheky948/sounds/625500/",
+   "preview": "https://cdn.freesound.org/previews/625/625500_13366994-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.26667,
+   "phrases": [
+    "the dog growled",
+    "dog growling",
+    "low growl",
+    "the dog snarled"
+   ]
+  },
+  "door_creak": {
+   "freesoundId": "436537",
+   "name": "CREAKING DOOR 01",
+   "url": "https://freesound.org/people/SkyernAklea/sounds/436537/",
+   "preview": "https://cdn.freesound.org/previews/436/436537_6998976-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"CREAKING DOOR 01\" by SkyernAklea (freesound.org, CC-BY)",
+   "durationS": 2.307,
+   "phrases": [
+    "the door creaked open",
+    "door creaking",
+    "the old door creaked",
+    "creaky hinges"
+   ]
+  },
+  "door_knock": {
+   "freesoundId": "193856",
+   "name": "Door Knock - 2.wav",
+   "url": "https://freesound.org/people/Ligidium/sounds/193856/",
+   "preview": "https://cdn.freesound.org/previews/193/193856_3276562-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.22864,
+   "phrases": [
+    "knocked on the door",
+    "door knock",
+    "knocking on the door",
+    "three knocks at the door"
+   ]
+  },
+  "door_slam": {
+   "freesoundId": "367422",
+   "name": "door_slam.wav",
+   "url": "https://freesound.org/people/magedu/sounds/367422/",
+   "preview": "https://cdn.freesound.org/previews/367/367422_4877562-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"door_slam.wav\" by magedu (freesound.org, CC-BY)",
+   "durationS": 1.74036,
+   "phrases": [
+    "the door slammed shut",
+    "door slammed",
+    "slam",
+    "she slammed the door"
+   ]
+  },
+  "doorbell": {
+   "freesoundId": "275072",
+   "name": "Doorbell A",
+   "url": "https://freesound.org/people/kwahmah_02/sounds/275072/",
+   "preview": "https://cdn.freesound.org/previews/275/275072_4486188-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Doorbell A\" by kwahmah_02 (freesound.org, CC-BY)",
+   "durationS": 2.24627,
+   "phrases": [
+    "the doorbell rang",
+    "doorbell rang",
+    "ding dong doorbell",
+    "someone rang the bell"
+   ]
+  },
+  "drum_roll": {
+   "freesoundId": "397013",
+   "name": "Drum rolls12.wav",
+   "url": "https://freesound.org/people/Jedo/sounds/397013/",
+   "preview": "https://cdn.freesound.org/previews/397/397013_994215-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Drum rolls12.wav\" by Jedo (freesound.org, CC-BY)",
+   "durationS": 5.19071,
+   "phrases": [
+    "drum roll started",
+    "the snare rolled",
+    "drum roll builds",
+    "drums rolled"
+   ]
+  },
+  "eating_crunch": {
+   "freesoundId": "20277",
+   "name": "Apple_Crunch_14.wav",
+   "url": "https://freesound.org/people/Koops/sounds/20277/",
+   "preview": "https://cdn.freesound.org/previews/20/20277_29508-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Apple_Crunch_14.wav\" by Koops (freesound.org, CC-BY)",
+   "durationS": 1.1639,
+   "phrases": [
+    "bit into the apple",
+    "crunching",
+    "took a crunchy bite",
+    "munching loudly",
+    "the crunch of biting"
+   ]
+  },
+  "elevator_ding": {
+   "freesoundId": "539574",
+   "name": "Elevator ding at Arenco Tower, Dubai",
+   "url": "https://freesound.org/people/qd42/sounds/539574/",
+   "preview": "https://cdn.freesound.org/previews/539/539574_3775755-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.3693,
+   "phrases": [
+    "elevator dinged",
+    "the elevator arrived",
+    "ding of the elevator",
+    "elevator bell rang",
+    "the doors opened with a ding"
+   ]
+  },
+  "epic_orchestral": {
+   "freesoundId": "449935",
+   "name": "Epic Finale (loop).wav",
+   "url": "https://freesound.org/people/X3nus/sounds/449935/",
+   "preview": "https://cdn.freesound.org/previews/449/449935_973833-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Epic Finale (loop).wav\" by X3nus (freesound.org, CC-BY)",
+   "durationS": 64,
+   "phrases": [
+    "epic orchestra swelled",
+    "the cinematic finale played",
+    "epic music boomed",
+    "the orchestral cue rose"
+   ]
+  },
+  "error_beep": {
+   "freesoundId": "581602",
+   "name": "Beep error",
+   "url": "https://freesound.org/people/SamsterBirdies/sounds/581602/",
+   "preview": "https://cdn.freesound.org/previews/581/581602_5487341-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.712948,
+   "phrases": [
+    "error beep",
+    "beeped with an error",
+    "error sound",
+    "the computer beeped"
+   ]
+  },
+  "evil_laugh": {
+   "freesoundId": "132810",
+   "name": "evil laugh-14.wav",
+   "url": "https://freesound.org/people/Nanakisan/sounds/132810/",
+   "preview": "https://cdn.freesound.org/previews/132/132810_875457-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"evil laugh-14.wav\" by Nanakisan (freesound.org, CC-BY)",
+   "durationS": 4.26075,
+   "phrases": [
+    "evil laugh",
+    "cackled",
+    "evil laughter",
+    "laughed wickedly"
+   ]
+  },
+  "explosion": {
+   "freesoundId": "434423",
+   "name": "explosion04.wav",
+   "url": "https://freesound.org/people/V-ktor/sounds/434423/",
+   "preview": "https://cdn.freesound.org/previews/434/434423_8836484-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.09392,
+   "phrases": [
+    "the explosion boomed",
+    "it exploded",
+    "blast rocked the room",
+    "explosion erupted"
+   ]
+  },
+  "fail_jingle": {
+   "freesoundId": "626260",
+   "name": "You failed (game jingle)",
+   "url": "https://freesound.org/people/Rolly-SFX/sounds/626260/",
+   "preview": "https://cdn.freesound.org/previews/626/626260_6303715-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.03999,
+   "phrases": [
+    "game over jingle played",
+    "you failed jingle",
+    "the fail jingle sounded",
+    "game over sting"
+   ]
+  },
+  "fart": {
+   "freesoundId": "63485",
+   "name": "fart3.wav",
+   "url": "https://freesound.org/people/NoiseCollector/sounds/63485/",
+   "preview": "https://cdn.freesound.org/previews/63/63485_4948-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"fart3.wav\" by NoiseCollector (freesound.org, CC-BY)",
+   "durationS": 1.25054,
+   "phrases": [
+    "he farted",
+    "a loud fart",
+    "the fart rang out",
+    "passed gas with a fart"
+   ]
+  },
+  "fire_whoosh": {
+   "freesoundId": "244926",
+   "name": "fire-whoosh.wav",
+   "url": "https://freesound.org/people/hnhnh/sounds/244926/",
+   "preview": "https://cdn.freesound.org/previews/244/244926_3983630-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.85712,
+   "phrases": [
+    "flames whooshed up",
+    "the fire burst up",
+    "fire whooshed",
+    "flames roared up suddenly"
+   ]
+  },
+  "footsteps_wood": {
+   "freesoundId": "398783",
+   "name": "footsteps - wood stairs 03.wav",
+   "url": "https://freesound.org/people/Anthousai/sounds/398783/",
+   "preview": "https://cdn.freesound.org/previews/398/398783_5923045-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.89,
+   "phrases": [
+    "footsteps creaked across the floor",
+    "footsteps on the wooden floor",
+    "she walked across the boards",
+    "footsteps echoed"
+   ]
+  },
+  "force_field": {
+   "freesoundId": "702772",
+   "name": "Force Field 02.wav",
+   "url": "https://freesound.org/people/LilMati/sounds/702772/",
+   "preview": "https://cdn.freesound.org/previews/702/702772_6142149-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.99733,
+   "phrases": [
+    "the force field hummed",
+    "energy barrier crackled",
+    "the shield hummed",
+    "force field activated"
+   ]
+  },
+  "forest_birds": {
+   "freesoundId": "344966",
+   "name": "Forest Birds 02",
+   "url": "https://freesound.org/people/VKProduktion/sounds/344966/",
+   "preview": "https://cdn.freesound.org/previews/344/344966_4034520-hq.mp3",
+   "license": "CC0",
+   "durationS": 48.6512,
+   "phrases": [
+    "birds singing in the forest",
+    "birdsong filled the trees",
+    "the birds chirped",
+    "birds called from the woods"
+   ]
+  },
+  "frog_croak": {
+   "freesoundId": "377109",
+   "name": "frog croak.wav",
+   "url": "https://freesound.org/people/benjibeastr/sounds/377109/",
+   "preview": "https://cdn.freesound.org/previews/377/377109_6962236-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.0898,
+   "phrases": [
+    "the frog croaked",
+    "frog croaking",
+    "ribbit",
+    "the frogs croaked"
+   ]
+  },
+  "frying_sizzle": {
+   "freesoundId": "540080",
+   "name": "Sizzler",
+   "url": "https://freesound.org/people/magnuswaker/sounds/540080/",
+   "preview": "https://cdn.freesound.org/previews/540/540080_11537497-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.54719,
+   "phrases": [
+    "the pan sizzled",
+    "food sizzling in the pan",
+    "bacon sizzled",
+    "frying in the pan"
+   ]
+  },
+  "gasp": {
+   "freesoundId": "763866",
+   "name": "CRWDReac_Crowd Gasping In Surprise, Mostly Unvoiced_ShaneVincent_GSC24_XY-AKG214-96k.wav",
+   "url": "https://freesound.org/people/ShangusBurger/sounds/763866/",
+   "preview": "https://cdn.freesound.org/previews/763/763866_11744683-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.87222,
+   "phrases": [
+    "gasped in surprise",
+    "let out a sharp gasp",
+    "the crowd gasped",
+    "gasping"
+   ]
+  },
+  "ghost_whisper": {
+   "freesoundId": "37901",
+   "name": "whispers.wav",
+   "url": "https://freesound.org/people/THE_bizniss/sounds/37901/",
+   "preview": "https://cdn.freesound.org/previews/37/37901_382028-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"whispers.wav\" by THE_bizniss (freesound.org, CC-BY)",
+   "durationS": 3.69778,
+   "phrases": [
+    "ghostly whisper",
+    "a whisper echoed",
+    "whispering ghost",
+    "the whispers"
+   ]
+  },
+  "glass_clink": {
+   "freesoundId": "429028",
+   "name": "Wine glasses cheers",
+   "url": "https://freesound.org/people/Mega-X-stream/sounds/429028/",
+   "preview": "https://cdn.freesound.org/previews/429/429028_4937681-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Wine glasses cheers\" by Mega-X-stream (freesound.org, CC-BY)",
+   "durationS": 1.12327,
+   "phrases": [
+    "glasses clinked",
+    "glasses clinking",
+    "clink",
+    "cheers and clink",
+    "the glasses clinked together"
+   ]
+  },
+  "glass_shatter": {
+   "freesoundId": "203375",
+   "name": "glass-shattering_01.ogg",
+   "url": "https://freesound.org/people/C_Rogers/sounds/203375/",
+   "preview": "https://cdn.freesound.org/previews/203/203375_3569783-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.41252,
+   "phrases": [
+    "the window shattered",
+    "glass shattered",
+    "smashed the glass",
+    "the glass broke"
+   ]
+  },
+  "golf_swing": {
+   "freesoundId": "608054",
+   "name": "GolfSwing.flac",
+   "url": "https://freesound.org/people/Department64/sounds/608054/",
+   "preview": "https://cdn.freesound.org/previews/608/608054_861714-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"GolfSwing.flac\" by Department64 (freesound.org, CC-BY)",
+   "durationS": 1.27272,
+   "phrases": [
+    "golf club swung",
+    "hit the golf ball",
+    "golf swing",
+    "the driver struck the ball",
+    "swung the golf club"
+   ]
+  },
+  "gong": {
+   "freesoundId": "585920",
+   "name": "22 in. Asian Gong .wav",
+   "url": "https://freesound.org/people/tec_studio/sounds/585920/",
+   "preview": "https://cdn.freesound.org/previews/585/585920_1431924-hq.mp3",
+   "license": "CC0",
+   "durationS": 10.3174,
+   "phrases": [
+    "the gong struck",
+    "gong rang out",
+    "gong booms",
+    "gong was hit"
+   ]
+  },
+  "grandfather_clock": {
+   "freesoundId": "88725",
+   "name": "Cuckoo Clock-Half hour.wav",
+   "url": "https://freesound.org/people/lonemonk/sounds/88725/",
+   "preview": "https://cdn.freesound.org/previews/88/88725_230160-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Cuckoo Clock-Half hour.wav\" by lonemonk (freesound.org, CC-BY)",
+   "durationS": 10.8321,
+   "phrases": [
+    "the grandfather clock chimed",
+    "clock chimed the hour",
+    "the clock struck the half hour",
+    "chimes rang out"
+   ]
+  },
+  "hail": {
+   "freesoundId": "503280",
+   "name": "Rain and hail fall on ground - Close Up",
+   "url": "https://freesound.org/people/khenshom/sounds/503280/",
+   "preview": "https://cdn.freesound.org/previews/503/503280_6652872-hq.mp3",
+   "license": "CC0",
+   "durationS": 35.3543,
+   "phrases": [
+    "hail pelted the ground",
+    "hail came down hard",
+    "hailstones bouncing off",
+    "the hail rattled"
+   ]
+  },
+  "harbor": {
+   "freesoundId": "254125",
+   "name": "Harbor Ambience 1",
+   "url": "https://freesound.org/people/clif_creates/sounds/254125/",
+   "preview": "https://cdn.freesound.org/previews/254/254125_3530854-hq.mp3",
+   "license": "CC0",
+   "durationS": 60.146,
+   "phrases": [
+    "boats creaked in the harbor",
+    "gulls cried over the harbor",
+    "harbor boats bobbing",
+    "seagulls called"
+   ]
+  },
+  "heartbeat": {
+   "freesoundId": "254366",
+   "name": "Heartbeat Fast",
+   "url": "https://freesound.org/people/Poyekhali/sounds/254366/",
+   "preview": "https://cdn.freesound.org/previews/254/254366_3146873-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Heartbeat Fast\" by Poyekhali (freesound.org, CC-BY)",
+   "durationS": 5.59084,
+   "phrases": [
+    "heart beating fast",
+    "heartbeat pounded",
+    "heart thumping in the chest",
+    "heartbeat racing"
+   ]
+  },
+  "helicopter": {
+   "freesoundId": "563901",
+   "name": "HELICOPTER_EU.wav",
+   "url": "https://freesound.org/people/ebuzer/sounds/563901/",
+   "preview": "https://cdn.freesound.org/previews/563/563901_12499056-hq.mp3",
+   "license": "CC0",
+   "durationS": 8.99551,
+   "phrases": [
+    "helicopter flew overhead",
+    "the helicopter hovered past",
+    "the rotor blades whirred",
+    "helicopter passing overhead"
+   ]
+  },
+  "horror_drone": {
+   "freesoundId": "819732",
+   "name": "Horror_Drone_Atmosphere",
+   "url": "https://freesound.org/people/Akkaittou/sounds/819732/",
+   "preview": "https://cdn.freesound.org/previews/819/819732_17278148-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Horror_Drone_Atmosphere\" by Akkaittou (freesound.org, CC-BY)",
+   "durationS": 13.125,
+   "phrases": [
+    "eerie drone",
+    "horror drone",
+    "ominous drone humming",
+    "dark atmosphere"
+   ]
+  },
+  "horror_stinger": {
+   "freesoundId": "636721",
+   "name": "Horror Stinger 2_Evil Mirror.wav",
+   "url": "https://freesound.org/people/Ulrich_Wehner/sounds/636721/",
+   "preview": "https://cdn.freesound.org/previews/636/636721_14046102-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Horror Stinger 2_Evil Mirror.wav\" by Ulrich_Wehner (freesound.org, CC-BY)",
+   "durationS": 3.00438,
+   "phrases": [
+    "horror stinger hit",
+    "jump scare boom",
+    "the stinger slammed",
+    "sudden horror hit"
+   ]
+  },
+  "horse_gallop": {
+   "freesoundId": "175356",
+   "name": "Horse Galloping.wav",
+   "url": "https://freesound.org/people/Max_Headroom/sounds/175356/",
+   "preview": "https://cdn.freesound.org/previews/175/175356_2861652-hq.mp3",
+   "license": "CC0",
+   "durationS": 5.75975,
+   "phrases": [
+    "the horse galloped",
+    "horses galloping",
+    "hooves pounding",
+    "the horse ran past"
+   ]
+  },
+  "horse_neigh": {
+   "freesoundId": "419231",
+   "name": "Horse Whinny, Close, A.wav",
+   "url": "https://freesound.org/people/InspectorJ/sounds/419231/",
+   "preview": "https://cdn.freesound.org/previews/419/419231_5121236-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Horse Whinny, Close, A.wav\" by InspectorJ (freesound.org, CC-BY)",
+   "durationS": 2.73723,
+   "phrases": [
+    "the horse neighed",
+    "horse neighing",
+    "the horse whinnied",
+    "neigh"
+   ]
+  },
+  "hospital": {
+   "freesoundId": "383486",
+   "name": "Fluorescent lamps in hospital 01.wav",
+   "url": "https://freesound.org/people/Daphne_in_Wonderland/sounds/383486/",
+   "preview": "https://cdn.freesound.org/previews/383/383486_667113-hq.mp3",
+   "license": "CC0",
+   "durationS": 42.4,
+   "phrases": [
+    "fluorescent lights buzzed",
+    "hospital hallway hummed",
+    "monitors beeped in the ward",
+    "lamps buzzed in the corridor"
+   ]
+  },
+  "jungle": {
+   "freesoundId": "669401",
+   "name": "D317 360 Degree Ambience.WAV",
+   "url": "https://freesound.org/people/billcutbill/sounds/669401/",
+   "preview": "https://cdn.freesound.org/previews/669/669401_53551-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"D317 360 Degree Ambience.WAV\" by billcutbill (freesound.org, CC-BY)",
+   "durationS": 20.524,
+   "phrases": [
+    "birds called in the jungle",
+    "insects buzzed in the jungle",
+    "jungle came alive",
+    "cicadas sang in the forest"
+   ]
+  },
+  "kettle_whistle": {
+   "freesoundId": "235771",
+   "name": "TeaKettle_Whistle_01.wav",
+   "url": "https://freesound.org/people/Lex777/sounds/235771/",
+   "preview": "https://cdn.freesound.org/previews/235/235771_4258934-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"TeaKettle_Whistle_01.wav\" by Lex777 (freesound.org, CC-BY)",
+   "durationS": 4.16,
+   "phrases": [
+    "the kettle whistled",
+    "kettle started to whistle",
+    "the kettle boiled",
+    "kettle whistling"
+   ]
+  },
+  "keyboard_typing": {
+   "freesoundId": "559893",
+   "name": "keyboard fast typing accents .wav",
+   "url": "https://freesound.org/people/Sorinious_Genious/sounds/559893/",
+   "preview": "https://cdn.freesound.org/previews/559/559893_12517458-hq.mp3",
+   "license": "CC0",
+   "durationS": 7.83288,
+   "phrases": [
+    "typing on the keyboard",
+    "fast typing",
+    "keys clacking",
+    "she typed quickly",
+    "keyboard typing"
+   ]
+  },
+  "keys_jingle": {
+   "freesoundId": "390324",
+   "name": "Keys jingling",
+   "url": "https://freesound.org/people/Lightnessko/sounds/390324/",
+   "preview": "https://cdn.freesound.org/previews/390/390324_4551270-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.4,
+   "phrases": [
+    "keys jingled",
+    "jingling keys",
+    "rattled the keys",
+    "keys clinked together"
+   ]
+  },
+  "kids_playground": {
+   "freesoundId": "52882",
+   "name": "20080505_1306playground01.wav",
+   "url": "https://freesound.org/people/Asparagus_P/sounds/52882/",
+   "preview": "https://cdn.freesound.org/previews/52/52882_268229-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"20080505_1306playground01.wav\" by Asparagus_P (freesound.org, CC-BY)",
+   "durationS": 26.9453,
+   "phrases": [
+    "children playing",
+    "kids shouting in the playground",
+    "the kids played",
+    "children laughing at the playground",
+    "playground noise"
+   ]
+  },
+  "knife_stab": {
+   "freesoundId": "179222",
+   "name": "Knife Stab.wav",
+   "url": "https://freesound.org/people/Mixedupmoviestuff/sounds/179222/",
+   "preview": "https://cdn.freesound.org/previews/179/179222_3337554-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.72132,
+   "phrases": [
+    "stabbed with a knife",
+    "knife stabbed",
+    "the knife plunged",
+    "stab"
+   ]
+  },
+  "laser_shot": {
+   "freesoundId": "459781",
+   "name": "Laser Gun",
+   "url": "https://freesound.org/people/Metzik/sounds/459781/",
+   "preview": "https://cdn.freesound.org/previews/459/459781_2758720-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Laser Gun\" by Metzik (freesound.org, CC-BY)",
+   "durationS": 0.964376,
+   "phrases": [
+    "laser fired",
+    "laser gun shot",
+    "fired a laser",
+    "zapped with a laser"
+   ]
+  },
+  "laugh": {
+   "freesoundId": "670840",
+   "name": "Crazy man's laugh",
+   "url": "https://freesound.org/people/quavosh/sounds/670840/",
+   "preview": "https://cdn.freesound.org/previews/670/670840_12717327-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.82431,
+   "phrases": [
+    "laughed out loud",
+    "the man laughed",
+    "laughing",
+    "burst out laughing"
+   ]
+  },
+  "leaves_rustle": {
+   "freesoundId": "489929",
+   "name": "LeavesRustling05",
+   "url": "https://freesound.org/people/falcospizaetus/sounds/489929/",
+   "preview": "https://cdn.freesound.org/previews/489/489929_10570192-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.67029,
+   "phrases": [
+    "leaves rustled",
+    "rustling through the leaves",
+    "leaves rustling",
+    "the bushes rustled"
+   ]
+  },
+  "light_switch": {
+   "freesoundId": "348223",
+   "name": "Switch Light 07.wav",
+   "url": "https://freesound.org/people/tbrook/sounds/348223/",
+   "preview": "https://cdn.freesound.org/previews/348/348223_482507-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.724542,
+   "phrases": [
+    "flipped the light switch",
+    "clicked the light on",
+    "switched off the light",
+    "flicked the switch"
+   ]
+  },
+  "lightning_strike": {
+   "freesoundId": "195439",
+   "name": "strike 3 sec.wav",
+   "url": "https://freesound.org/people/Littlebrojay/sounds/195439/",
+   "preview": "https://cdn.freesound.org/previews/195/195439_3634316-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.68373,
+   "phrases": [
+    "lightning struck",
+    "the lightning flashed",
+    "a bolt of lightning hit",
+    "lightning cracked"
+   ]
+  },
+  "lion_roar": {
+   "freesoundId": "394830",
+   "name": "Single_Roar.wav",
+   "url": "https://freesound.org/people/columbia23/sounds/394830/",
+   "preview": "https://cdn.freesound.org/previews/394/394830_5675578-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Single_Roar.wav\" by columbia23 (freesound.org, CC-BY)",
+   "durationS": 4,
+   "phrases": [
+    "the lion roared",
+    "lion roaring",
+    "a loud roar",
+    "the lion let out a roar"
+   ]
+  },
+  "lock_unlock": {
+   "freesoundId": "147347",
+   "name": "unlock_door.wav",
+   "url": "https://freesound.org/people/fuzzpapi/sounds/147347/",
+   "preview": "https://cdn.freesound.org/previews/147/147347_1022869-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.33361,
+   "phrases": [
+    "unlocked the door",
+    "turned the key in the lock",
+    "the lock clicked open",
+    "unlocking the door"
+   ]
+  },
+  "lofi_beat": {
+   "freesoundId": "806474",
+   "name": "Down-fi Hop w Bass 65bpm",
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/806474/",
+   "preview": "https://cdn.freesound.org/previews/806/806474_2520418-hq.mp3",
+   "license": "CC0",
+   "durationS": 22.1541,
+   "phrases": [
+    "lofi beat thumped",
+    "the chill beat played",
+    "downtempo hip hop beat",
+    "lofi drums knocked"
+   ]
+  },
+  "magic_chime": {
+   "freesoundId": "846479",
+   "name": "magic spell",
+   "url": "https://freesound.org/people/neopolitansixth/sounds/846479/",
+   "preview": "https://cdn.freesound.org/previews/846/846479_7295304-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"magic spell\" by neopolitansixth (freesound.org, CC-BY)",
+   "durationS": 3.424,
+   "phrases": [
+    "magic chime sparkled",
+    "the magic spell chimed",
+    "sparkle chime",
+    "magical chime rang"
+   ]
+  },
+  "microwave_beep": {
+   "freesoundId": "667129",
+   "name": "Microwave Beep",
+   "url": "https://freesound.org/people/Cpfcfan10/sounds/667129/",
+   "preview": "https://cdn.freesound.org/previews/667/667129_11563061-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Microwave Beep\" by Cpfcfan10 (freesound.org, CC-BY)",
+   "durationS": 0.825828,
+   "phrases": [
+    "the microwave beeped",
+    "microwave beep",
+    "the microwave pinged",
+    "microwave dinged"
+   ]
+  },
+  "monster_growl": {
+   "freesoundId": "464934",
+   "name": "Monster growl 1",
+   "url": "https://freesound.org/people/giddster/sounds/464934/",
+   "preview": "https://cdn.freesound.org/previews/464/464934_1738686-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Monster growl 1\" by giddster (freesound.org, CC-BY)",
+   "durationS": 4.08231,
+   "phrases": [
+    "monster growled",
+    "a deep growl",
+    "the monster growls",
+    "growling beast"
+   ]
+  },
+  "motorcycle": {
+   "freesoundId": "251969",
+   "name": "Motorcycle Pass 2",
+   "url": "https://freesound.org/people/clif_creates/sounds/251969/",
+   "preview": "https://cdn.freesound.org/previews/251/251969_3530854-hq.mp3",
+   "license": "CC0",
+   "durationS": 8.05958,
+   "phrases": [
+    "motorcycle roared past",
+    "the motorcycle passed by",
+    "motorbike zoomed by",
+    "the engine revved as the motorcycle passed"
+   ]
+  },
+  "mouse_click": {
+   "freesoundId": "330899",
+   "name": "Clean Mouse Click.mp3",
+   "url": "https://freesound.org/people/ChickenMan669/sounds/330899/",
+   "preview": "https://cdn.freesound.org/previews/330/330899_2671743-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.394729,
+   "phrases": [
+    "clicked the mouse",
+    "mouse click",
+    "clicked the button",
+    "mouse clicked",
+    "click of the mouse"
+   ]
+  },
+  "mouse_squeak": {
+   "freesoundId": "684866",
+   "name": "mouse squek.mp3",
+   "url": "https://freesound.org/people/FairCashew/sounds/684866/",
+   "preview": "https://cdn.freesound.org/previews/684/684866_14887702-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.260998,
+   "phrases": [
+    "the mouse squeaked",
+    "mouse squeaking",
+    "squeak squeak",
+    "the mouse squeaked once"
+   ]
+  },
+  "night_city": {
+   "freesoundId": "723254",
+   "name": "city night  243 AM 230821_0615",
+   "url": "https://freesound.org/people/klankbeeld/sounds/723254/",
+   "preview": "https://cdn.freesound.org/previews/723/723254_1648170-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"city night  243 AM 230821_0615\" by klankbeeld (freesound.org, CC-BY)",
+   "durationS": 66.242,
+   "phrases": [
+    "traffic hummed in the city",
+    "distant cars at night",
+    "city night sounds",
+    "the city hummed"
+   ]
+  },
+  "night_crickets": {
+   "freesoundId": "523438",
+   "name": "Crickets Close and Distant Night",
+   "url": "https://freesound.org/people/Clearwavsound/sounds/523438/",
+   "preview": "https://cdn.freesound.org/previews/523/523438_11502151-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Crickets Close and Distant Night\" by Clearwavsound (freesound.org, CC-BY)",
+   "durationS": 60.6793,
+   "phrases": [
+    "crickets chirping at night",
+    "the crickets sang",
+    "summer crickets chirping",
+    "crickets filled the night"
+   ]
+  },
+  "notification": {
+   "freesoundId": "815289",
+   "name": "Klick - Generic Notification Sound Effect for Incoming Message etc.",
+   "url": "https://freesound.org/people/Demcker/sounds/815289/",
+   "preview": "https://cdn.freesound.org/previews/815/815289_12779756-hq.mp3",
+   "license": "CC0",
+   "durationS": 1,
+   "phrases": [
+    "notification pinged",
+    "phone dinged",
+    "notification sound",
+    "got a notification"
+   ]
+  },
+  "ocean_waves": {
+   "freesoundId": "693389",
+   "name": "Ocean Waves",
+   "url": "https://freesound.org/people/derjuli/sounds/693389/",
+   "preview": "https://cdn.freesound.org/previews/693/693389_2573247-hq.mp3",
+   "license": "CC0",
+   "durationS": 60.0967,
+   "phrases": [
+    "waves rolled onto the shore",
+    "ocean waves crashing softly",
+    "the waves washed up",
+    "surf rolling in"
+   ]
+  },
+  "office_ambience": {
+   "freesoundId": "712886",
+   "name": "roomAmbience_mildSoundproofing_1",
+   "url": "https://freesound.org/people/ichitaraaa/sounds/712886/",
+   "preview": "https://cdn.freesound.org/previews/712/712886_13645124-hq.mp3",
+   "license": "CC0",
+   "durationS": 22.9649,
+   "phrases": [
+    "quiet office",
+    "in the office",
+    "the office was quiet",
+    "office hum"
+   ]
+  },
+  "old_house": {
+   "freesoundId": "383169",
+   "name": "wind gap indoors 002 170305_1100.wav",
+   "url": "https://freesound.org/people/klankbeeld/sounds/383169/",
+   "preview": "https://cdn.freesound.org/previews/383/383169_1648170-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"wind gap indoors 002 170305_1100.wav\" by klankbeeld (freesound.org, CC-BY)",
+   "durationS": 64.1661,
+   "phrases": [
+    "the old house creaked",
+    "floorboards creaked at night",
+    "the house groaned",
+    "old house creaks"
+   ]
+  },
+  "owl_hoot": {
+   "freesoundId": "465697",
+   "name": "Owl Hoot",
+   "url": "https://freesound.org/people/Breviceps/sounds/465697/",
+   "preview": "https://cdn.freesound.org/previews/465/465697_9159316-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.39345,
+   "phrases": [
+    "the owl hooted",
+    "owl hooting",
+    "hoo hoo",
+    "an owl calls"
+   ]
+  },
+  "paper_crumple": {
+   "freesoundId": "706510",
+   "name": "Crumpling paper 013.wav",
+   "url": "https://freesound.org/people/tosha73/sounds/706510/",
+   "preview": "https://cdn.freesound.org/previews/706/706510_10725617-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Crumpling paper 013.wav\" by tosha73 (freesound.org, CC-BY)",
+   "durationS": 2.25929,
+   "phrases": [
+    "crumpled the paper",
+    "paper crumpled",
+    "crumpling paper",
+    "paper crinkled"
+   ]
+  },
+  "party": {
+   "freesoundId": "452471",
+   "name": "crowd ext medium lively walla terrasse hipster party7 Montreal, Canada.flac",
+   "url": "https://freesound.org/people/kyles/sounds/452471/",
+   "preview": "https://cdn.freesound.org/previews/452/452471_612689-hq.mp3",
+   "license": "CC0",
+   "durationS": 85.377,
+   "phrases": [
+    "the party was loud",
+    "people partying",
+    "party crowd cheering",
+    "the party buzzed",
+    "a lively party"
+   ]
+  },
+  "phone_ring": {
+   "freesoundId": "332073",
+   "name": "Telephone Ring (old German W48)",
+   "url": "https://freesound.org/people/meisterleise/sounds/332073/",
+   "preview": "https://cdn.freesound.org/previews/332/332073_5832939-hq.mp3",
+   "license": "CC0",
+   "durationS": 5.17224,
+   "phrases": [
+    "the phone rang",
+    "telephone ringing",
+    "phone started ringing",
+    "the old phone rang loudly"
+   ]
+  },
+  "phone_vibrate": {
+   "freesoundId": "677649",
+   "name": "phone vibrate.wav",
+   "url": "https://freesound.org/people/saha213131/sounds/677649/",
+   "preview": "https://cdn.freesound.org/previews/677/677649_14040168-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.61805,
+   "phrases": [
+    "phone vibrated",
+    "the phone is vibrating",
+    "phone buzzed",
+    "cell phone vibrating"
+   ]
+  },
+  "plate_smash": {
+   "freesoundId": "233607",
+   "name": "Breaking Glass #1.wav",
+   "url": "https://freesound.org/people/abstraktgeneriert/sounds/233607/",
+   "preview": "https://cdn.freesound.org/previews/233/233607_3610778-hq.mp3",
+   "license": "CC0",
+   "durationS": 1,
+   "phrases": [
+    "the plate smashed",
+    "plate shattered on the floor",
+    "dropped and broke the plate",
+    "china broke"
+   ]
+  },
+  "police_siren": {
+   "freesoundId": "70938",
+   "name": "police2.wav",
+   "url": "https://freesound.org/people/guitarguy1985/sounds/70938/",
+   "preview": "https://cdn.freesound.org/previews/70/70938_533680-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.31537,
+   "phrases": [
+    "police siren wailing",
+    "siren going off",
+    "the siren passed",
+    "police sirens blaring",
+    "sirens wailed"
+   ]
+  },
+  "pouring_drink": {
+   "freesoundId": "504874",
+   "name": "pour drink.wav",
+   "url": "https://freesound.org/people/rabbydaw/sounds/504874/",
+   "preview": "https://cdn.freesound.org/previews/504/504874_7708176-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.49822,
+   "phrases": [
+    "water poured into the glass",
+    "pouring the drink",
+    "pours water",
+    "pouring water",
+    "the drink was poured"
+   ]
+  },
+  "power_down": {
+   "freesoundId": "159399",
+   "name": "Power Down",
+   "url": "https://freesound.org/people/noirenex/sounds/159399/",
+   "preview": "https://cdn.freesound.org/previews/159/159399_1656228-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.86057,
+   "phrases": [
+    "the machine powered down",
+    "power down sequence",
+    "it shut down",
+    "the device powers down"
+   ]
+  },
+  "printer": {
+   "freesoundId": "786024",
+   "name": "Turning on a printer(edited)_mixdown",
+   "url": "https://freesound.org/people/mhamaf/sounds/786024/",
+   "preview": "https://cdn.freesound.org/previews/786/786024_16811190-hq.mp3",
+   "license": "CC0",
+   "durationS": 8.14146,
+   "phrases": [
+    "printer printing",
+    "the printer whirred",
+    "printing pages",
+    "the printer printed"
+   ]
+  },
+  "punch": {
+   "freesoundId": "726620",
+   "name": "FIGHTPunch_VI Punch Full Impact_04_Metal Ring Out",
+   "url": "https://freesound.org/people/Riley_Garinger/sounds/726620/",
+   "preview": "https://cdn.freesound.org/previews/726/726620_15172097-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"FIGHTPunch_VI Punch Full Impact_04_Metal Ring Out\" by Riley_Garinger (freesound.org, CC-BY)",
+   "durationS": 1.74935,
+   "phrases": [
+    "punch landed",
+    "punched him",
+    "the punch hit",
+    "fist impact"
+   ]
+  },
+  "rain_heavy": {
+   "freesoundId": "380153",
+   "name": "Heavy rain.wav",
+   "url": "https://freesound.org/people/BonnyOrbit/sounds/380153/",
+   "preview": "https://cdn.freesound.org/previews/380/380153_5902878-hq.mp3",
+   "license": "CC0",
+   "durationS": 27.489,
+   "phrases": [
+    "heavy rain pouring",
+    "the rain is pouring down",
+    "rain hammered down",
+    "it's raining hard"
+   ]
+  },
+  "rain_light": {
+   "freesoundId": "630622",
+   "name": "light rain on grass_pops removed_bip.wav",
+   "url": "https://freesound.org/people/xxamoney27xx/sounds/630622/",
+   "preview": "https://cdn.freesound.org/previews/630/630622_6580859-hq.mp3",
+   "license": "CC0",
+   "durationS": 17.7663,
+   "phrases": [
+    "light rain falling",
+    "gentle rain drizzling",
+    "the rain is drizzling",
+    "soft rain patter"
+   ]
+  },
+  "rain_on_roof": {
+   "freesoundId": "823199",
+   "name": "Rain on a Plastic Roof",
+   "url": "https://freesound.org/people/curious_world_on_youtube/sounds/823199/",
+   "preview": "https://cdn.freesound.org/previews/823/823199_17769173-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Rain on a Plastic Roof\" by curious_world_on_youtube (freesound.org, CC-BY)",
+   "durationS": 22.2556,
+   "phrases": [
+    "rain drumming on the roof",
+    "rain pounding the roof",
+    "rain falling on the tin roof"
+   ]
+  },
+  "rain_on_window": {
+   "freesoundId": "346642",
+   "name": "Rain on Windows, Interior, A.wav",
+   "url": "https://freesound.org/people/InspectorJ/sounds/346642/",
+   "preview": "https://cdn.freesound.org/previews/346/346642_5121236-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Rain on Windows, Interior, A.wav\" by InspectorJ (freesound.org, CC-BY)",
+   "durationS": 31.5177,
+   "phrases": [
+    "rain pattering on the window",
+    "rain tapping against the glass",
+    "rain streaked down the window"
+   ]
+  },
+  "record_scratch": {
+   "freesoundId": "431774",
+   "name": "Record Scratch #1",
+   "url": "https://freesound.org/people/musicvision31/sounds/431774/",
+   "preview": "https://cdn.freesound.org/previews/431/431774_817038-hq.mp3",
+   "license": "CC0",
+   "durationS": 1.87688,
+   "phrases": [
+    "record scratch",
+    "the record scratched to a stop",
+    "needle scratched",
+    "scratch the record"
+   ]
+  },
+  "restaurant": {
+   "freesoundId": "730021",
+   "name": "Restaurant ambience, Clachan Inn, Dryden, Scotland.  August 27, 2022.  2040 hours.",
+   "url": "https://freesound.org/people/Robert.Crosley/sounds/730021/",
+   "preview": "https://cdn.freesound.org/previews/730/730021_14006003-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Restaurant ambience, Clachan Inn, Dryden, Scotland.  August 27, 2022.  2040 hours.\" by Robert.Crosley (freesound.org, CC-BY)",
+   "durationS": 60.256,
+   "phrases": [
+    "restaurant chatter",
+    "busy restaurant",
+    "diners talking",
+    "cutlery clinking",
+    "the restaurant buzzed"
+   ]
+  },
+  "reverse_swell": {
+   "freesoundId": "110218",
+   "name": "reverse crash.wav",
+   "url": "https://freesound.org/people/genocidalguitar/sounds/110218/",
+   "preview": "https://cdn.freesound.org/previews/110/110218_1763875-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.06696,
+   "phrases": [
+    "reverse cymbal swelled",
+    "the reverse crash rose",
+    "reverse cymbal swell",
+    "reversed cymbal"
+   ]
+  },
+  "rimshot": {
+   "freesoundId": "573259",
+   "name": "Rimshot 1.wav",
+   "url": "https://freesound.org/people/Sorinious_Genious/sounds/573259/",
+   "preview": "https://cdn.freesound.org/previews/573/573259_12517458-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.66408,
+   "phrases": [
+    "rimshot played",
+    "ba dum tss",
+    "the drum rimshot hit",
+    "snare rimshot"
+   ]
+  },
+  "riser": {
+   "freesoundId": "691006",
+   "name": "Scifi Riser Tension",
+   "url": "https://freesound.org/people/DustyWind/sounds/691006/",
+   "preview": "https://cdn.freesound.org/previews/691/691006_7943867-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.91667,
+   "phrases": [
+    "riser builds",
+    "the riser swelled",
+    "tension riser rising",
+    "rising riser"
+   ]
+  },
+  "robot_beeps": {
+   "freesoundId": "431901",
+   "name": "SciFi, Beeping Technology 02.wav",
+   "url": "https://freesound.org/people/LilMati/sounds/431901/",
+   "preview": "https://cdn.freesound.org/previews/431/431901_6142149-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.11141,
+   "phrases": [
+    "the robot beeped",
+    "robot bloops",
+    "beeping machine",
+    "the droid beeped twice"
+   ]
+  },
+  "room_tone": {
+   "freesoundId": "753516",
+   "name": "room-tone 611 PM  240215_0604",
+   "url": "https://freesound.org/people/klankbeeld/sounds/753516/",
+   "preview": "https://cdn.freesound.org/previews/753/753516_1648170-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"room-tone 611 PM  240215_0604\" by klankbeeld (freesound.org, CC-BY)",
+   "durationS": 90,
+   "phrases": [
+    "the room was quiet",
+    "empty room hummed",
+    "room tone hung",
+    "quiet room"
+   ]
+  },
+  "rooster": {
+   "freesoundId": "384188",
+   "name": "Rooster, Crowing, A.wav",
+   "url": "https://freesound.org/people/InspectorJ/sounds/384188/",
+   "preview": "https://cdn.freesound.org/previews/384/384188_5121236-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Rooster, Crowing, A.wav\" by InspectorJ (freesound.org, CC-BY)",
+   "durationS": 2.63546,
+   "phrases": [
+    "the rooster crowed",
+    "rooster crowing",
+    "cock-a-doodle-doo",
+    "the rooster called"
+   ]
+  },
+  "sad_trombone": {
+   "freesoundId": "362205",
+   "name": "horn_fail_wahwah_2.wav",
+   "url": "https://freesound.org/people/TaranP/sounds/362205/",
+   "preview": "https://cdn.freesound.org/previews/362/362205_6629901-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.27756,
+   "phrases": [
+    "sad trombone played",
+    "wah wah wah",
+    "the trombone failed",
+    "sad trombone sounded"
+   ]
+  },
+  "scratching": {
+   "freesoundId": "390869",
+   "name": "Scratching02.wav",
+   "url": "https://freesound.org/people/nickyg11p/sounds/390869/",
+   "preview": "https://cdn.freesound.org/previews/390/390869_5956166-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.88216,
+   "phrases": [
+    "scratching on the wall",
+    "scratched the wall",
+    "scratching sound",
+    "scratches against the wall"
+   ]
+  },
+  "scream_female": {
+   "freesoundId": "220302",
+   "name": "screaming_woman_horror.mp3",
+   "url": "https://freesound.org/people/GabrielaUPF/sounds/220302/",
+   "preview": "https://cdn.freesound.org/previews/220/220302_4102374-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"screaming_woman_horror.mp3\" by GabrielaUPF (freesound.org, CC-BY)",
+   "durationS": 2.07871,
+   "phrases": [
+    "woman screamed in terror",
+    "she screamed",
+    "the woman let out a scream",
+    "screaming woman"
+   ]
+  },
+  "scream_male": {
+   "freesoundId": "222582",
+   "name": "MAN SCREAM",
+   "url": "https://freesound.org/people/queen_westeros/sounds/222582/",
+   "preview": "https://cdn.freesound.org/previews/222/222582_4079747-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.7185,
+   "phrases": [
+    "man screamed",
+    "the man screamed in pain",
+    "a man let out a scream",
+    "scream"
+   ]
+  },
+  "seagulls": {
+   "freesoundId": "258263",
+   "name": "Seagulls.wav",
+   "url": "https://freesound.org/people/lostphosphene/sounds/258263/",
+   "preview": "https://cdn.freesound.org/previews/258/258263_4587471-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Seagulls.wav\" by lostphosphene (freesound.org, CC-BY)",
+   "durationS": 9.11819,
+   "phrases": [
+    "the seagulls cried",
+    "seagulls crying",
+    "gulls screeching",
+    "the seagull squawked"
+   ]
+  },
+  "shower": {
+   "freesoundId": "238950",
+   "name": "Running Shower",
+   "url": "https://freesound.org/people/anochrist/sounds/238950/",
+   "preview": "https://cdn.freesound.org/previews/238/238950_4198483-hq.mp3",
+   "license": "CC0",
+   "durationS": 15.2435,
+   "phrases": [
+    "the shower was running",
+    "shower running",
+    "water hissed from the shower",
+    "turned on the shower"
+   ]
+  },
+  "slide_whistle": {
+   "freesoundId": "79673",
+   "name": "slide_whistle_down_slow_01.wav",
+   "url": "https://freesound.org/people/joedeshon/sounds/79673/",
+   "preview": "https://cdn.freesound.org/previews/79/79673_1218676-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"slide_whistle_down_slow_01.wav\" by joedeshon (freesound.org, CC-BY)",
+   "durationS": 2.36499,
+   "phrases": [
+    "slide whistle went down",
+    "the whistle slid down",
+    "slide whistle descending",
+    "whistled downward"
+   ]
+  },
+  "sneeze": {
+   "freesoundId": "352177",
+   "name": "Sneeze, Single, A.wav",
+   "url": "https://freesound.org/people/InspectorJ/sounds/352177/",
+   "preview": "https://cdn.freesound.org/previews/352/352177_5121236-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Sneeze, Single, A.wav\" by InspectorJ (freesound.org, CC-BY)",
+   "durationS": 1.50039,
+   "phrases": [
+    "sneezed",
+    "achoo sneeze",
+    "she sneezed",
+    "sneezing"
+   ]
+  },
+  "spaceship_flyby": {
+   "freesoundId": "703913",
+   "name": "Spaceship flyby",
+   "url": "https://freesound.org/people/humanoide9000/sounds/703913/",
+   "preview": "https://cdn.freesound.org/previews/703/703913_4361321-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Spaceship flyby\" by humanoide9000 (freesound.org, CC-BY)",
+   "durationS": 9.72658,
+   "phrases": [
+    "spaceship flew past",
+    "spaceship flyby",
+    "ship flew by",
+    "spaceship passing overhead"
+   ]
+  },
+  "spaceship_interior": {
+   "freesoundId": "675339",
+   "name": "S40-13 Alien hum or space ship interior.wav",
+   "url": "https://freesound.org/people/craigsmith/sounds/675339/",
+   "preview": "https://cdn.freesound.org/previews/675/675339_2524442-hq.mp3",
+   "license": "CC0",
+   "durationS": 22.7581,
+   "phrases": [
+    "the spaceship hummed",
+    "steady ship hum",
+    "the engines droned",
+    "alien hum filled the ship"
+   ]
+  },
+  "stadium_crowd": {
+   "freesoundId": "829453",
+   "name": "CRWDReac-SOCCER_Millerntor Stadium Crowd Reaction Excited 01_PHILIPP FEIT_FCSP 29.546_Sound Of Sankt Pauli",
+   "url": "https://freesound.org/people/itmightgetloud/sounds/829453/",
+   "preview": "https://cdn.freesound.org/previews/829/829453_3625328-hq.mp3",
+   "license": "CC0",
+   "durationS": 63.0701,
+   "phrases": [
+    "the stadium roared",
+    "the stadium crowd erupted",
+    "the crowd roared in the stadium",
+    "fans roaring",
+    "stadium cheering"
+   ]
+  },
+  "starting_gun": {
+   "freesoundId": "718174",
+   "name": "Pistol Shot 1",
+   "url": "https://freesound.org/people/TB0Y298/sounds/718174/",
+   "preview": "https://cdn.freesound.org/previews/718/718174_3228185-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Pistol Shot 1\" by TB0Y298 (freesound.org, CC-BY)",
+   "durationS": 0.918617,
+   "phrases": [
+    "the pistol fired",
+    "gunshot rang out",
+    "the starting gun went off",
+    "fired the pistol",
+    "shot fired"
+   ]
+  },
+  "stomach_growl": {
+   "freesoundId": "703168",
+   "name": "fav.stomach.growl.mp3",
+   "url": "https://freesound.org/people/CropDub6425/sounds/703168/",
+   "preview": "https://cdn.freesound.org/previews/703/703168_15246605-hq.mp3",
+   "license": "CC0",
+   "durationS": 3.04769,
+   "phrases": [
+    "stomach growled",
+    "his stomach rumbled",
+    "hungry stomach growling",
+    "stomach growls",
+    "stomach rumble"
+   ]
+  },
+  "stream": {
+   "freesoundId": "132049",
+   "name": "Water stream 5",
+   "url": "https://freesound.org/people/Kolezan/sounds/132049/",
+   "preview": "https://cdn.freesound.org/previews/132/132049_29193-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Water stream 5\" by Kolezan (freesound.org, CC-BY)",
+   "durationS": 60,
+   "phrases": [
+    "water flowing over stones",
+    "the stream babbled",
+    "a brook trickled",
+    "water rushing down the creek"
+   ]
+  },
+  "subway_train": {
+   "freesoundId": "705378",
+   "name": "Subway train departing",
+   "url": "https://freesound.org/people/chungus43A/sounds/705378/",
+   "preview": "https://cdn.freesound.org/previews/705/705378_12024110-hq.mp3",
+   "license": "CC0",
+   "durationS": 28.3591,
+   "phrases": [
+    "subway train pulled in",
+    "the train departed",
+    "subway doors closed",
+    "train arriving at the station",
+    "the subway rumbled"
+   ]
+  },
+  "success_jingle": {
+   "freesoundId": "446114",
+   "name": "Confirm Jingle",
+   "url": "https://freesound.org/people/JustInvoke/sounds/446114/",
+   "preview": "https://cdn.freesound.org/previews/446/446114_758593-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Confirm Jingle\" by JustInvoke (freesound.org, CC-BY)",
+   "durationS": 1.45782,
+   "phrases": [
+    "success jingle played",
+    "confirm jingle chimed",
+    "the success jingle rang",
+    "success fanfare"
+   ]
+  },
+  "suspense_stinger": {
+   "freesoundId": "578356",
+   "name": "Dissonant Piano Sting 5",
+   "url": "https://freesound.org/people/nomiqbomi/sounds/578356/",
+   "preview": "https://cdn.freesound.org/previews/578/578356_10522382-hq.mp3",
+   "license": "CC0",
+   "durationS": 2.67862,
+   "phrases": [
+    "dramatic sting played",
+    "suspense chord hit",
+    "the dissonant piano stung",
+    "ominous sting"
+   ]
+  },
+  "teleport": {
+   "freesoundId": "375948",
+   "name": "Teleportation 05.wav",
+   "url": "https://freesound.org/people/Glitchedtones/sounds/375948/",
+   "preview": "https://cdn.freesound.org/previews/375/375948_3294528-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.801995,
+   "phrases": [
+    "teleport beam activated",
+    "the teleporter whooshed",
+    "teleported away",
+    "teleportation sound"
+   ]
+  },
+  "tennis_hit": {
+   "freesoundId": "710041",
+   "name": "Tennis-Ball-Hit",
+   "url": "https://freesound.org/people/kletton97/sounds/710041/",
+   "preview": "https://cdn.freesound.org/previews/710/710041_13507682-hq.mp3",
+   "license": "CC0",
+   "durationS": 1,
+   "phrases": [
+    "hit the tennis ball",
+    "the racket struck the ball",
+    "tennis ball hit",
+    "the ball was smacked",
+    "racket hit the ball"
+   ]
+  },
+  "tense_strings": {
+   "freesoundId": "474521",
+   "name": "Strings in C and F .wav",
+   "url": "https://freesound.org/people/BuytheField/sounds/474521/",
+   "preview": "https://cdn.freesound.org/previews/474/474521_4438873-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Strings in C and F .wav\" by BuytheField (freesound.org, CC-BY)",
+   "durationS": 49.82,
+   "phrases": [
+    "tense strings swelled",
+    "suspenseful strings played",
+    "the strings tensed up",
+    "tense string drone"
+   ]
+  },
+  "thunder_clap": {
+   "freesoundId": "436794",
+   "name": "Thunder Clap2",
+   "url": "https://freesound.org/people/roboroo/sounds/436794/",
+   "preview": "https://cdn.freesound.org/previews/436/436794_3206727-hq.mp3",
+   "license": "CC0",
+   "durationS": 7.19469,
+   "phrases": [
+    "thunder cracked",
+    "the thunder clapped",
+    "thunderclap",
+    "a loud thunder crack"
+   ]
+  },
+  "thunder_rumble": {
+   "freesoundId": "712914",
+   "name": "distant rumbling thunderstorm, ambience",
+   "url": "https://freesound.org/people/greyfeather/sounds/712914/",
+   "preview": "https://cdn.freesound.org/previews/712/712914_15139380-hq.mp3",
+   "license": "CC0",
+   "durationS": 6.25796,
+   "phrases": [
+    "thunder rumbled",
+    "distant thunder rolling",
+    "the thunder rumbles",
+    "a low rumble of thunder"
+   ]
+  },
+  "tires_screech": {
+   "freesoundId": "538213",
+   "name": "Tires.wav",
+   "url": "https://freesound.org/people/oldestmillennial/sounds/538213/",
+   "preview": "https://cdn.freesound.org/previews/538/538213_11667862-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Tires.wav\" by oldestmillennial (freesound.org, CC-BY)",
+   "durationS": 2.90125,
+   "phrases": [
+    "tires screeched",
+    "brakes squealed",
+    "tires squealed as the car braked",
+    "the car skidded to a stop",
+    "screech of brakes"
+   ]
+  },
+  "toilet_flush": {
+   "freesoundId": "35623",
+   "name": "toilet flush 1 by fresco.wav",
+   "url": "https://freesound.org/people/fresco/sounds/35623/",
+   "preview": "https://cdn.freesound.org/previews/35/35623_26333-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"toilet flush 1 by fresco.wav\" by fresco (freesound.org, CC-BY)",
+   "durationS": 5.04852,
+   "phrases": [
+    "flushed the toilet",
+    "the toilet flushed",
+    "toilet flushing",
+    "flush went the toilet"
+   ]
+  },
+  "train_horn": {
+   "freesoundId": "591856",
+   "name": "Train Horn 58.mp3",
+   "url": "https://freesound.org/people/FunWithSound/sounds/591856/",
+   "preview": "https://cdn.freesound.org/previews/591/591856_6456158-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.44,
+   "phrases": [
+    "train horn blew",
+    "the train horn blasted",
+    "the locomotive honked",
+    "train horn blaring"
+   ]
+  },
+  "train_interior": {
+   "freesoundId": "525058",
+   "name": "Riding Train interior recording",
+   "url": "https://freesound.org/people/gecop/sounds/525058/",
+   "preview": "https://cdn.freesound.org/previews/525/525058_3562198-hq.mp3",
+   "license": "CC0",
+   "durationS": 65.9563,
+   "phrases": [
+    "the train rattled along",
+    "inside the train hummed",
+    "train cabin rumbled",
+    "the train rolled on"
+   ]
+  },
+  "train_passing": {
+   "freesoundId": "593046",
+   "name": "Train Passing By 119 with Crossing Bell, Track Noises.mp3",
+   "url": "https://freesound.org/people/FunWithSound/sounds/593046/",
+   "preview": "https://cdn.freesound.org/previews/593/593046_6456158-hq.mp3",
+   "license": "CC0",
+   "durationS": 6.72,
+   "phrases": [
+    "train rushed past",
+    "the train passed by on the tracks",
+    "the train roared through",
+    "train rumbled by"
+   ]
+  },
+  "tree_falling": {
+   "freesoundId": "139952",
+   "name": "A Tree Falling Down.wav",
+   "url": "https://freesound.org/people/ecfike/sounds/139952/",
+   "preview": "https://cdn.freesound.org/previews/139/139952_2337290-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.51975,
+   "phrases": [
+    "the tree crashed down",
+    "tree falling",
+    "the tree cracked",
+    "timber crashed"
+   ]
+  },
+  "underwater": {
+   "freesoundId": "113702",
+   "name": "Bubbles 2mm.wav",
+   "url": "https://freesound.org/people/Benboncan/sounds/113702/",
+   "preview": "https://cdn.freesound.org/previews/113/113702_634166-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Bubbles 2mm.wav\" by Benboncan (freesound.org, CC-BY)",
+   "durationS": 48.2969,
+   "phrases": [
+    "bubbles rose underwater",
+    "muffled underwater",
+    "bubbles rising",
+    "submerged bubbling"
+   ]
+  },
+  "upbeat_acoustic": {
+   "freesoundId": "667451",
+   "name": "Jazz Guitar",
+   "url": "https://freesound.org/people/dearydanmusic/sounds/667451/",
+   "preview": "https://cdn.freesound.org/previews/667/667451_13537647-hq.mp3",
+   "license": "CC0",
+   "durationS": 20.8515,
+   "phrases": [
+    "upbeat guitar strummed",
+    "the acoustic guitar played",
+    "guitar loop kicked in",
+    "bright guitar riff"
+   ]
+  },
+  "vacuum": {
+   "freesoundId": "817673",
+   "name": "250726 - Vacuum cleaner - Philips PowerPro 7000 series - handle and tube sound",
+   "url": "https://freesound.org/people/Sadiquecat/sounds/817673/",
+   "preview": "https://cdn.freesound.org/previews/817/817673_5287430-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.09733,
+   "phrases": [
+    "the vacuum cleaner roared",
+    "vacuuming the carpet",
+    "the vacuum was running",
+    "switched on the vacuum"
+   ]
+  },
+  "waterfall": {
+   "freesoundId": "195715",
+   "name": "130717_Krka_Waterfall2_F_4824.wav",
+   "url": "https://freesound.org/people/blaukreuz/sounds/195715/",
+   "preview": "https://cdn.freesound.org/previews/195/195715_623488-hq.mp3",
+   "license": "CC0",
+   "durationS": 44.3537,
+   "phrases": [
+    "the waterfall roared",
+    "water thundered over the falls",
+    "a waterfall crashing down",
+    "the falls roared"
+   ]
+  },
+  "waves_crashing": {
+   "freesoundId": "61013",
+   "name": "wave3.wav",
+   "url": "https://freesound.org/people/Kayyy/sounds/61013/",
+   "preview": "https://cdn.freesound.org/previews/61/61013_576536-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"wave3.wav\" by Kayyy (freesound.org, CC-BY)",
+   "durationS": 5,
+   "phrases": [
+    "waves crashed against the rocks",
+    "a big wave smashed",
+    "the waves slammed the rocks",
+    "the sea crashed ashore"
+   ]
+  },
+  "whistle": {
+   "freesoundId": "349047",
+   "name": "Whistling",
+   "url": "https://freesound.org/people/redafs/sounds/349047/",
+   "preview": "https://cdn.freesound.org/previews/349/349047_6165769-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Whistling\" by redafs (freesound.org, CC-BY)",
+   "durationS": 2.97551,
+   "phrases": [
+    "whistled sharply",
+    "whistling",
+    "let out a whistle",
+    "wolf whistle"
+   ]
+  },
+  "whistle_referee": {
+   "freesoundId": "90743",
+   "name": "referee-whistle.wav",
+   "url": "https://freesound.org/people/Pablo-F/sounds/90743/",
+   "preview": "https://cdn.freesound.org/previews/90/90743_1476665-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"referee-whistle.wav\" by Pablo-F (freesound.org, CC-BY)",
+   "durationS": 2.10848,
+   "phrases": [
+    "the referee blew the whistle",
+    "whistle blew",
+    "referee whistle",
+    "the whistle shrilled",
+    "blowing a whistle"
+   ]
+  },
+  "whoosh_swish": {
+   "freesoundId": "761174",
+   "name": "220727_002_whoosh_sound_01",
+   "url": "https://freesound.org/people/Artninja/sounds/761174/",
+   "preview": "https://cdn.freesound.org/previews/761/761174_10996917-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"220727_002_whoosh_sound_01\" by Artninja (freesound.org, CC-BY)",
+   "durationS": 1.29773,
+   "phrases": [
+    "whoosh went past",
+    "a fast whoosh",
+    "swished through the air",
+    "the blade whooshed"
+   ]
+  },
+  "wind_chimes_eerie": {
+   "freesoundId": "424033",
+   "name": "Wind Chimes",
+   "url": "https://freesound.org/people/mandymatz/sounds/424033/",
+   "preview": "https://cdn.freesound.org/previews/424/424033_3314714-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Wind Chimes\" by mandymatz (freesound.org, CC-BY)",
+   "durationS": 8.08,
+   "phrases": [
+    "wind chimes tinkled",
+    "the wind chimes rang",
+    "chimes in the wind",
+    "wind chimes jingling"
+   ]
+  },
+  "wind_gust": {
+   "freesoundId": "379464",
+   "name": "Wind1.mp3",
+   "url": "https://freesound.org/people/vandale/sounds/379464/",
+   "preview": "https://cdn.freesound.org/previews/379/379464_1934086-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.35773,
+   "phrases": [
+    "a gust of wind blew",
+    "the wind gusted",
+    "wind swooshed past",
+    "a sudden gust"
+   ]
+  },
+  "wind_howling": {
+   "freesoundId": "464468",
+   "name": "20190323.howling.wind.006.wav",
+   "url": "https://freesound.org/people/dobroide/sounds/464468/",
+   "preview": "https://cdn.freesound.org/previews/464/464468_8043-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"20190323.howling.wind.006.wav\" by dobroide (freesound.org, CC-BY)",
+   "durationS": 86,
+   "phrases": [
+    "wind howled through",
+    "the wind is howling",
+    "wind gusting outside",
+    "the wind roared"
+   ]
+  },
+  "windshield_wipers": {
+   "freesoundId": "58489",
+   "name": "windshieldwipers_light_rain.wav",
+   "url": "https://freesound.org/people/morgantj/sounds/58489/",
+   "preview": "https://cdn.freesound.org/previews/58/58489_27178-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"windshieldwipers_light_rain.wav\" by morgantj (freesound.org, CC-BY)",
+   "durationS": 8.30259,
+   "phrases": [
+    "windshield wipers sweeping",
+    "the wipers swished back and forth",
+    "wipers squeaking across the glass",
+    "windshield wipers"
+   ]
+  },
+  "wolf_howl": {
+   "freesoundId": "472402",
+   "name": "22_Lobo_aullando.wav",
+   "url": "https://freesound.org/people/JoseAgudelo/sounds/472402/",
+   "preview": "https://cdn.freesound.org/previews/472/472402_9934646-hq.mp3",
+   "license": "CC0",
+   "durationS": 4.51401,
+   "phrases": [
+    "the wolf howled",
+    "wolf howling",
+    "a howl",
+    "the wolf howls"
+   ]
+  },
+  "zipper": {
+   "freesoundId": "536237",
+   "name": "Zipper Regular Pull Deep 02",
+   "url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/536237/",
+   "preview": "https://cdn.freesound.org/previews/536/536237_4921277-hq.mp3",
+   "license": "CC0",
+   "durationS": 0.866893,
+   "phrases": [
+    "zipped up the jacket",
+    "unzipped the bag",
+    "the zipper pulled open",
+    "zipper zipped"
+   ]
+  },
+  "zombie_groan": {
+   "freesoundId": "796661",
+   "name": "Mummy Zombie Groan 1",
+   "url": "https://freesound.org/people/Frostnox/sounds/796661/",
+   "preview": "https://cdn.freesound.org/previews/796/796661_14089324-hq.mp3",
+   "license": "CC-BY",
+   "attribution": "\"Mummy Zombie Groan 1\" by Frostnox (freesound.org, CC-BY)",
+   "durationS": 3.42404,
+   "phrases": [
+    "zombie groaned",
+    "a groan",
+    "zombie moaned",
+    "groaning zombie"
+   ]
+  }
+ }
+}

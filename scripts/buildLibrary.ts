@@ -18,6 +18,8 @@ import { DEFAULT_OPTS, providerStatus, runPipeline, type PipelineOpts } from "..
 import { providersFromEnv } from "../convex/lib/providersFromEnv";
 import type { Candidate, LibraryPlan, MusicSlot, ProgressEvent, SetupInput, SfxSlot, SoundRecord } from "../convex/lib/types";
 import type { Providers } from "../convex/lib/pipeline";
+import { masterEnabled, masterProviders, masterTally } from "../lib/masterLibrary";
+import { fetchWanted } from "../lib/masterSeed";
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -184,6 +186,9 @@ export function withQuotaAndClaude<T extends { providers: Providers; enabled: st
   p.download = (url: string) => url.startsWith("file://")
     ? readFile(url.slice(7)).then((b) => ({ bytes: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, contentType: url.endsWith(".wav") ? "audio/wav" : url.endsWith(".ogg") ? "audio/ogg" : "audio/mpeg" }))
     : download(url);
+  // MASTER LIBRARY (lib/masterLibrary.ts): every slot is matched against the sounds kept from earlier runs before any search,
+  // and every sound obtained here is kept for the next run (SYNC_MASTER=off disables both)
+  Object.assign(p, masterProviders(theme));
   return { ...r, providers: p };
 }
 
@@ -277,6 +282,13 @@ export async function buildSoundLibrary(
   const { providers, enabled } = withQuotaAndClaude(providersFromEnv(env), outDir, input.prompt || input.theme, firstBatch === 0 ? true : "beds"); // batch 1: Claude picks the music + background (heard all the time); effects keep the fast ranking
   console.log(`Providers: ${enabled.join(", ") || "none"}`);
   if (!providers.freesound && !providers.apify && !providers.genSfx) throw new Error("Set FREESOUND_API_KEY (or APIFY_TOKEN / ELEVENLABS_API_KEY)");
+  // WANTED FIRST: sounds Claude named in earlier talks that no run could resolve go into the master before this plan is
+  // matched (full builds only; the fast live start doesn't wait for it). SYNC_WANTED_LIMIT=0 skips it.
+  const wantedLimit = Number(env.SYNC_WANTED_LIMIT ?? 3);
+  if (firstBatch === 0 && masterEnabled() && providers.freesound && wantedLimit > 0) {
+    const w = await fetchWanted({ search: providers.freesound, download: providers.download }, wantedLimit);
+    if (w.fetched + w.covered + w.failed) console.log(`[library] wanted.json: ${w.fetched} fetched, ${w.covered} already covered, ${w.failed} not found, ${w.remaining} still wanted`);
+  }
 
   await mkdir(join(outDir, "sounds"), { recursive: true });
   const records: Array<SoundRecord & { file: string }> = [];
@@ -318,6 +330,14 @@ export async function buildSoundLibrary(
   if (laterPromise) laterPromise.then(writePending).catch(() => rm(join(outDir, "pending.waiting"), { force: true }));
   else await writePending(later);
   console.log(`\nWrote ${records.length} sounds in ${((Date.now() - t0) / 1000).toFixed(1)} s → ${libraryPath}`);
+  if (masterEnabled()) {
+    const bySlot = new Map<string, string>();
+    for (const r of records) if (r.variant === 0) bySlot.set(r.slotId, r.source);
+    const count = (xs: string[]) => Object.entries(xs.reduce((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");
+    console.log(`[library] slots by source: ${count([...bySlot.values()]) || "none"} | master hits ${masterTally.hits}, misses ${masterTally.misses}, newly kept ${masterTally.kept}`);
+    // every slot's master decision (query, best entry, score): lets the threshold be re-checked without another build
+    await writeFile(join(outDir, "master-matches.json"), JSON.stringify(masterTally.log, null, 1)).catch(() => { });
+  }
   if (result.missing.length) console.log(`Missing: ${result.missing.join(", ")}`);
   if (result.log.length) console.log(`Notes:\n  ${result.log.join("\n  ")}`);
   if (!records.length) {
@@ -367,7 +387,7 @@ export async function finishLibrary(outDir: string, opts: PipelineOpts = { ...DE
 
 // library.json is written by batch 2 AND the live rounds, which now run at the same time: one write at a time
 let libWrite: Promise<unknown> = Promise.resolve();
-function appendToLibrary(outDir: string, fresh: Array<SoundRecord & { url: string }>, moods: string[] = []) {
+export function appendToLibrary(outDir: string, fresh: Array<SoundRecord & { url: string }>, moods: string[] = []) {
   const job = libWrite.then(async () => {
     const path = join(outDir, "library.json");
     const lib = JSON.parse(await readFile(path, "utf8"));
