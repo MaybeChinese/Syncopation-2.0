@@ -7,6 +7,7 @@
 
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { hasCmd, isMac, isWin, soxMicArgs } from "./platform";
 
 const flag = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? Number(process.argv[i + 1]) : undefined; };
 
@@ -44,9 +45,10 @@ export async function transcribe(wav: Buffer): Promise<string> {
 // Records ONE PHRASE from the default mic: starts when you speak, stops after ~1 s of silence
 // (max 15 s). Cutting on pauses keeps sentences whole, which the prediction needs.
 const MIC_THRESHOLD = `${flag("mic-threshold") ?? 2}%`; // raise it in a noisy room
+const DEFAULT_MIC = isWin ? ["-t", "waveaudio", "default"] : ["-d"]; // sox on Windows records through waveaudio
 export function recordPhrase(onWaiting?: (msg: string) => void): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const sox = spawn("sox", ["-q", "-d", "-t", "wav", "-r", "16000", "-c", "1", "-b", "16", "-",
+    const sox = spawn("sox", ["-q", ...DEFAULT_MIC, "-t", "wav", "-r", "16000", "-c", "1", "-b", "16", "-",
       "silence", "1", "0.1", MIC_THRESHOLD, "1", "1.0", MIC_THRESHOLD, "trim", "0", "15"]);
     const parts: Buffer[] = [];
     let bytes = 0;
@@ -63,7 +65,7 @@ export function recordPhrase(onWaiting?: (msg: string) => void): Promise<Buffer>
 // Records exactly N seconds, no silence detection (used by --check)
 function recordSeconds(sec: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const sox = spawn("sox", ["-q", "-d", "-t", "wav", "-r", "16000", "-c", "1", "-b", "16", "-", "trim", "0", String(sec)]);
+    const sox = spawn("sox", ["-q", ...DEFAULT_MIC, "-t", "wav", "-r", "16000", "-c", "1", "-b", "16", "-", "trim", "0", String(sec)]);
     const parts: Buffer[] = [];
     sox.stdout.on("data", d => parts.push(d));
     sox.on("error", () => reject(new Error("sox not found. Install it: brew install sox")));
@@ -120,7 +122,7 @@ async function listenStreaming(onPartial: (t: string) => void, onFinal: (t: stri
   };
   ws.onclose = (ev: any) => { onInfo(`Deepgram closed the connection (${ev.code}${ev.reason ? " " + ev.reason : ""})`); process.exit(1); };
 
-  const micArgs = process.env.MIC_DEVICE ? (["-t", "coreaudio", process.env.MIC_DEVICE] as string[]) : ["-d"]; // MIC_DEVICE avoids the Bluetooth headset profile
+  const micArgs = soxMicArgs(); // MIC_DEVICE avoids the Bluetooth headset profile
   const sox = spawn("sox", ["--buffer", "1024", "-q", ...micArgs, "-t", "raw", "-r", "16000", "-c", "1", "-b", "16", "-e", "signed-integer", "-"]); // small buffer: words reach the STT sooner
   sox.on("error", () => { onInfo("sox not found. Install it (macOS: brew install sox) or run with --type"); process.exit(1); });
   sox.stdout.on("data", (chunk: Buffer) => { if (ws.readyState === 1) ws.send(chunk); });
@@ -132,6 +134,11 @@ async function listenStreaming(onPartial: (t: string) => void, onFinal: (t: stri
 // Otherwise (ElevenLabs key, or --phrase) it records one phrase at a time and only gives the final sentence.
 export async function listen(onText: (text: string) => void, onInfo: (msg: string) => void = console.log,
   onPartial?: (text: string, lagMs?: number) => void): Promise<never> {
+  // Windows/Linux without sox: no way to record here. Say how to go on and keep running (typed commands like /end still work)
+  if (!isMac && !hasCmd("sox")) {
+    onInfo(`no sox on this computer, so the terminal can't hear the mic: run \`npm run type\` to type the talk, or install sox (${isWin ? "winget install ChrisBagwell.SoX" : "sudo apt install sox"})`);
+    return new Promise<never>(() => { });
+  }
   if (!hasSttKey()) onInfo("no DEEPGRAM_API_KEY or ELEVENLABS_API_KEY set: you'll see mic levels but no text");
   if (process.env.DEEPGRAM_API_KEY && (globalThis as any).WebSocket && !process.argv.includes("--phrase")) {
     try { return await listenStreaming(onPartial ?? (() => { }), onText, onInfo); }

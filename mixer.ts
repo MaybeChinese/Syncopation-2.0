@@ -10,8 +10,8 @@ import { createServer, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
 import * as player from "./player";
+import { openUrl } from "./platform";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = process.cwd();
@@ -29,10 +29,16 @@ const toUrl = (file: string) => "/files/" + relative(ROOT, resolve(file)).split(
 const send = (m: any) => { const line = `data: ${JSON.stringify(m)}\n\n`; clients.forEach(c => c.write(line)); };
 /** True while a browser is connected and has clicked Start */
 export const mixerActive = () => started && ready && clients.size > 0;
+// No local player (no ffmpeg/sox, typical on Windows/Linux): the browser mixer is the only way to hear the talk,
+// so it starts by itself and every sound goes to it, also before the browser has connected (beds replay on connect)
+const AUTO = !player.playerReady();
+const toBrowser = () => mixerActive() || (AUTO && started);
 
+let starting: Promise<string> | null = null;
 export function startMixer(port = Number(process.env.MIXER_PORT || 5175)): Promise<string> {
   if (started) return Promise.resolve(mixerUrl);
-  return new Promise((ok, fail) => {
+  if (starting) return starting;
+  return (starting = new Promise((ok, fail) => {
     const server = createServer((req, res) => {
       const url = decodeURIComponent((req.url || "/").split("?")[0]);
       if (req.method === "GET" && (url === "/" || url === "/index.html")) {
@@ -61,15 +67,16 @@ export function startMixer(port = Number(process.env.MIXER_PORT || 5175)): Promi
       }
       res.writeHead(404); res.end();
     });
-    server.on("error", e => fail(e));
+    server.on("error", e => { starting = null; fail(e); });
     server.listen(port, "127.0.0.1", () => { started = true; mixerUrl = `http://localhost:${port}`; ok(mixerUrl); });
     server.unref();
-  });
+  }));
 }
 
-/** Opens the page (macOS) and resolves when the browser has clicked Start and its stream is open */
+/** Opens the page (open / start / xdg-open) and resolves when the browser has clicked Start and its stream is open */
+let opened = false;
 export function waitForBrowser(open = true): Promise<void> {
-  if (open) spawn("open", [mixerUrl], { stdio: "ignore" }).on("error", () => { });
+  if (open && !opened) { opened = true; openUrl(mixerUrl); }
   return ready && clients.size ? Promise.resolve() : new Promise(r => readyWaiters.push(r));
 }
 
@@ -77,8 +84,13 @@ export function waitForBrowser(open = true): Promise<void> {
 export const playerReady = () => started || player.playerReady();
 export const playerName = () => (started ? "browser mixer " + mixerUrl : player.playerName());
 
+if (AUTO) startMixer().then(url => {
+  console.log(`\n[mixer] No local audio player (ffmpeg/sox) found → sound goes to the BROWSER MIXER.\n[mixer] Open ${url} in Chrome or Edge and click "Start".\n`);
+  void waitForBrowser();
+}).catch(e => console.log(`[mixer] browser mixer could not start (${(e as Error).message}); no sound will play`));
+
 export function playOnce(file: string | undefined, volume: number, opts: { role?: string; liftDb?: number; attackMs?: number; releaseMs?: number; maxS?: number; lowpassHz?: number; wet?: number } = {}): boolean {
-  if (!mixerActive()) return player.playOnce(file, volume, opts);
+  if (!toBrowser()) return player.playOnce(file, volume, opts);
   if (!file || !existsSync(file)) return false;
   const v = opts.liftDb !== undefined ? player.fxGainFor(opts.liftDb, state.music?.level ?? state.ambience?.level) : volume;
   send({ type: "sfx", url: toUrl(file), volume: Math.max(0, Math.min(1, v)) });
@@ -86,7 +98,7 @@ export function playOnce(file: string | undefined, volume: number, opts: { role?
 }
 
 export function setLoop(layer: "music" | "ambience", file: string | undefined, volume: number) {
-  if (!mixerActive()) return player.setLoop(layer, file, volume);
+  if (!toBrowser()) return player.setLoop(layer, file, volume);
   if (!file || !existsSync(file)) return;
   const prev = state[layer];
   if (prev?.url === toUrl(file)) return setLevel(layer, volume);
@@ -95,7 +107,7 @@ export function setLoop(layer: "music" | "ambience", file: string | undefined, v
 }
 
 export function setLevel(layer: "music" | "ambience", volume: number) {
-  if (!mixerActive()) return player.setLevel(layer, volume);
+  if (!toBrowser()) return player.setLevel(layer, volume);
   const cur = state[layer];
   if (!cur || Math.abs(cur.level - volume) < 0.03) return;    // the browser ramps smoothly, so small steps are fine
   cur.level = volume;
@@ -103,10 +115,10 @@ export function setLevel(layer: "music" | "ambience", volume: number) {
 }
 
 /** Speech is happening: dip the beds a little so the voice stays clear */
-export function duck(ms = 2500) { player.speaking(); if (mixerActive()) send({ type: "duck", ms }); }
+export function duck(ms = 2500) { player.speaking(); if (toBrowser()) send({ type: "duck", ms }); }
 export { preload, pickCompatible, setMixLogger, soundProfile, setSpace } from "./player";
 
 export function stopAll() {
-  if (mixerActive()) { send({ type: "stop" }); for (const k of Object.keys(state)) delete state[k]; }
+  if (toBrowser()) { send({ type: "stop" }); for (const k of Object.keys(state)) delete state[k]; }
   player.stopAll();
 }

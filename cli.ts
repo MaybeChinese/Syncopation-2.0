@@ -15,13 +15,22 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { buildSoundLibrary, expandLibrary, startPlans } from "./scripts/buildLibrary";
 import { DEFAULT_OPTS } from "./convex/lib/pipeline";
+import { hasCmd, installHint, isMac, isWin, soxMicArgs, spawnTsx } from "./platform";
 // preview: one afplay process at a time, cut after 6 s so long music beds don't run on
+// (Windows/Linux: ffplay, else sox, from the PATH)
 let previewProc: ReturnType<typeof spawn> | null = null;
 const stopPreview = () => { previewProc?.kill(); previewProc = null; };
+const previewCmd = (file: string): [string, string[]] | null =>
+  isMac ? ["afplay", ["-v", "0.8", file]]
+    : hasCmd("ffplay") ? ["ffplay", ["-nodisp", "-autoexit", "-loglevel", "error", "-volume", "80", file]]
+      : hasCmd("sox") ? ["sox", ["-q", "-v", "0.8", file, ...(isWin ? ["-t", "waveaudio", "default"] : ["-d"])]]
+        : null;
 const preview = (file: string) => {
   stopPreview();
-  const p = spawn("afplay", ["-v", "0.8", file], { stdio: "ignore" });
-  p.on("error", () => console.log("   (afplay not found; preview needs macOS)"));
+  const cmd = previewCmd(file);
+  if (!cmd) return console.log(`   (no audio player found for the preview; install one: ${installHint})`);
+  const p = spawn(cmd[0], cmd[1], { stdio: "ignore" });
+  p.on("error", () => console.log(isMac ? "   (afplay not found; preview needs macOS)" : `   (${cmd[0]} could not start)`));
   previewProc = p;
   setTimeout(() => p.kill(), 6000);
 };
@@ -170,10 +179,10 @@ async function main() {
   const micArg = flagVal("mic", "");
   if (mode === "mic" && micArg) {
     process.env.MIC_DEVICE = micArg;
-    const ok = spawnSync("sox", ["-q", "-t", "coreaudio", micArg, "-n", "trim", "0", "0.1"], { stdio: "ignore" }).status === 0;
+    const ok = spawnSync("sox", ["-q", ...soxMicArgs(micArg), "-n", "trim", "0", "0.1"], { stdio: "ignore" }).status === 0;
     console.log(ok ? dim(`   Mic: ${micArg}`) : `   ⚠ couldn't open the mic "${micArg}" — check the exact name with: npm run mics`);
   } else if (mode === "mic" && process.env.MIC_DEVICE) console.log(dim(`   Mic: ${process.env.MIC_DEVICE} (from .env)`));
-  if (mode === "mic" && process.platform === "darwin" && !process.env.MIC_DEVICE) {
+  if (mode === "mic" && isMac && !process.env.MIC_DEVICE) {
     // AirPods as the mic force the low-quality call profile and can silence playback → use the laptop mic.
     const probe = spawnSync("sox", ["-q", "-t", "coreaudio", "MacBook Pro Microphone", "-n", "trim", "0", "0.1"], { stdio: "ignore" });
     if (probe.status === 0) {
@@ -185,7 +194,7 @@ async function main() {
   const args = ["tsx", "--env-file=.env", "predict.ts", "--library", join(dir, "library.json"), "--setup", join(dir, "setup.json"),
     ...passthrough.filter((a, i) => !["--type", "--no-web", "--web", "--first-batch", "--mic"].includes(a) && !["--first-batch", "--mic"].includes(passthrough[i - 1])), ...(mode === "type" ? ["--type"] : []), ...(web ? ["--web"] : [])];
   // tsx directly (not through npx): the talk ends with a hard exit, which npm would report as an error
-  const child = spawn(join("node_modules", ".bin", "tsx"), args.slice(1), { stdio: "inherit" });
+  const child = spawnTsx(args.slice(1), { stdio: "inherit" });
   child.on("exit", code => process.exit(code ?? 0));
   process.on("SIGINT", () => { /* forwarded to the child through the shared terminal */ });
   void meta;

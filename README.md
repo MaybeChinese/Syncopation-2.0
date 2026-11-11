@@ -104,6 +104,32 @@ On macOS:
 brew install sox ffmpeg
 ```
 
+### Windows / Linux
+
+No extra installs are needed to run it: without sox/ffmpeg the app routes sound and speech through the browser.
+
+* **Works out of the box:** `npm run app` (backend + web app; the theme is spoken through the **browser mic**, Chrome or Edge) and `npm run type` / `npm run dev -- --type`. With no local audio player, the engine starts the **browser mixer** by itself, prints its address (`http://localhost:5175`) and opens it; click **Start** there to hear the soundtrack.
+* **Talking into the terminal** (`npm run mic`, `npm run dev`, the talk in `npm run app`) records with **sox**. Without sox the engine says so and keeps running (typed `/end` etc. still work); use `npm run type` instead.
+* **Optional installs** (local playback, the built-in DJ mixer, mic recording, `npm run mics` device list):
+
+```powershell
+winget install Gyan.FFmpeg          # ffmpeg + ffplay: decoding, local playback, device list
+winget install ChrisBagwell.SoX     # sox: mic recording (and local playback)
+```
+
+On Linux: `sudo apt install ffmpeg sox alsa-utils` (or your distro's equivalent).
+
+Environment variables (in `.env`):
+
+| Variable | What it does |
+| --- | --- |
+| `MIC_DEVICE` | Microphone for sox (`npm run mics` lists names). Windows: a `waveaudio` device name, default `default`. Linux: an ALSA device, e.g. `hw:1,0` |
+| `OUT_DEVICE` | Output device for the built-in mixer when sox plays (Windows: `waveaudio` name, Linux: ALSA device) |
+| `MIXER_PORT` | Port of the browser mixer (default `5175`) |
+| `MIXER_OUT` | Render the built-in mixer to a WAV file instead of the speakers |
+
+See [docs/CROSS_PLATFORM.md](docs/CROSS_PLATFORM.md) for what was macOS-only and how it was fixed.
+
 ### Installation
 
 ```bash
