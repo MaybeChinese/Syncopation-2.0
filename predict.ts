@@ -24,6 +24,8 @@ import { callClaude, callTool, callToolStream, streamedArrayItems, logClaudeErro
 import { getSubscription } from "./convex/lib/providers/elevenlabs";
 import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, irrealisBefore, type Features } from "./lib/ranker";
 import { EmbedCache, soundText, dot } from "./lib/semantic";
+import { addWanted, copyToSession, loadIndex, masterEnabled, recordRun, scanText, setMasterEmbedder, slugify, type RunUpdate } from "./lib/masterLibrary";
+import { appendToLibrary } from "./scripts/buildLibrary";
 
 // SYNC_AUDIO=off (the replay harness): every sound decision still runs, nothing is sent to a speaker
 const AUDIO_OFF = process.env.SYNC_AUDIO === "off";
@@ -66,6 +68,8 @@ type Sound = {
   lengthS?: number // planner: how long the sound should last (the clip is trimmed to about this at playback)
   attack?: number // planner: 0 = instant onset .. 1 = slow swell in
   tail?: number // planner: 0 = clean cut .. 1 = long lingering fade out
+  masterId?: string // the master-library entry this sound is (lib/masterLibrary.ts): end-of-run stats go back to it
+  learned?: string[] // phrases that fired it in earlier runs (master learnedPhrases), added to its instant phrases on load
 };
 const fileOf = (s?: Sound) => (s?.files?.length ? s.files[Math.floor(Math.random() * s.files.length)] : undefined);
 // Looping beds go through player.ts; a layer with no audio file (e.g. no ambience scraped) is left alone
@@ -84,7 +88,7 @@ const fadeOutAndExit = () => {
 };
 // /end and Ctrl+C both land here; the report is printed once
 let ended = false;
-function endTalk() { if (ended) return; ended = true; printTimeline(); saveWeights(); fadeOutAndExit(); }
+function endTalk() { if (ended) return; ended = true; printTimeline(); saveWeights(); saveLibraryStats(); fadeOutAndExit(); }
 const DEMO_LIBRARY: Sound[] = [
   { id: "door_creak", role: "sfx", tags: ["door", "creak", "open"], intensity: 0.6 },
   { id: "footsteps_wood", role: "sfx", tags: ["footsteps", "steps", "walking", "stairs"], intensity: 0.5 },
@@ -116,7 +120,9 @@ function toSounds(records: any[], dir: string): Sound[] {
     const have = bySlot.get(id);
     if (have) { if (file && existsSync(file)) (have.files ??= []).push(file); continue; }
     const isBed = x.role ? x.role === "ambience" : x.layer !== "music" && (x.loop || /ambien|atmos|drone|background|room tone/i.test(`${id} ${x.label ?? ""}`));
+    const masterId: string | undefined = x.masterId ?? (x.source === "master" ? x.sourceId : undefined);
     bySlot.set(id, {
+      masterId, learned: masterId ? learnedOf(masterId) : undefined,
       id, tags: x.tags ?? [], intensity: Number(x.intensity ?? 0.5), label: x.label ? String(x.label) : undefined,
       // layer music → music bed; looping/ambience sounds → ambience bed; speculative sfx (riser/swell) → stinger; everything else → sfx
       role: x.role ?? (x.layer === "music" ? "music" : isBed ? "ambience" : x.safety === "speculative" ? "stinger" : "sfx"),
@@ -132,6 +138,12 @@ function toSounds(records: any[], dir: string): Sound[] {
     });
   }
   return [...bySlot.values()];
+}
+// MASTER LIBRARY: the phrases that fired this sound in earlier runs (Claude's hindsight approved), read once per index change
+function learnedOf(masterId: string): string[] | undefined {
+  if (!masterEnabled()) return undefined;
+  const e = loadIndex().entries.find(x => x.id === masterId);
+  return e?.learnedPhrases.length ? [...e.learnedPhrases] : undefined;
 }
 if (existsSync(LIBRARY_FILE)) {
   try {
@@ -152,7 +164,10 @@ function indexLibrary() {
   for (const s of CUES) s.instant = s.instant?.length
     ? [...new Set([...s.instant, ...[...s.tags, ...s.id.split("_")].map(t => t.toLowerCase()).filter(t => !t.includes(" ") && EVENT_WORD.test(t))])]
     : heuristicInstant(s);
-  MOODS = [...new Set(LIBRARY.filter(s => s.role === "music" && s.mood).map(s => s.mood!))];
+  // LEARNED PHRASES (master library, docs/LIBRARY.md): what fired this sound in earlier runs joins its instant phrases;
+  // only multi-word phrases and single words that ARE a noise, the same rule the instant path applies to armed words
+  for (const s of CUES) if (s.learned?.length) s.instant = [...new Set([...(s.instant ?? []), ...s.learned.filter(p => p.includes(" ") || EVENT_WORD.test(p))])];
+  MOODS =[...new Set(LIBRARY.filter(s => s.role === "music" && s.mood).map(s => s.mood!))];
   if (!MOODS.length) MOODS = STORY.moods;
   SETTINGS = [...new Set(LIBRARY.filter(s => s.setting).map(s => s.setting!))];
 }
@@ -1172,6 +1187,7 @@ let heardHook: ((text: string, final: boolean, at: number) => void) | null = nul
 const PATH_OF: Record<string, FirePath> = { "PLAY INSTANT": "instant", "PLAY EARLY": "early", "PLAY": "decide", "PLAY IMPLIED": "implied", "PLAY FAST": "monitor", "PLAY LATE": "late" };
 function playSound(r: Cand, word: string, text: string, tag = "PLAY", volScale = 1, path: FirePath = PATH_OF[tag] ?? "decide") {
   fireHook?.({ soundId: r.s.id, word, path, text, at: Date.now() });
+  noteFire(r.s, word, text); // master library: counted + its trigger text remembered for the end-of-run write-back
   lastSound = r.s.id; lastSoundX = r.x; lastAnyPlay = Date.now();
   lastPlayed.set(r.s.id, Date.now());
   consume(r.s.id);
@@ -1555,6 +1571,7 @@ async function handle(text: string, arrived = Date.now()) {
     if (onThread) vote("music", r.state.mood);
     if (onThread) vote("ambience", r.state.setting);
     await impliedPath(i, r);
+    noteSentence(i, r); // master library: hindsight, implied cue spans and missing sounds for the end-of-run write-back
   }).catch(e => { engineErrors++; console.error(`[claude] applying the predictNext3 reply for [${i}] failed: ${(e as Error)?.stack ?? e}`); });
   inFlight.add(job); job.finally(() => inFlight.delete(job));
 }
@@ -1608,6 +1625,66 @@ async function mergeSounds(fresh: any[], dir: string, prep = true): Promise<Soun
   const music = added.find(s => s.role === "music" && s.files?.length);
   if (music && !layer.music.now) vote("music", music.mood ?? "");
   return added;
+}
+
+// MASTER LIBRARY WRITE-BACK (lib/masterLibrary.ts, docs/LIBRARY.md): what happened to each sound this run goes back to its
+// master entry at /end (and Ctrl+C): planned, fired, Claude's hindsight on the sentences it fired in, and the phrases that
+// fired it / that Claude read as implying it. Sounds Claude kept expecting that nothing in the library covers go to wanted.json.
+const runLearn = {
+  fires: new Map<string, number>(),
+  fireWords: [] as { id: string; word: string; text: string }[],
+  hind: new Map<string, { good: number; bad: number }>(),
+  phrases: new Map<string, Set<string>>(),
+  missing: new Map<string, number>(),
+};
+const phraseSet = (id: string) => { let s = runLearn.phrases.get(id); if (!s) runLearn.phrases.set(id, (s = new Set())); return s; };
+function noteFire(s: Sound, word: string, text: string) {
+  runLearn.fires.set(s.id, (runLearn.fires.get(s.id) ?? 0) + 1);
+  if (word) runLearn.fireWords.push({ id: s.id, word: word.toLowerCase().trim(), text });
+  if (word && s.learned?.includes(word.toLowerCase().trim())) say(C.play, "LIBRARY", `${s.id} fired on the learned phrase "${word}" (master:${s.masterId})`);
+}
+function noteSentence(i: number, r: { state: State; slots: Slot[]; implied: Implied[]; negated: string[] }) {
+  const info = sentenceInfo.get(i);
+  const truth = r.state.last_sound === "none" ? "" : r.state.last_sound;
+  for (const id of info?.fired ?? []) {
+    const h = runLearn.hind.get(id) ?? { good: 0, bad: 0 };
+    if (id === truth) h.good++; else h.bad++;
+    runLearn.hind.set(id, h);
+    // the trigger text that fired it in this sentence (partials are prefixes of the final sentence)
+    for (const f of runLearn.fireWords) if (f.id === id && info && (info.text === f.text || info.text.startsWith(f.text))) phraseSet(id).add(f.word);
+  }
+  const negated = new Set(r.negated);
+  for (const x of r.implied) if (!negated.has(x.sound_id) && x.confidence >= 0.5 && x.cue_span) phraseSet(x.sound_id).add(x.cue_span);
+  for (const s of r.slots) for (const m of s.missing ?? []) if (m.p >= 0.35) runLearn.missing.set(m.sound, Math.max(m.p, runLearn.missing.get(m.sound) ?? 0));
+}
+let librarySaved = false;
+function saveLibraryStats() {
+  if (librarySaved || !masterEnabled()) return;
+  librarySaved = true;
+  try {
+    const updates: RunUpdate[] = LIBRARY.filter(s => s.masterId).map(s => ({
+      id: s.masterId!, planned: true, fired: runLearn.fires.get(s.id) ?? 0,
+      good: runLearn.hind.get(s.id)?.good ?? 0, bad: runLearn.hind.get(s.id)?.bad ?? 0, phrases: [...(runLearn.phrases.get(s.id) ?? [])],
+    }));
+    const res = recordRun(updates);
+    // missing = named by Claude, and no library sound's id / label carries all of its words
+    const words = (t: string) => t.toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2);
+    const covered = (name: string) => LIBRARY.some(s => { const have = `${s.id} ${s.label ?? ""}`.toLowerCase(); return words(name).every(w => have.includes(w)); });
+    const want = [...runLearn.missing].filter(([n]) => !covered(n)).map(([label, p]) => ({ label, p, theme: STORY.summary.slice(0, 60) }));
+    const fresh = addWanted(want);
+    console.log(`[library] run saved to the master: ${res.planned} sounds planned, ${res.fired} fires, hindsight +${res.good} good / ${res.bad} bad, ` +
+      `${res.phrasesAdded.length} learned phrases added${res.phrasesHeld.length ? ` (${res.phrasesHeld.length} held back: the sound was judged wrong)` : ""}; wanted.json +${fresh} new (${want.map(w => w.label).join(", ") || "none"})`);
+    for (const p of res.phrasesAdded) console.log(`[library]   learned: ${p.id} ← "${p.phrase}"`);
+  } catch (e) { console.error(`[library] writing the run back to the master failed: ${(e as Error).message}`); }
+}
+// MASTER FIRST, NO NETWORK: sounds whose master trigger / learned phrases appear in the words join the session at once
+function masterQuick(text: string, dir: string): any[] {
+  if (!masterEnabled()) return [];
+  const haveM = new Set(LIBRARY.map(s => s.masterId).filter(Boolean));
+  const haveIds = new Set(LIBRARY.map(s => s.id));
+  const recs = scanText(text, e => haveM.has(e.id) || haveIds.has(slugify(e.label)), 30).slice(0, 3).map(h => copyToSession(h.entry, dir, slugify(h.entry.label)));
+  if (recs.length) void appendToLibrary(dir, recs);
+  return recs;
 }
 
 // BATCH 2: cli.ts fetched only the opening music + the likeliest effects before the talk; the rest of the plan
@@ -1681,6 +1758,10 @@ async function topUp(upcoming: string, urgent = false) {
   const dir = dirname(LIBRARY_FILE);
   try {
     say(C.slow, "SCRAPE", `round ${topUps + 1}: asking the live director about "${heard.slice(0, 80)}${heard.length > 80 ? "…" : ""}"`);
+    // the master library first (no network): what was just named and is already kept there joins the talk now
+    const tq = Date.now();
+    const quick = await mergeSounds(masterQuick(heard, dir), dir, false);
+    if (quick.length) say(C.slow, "SCRAPE", `master library: +${quick.map(s => `${s.id} (master:${s.masterId})`).join(", ")} in ${Date.now() - tq} ms, no network`);
     const have = new Set(LIBRARY.map(s => s.id));
     // EVIDENCE for the live director (planner.ts LIVE_DIRECTOR): it decides what, if anything, to add. No topic or genre is
     // assumed here; the pre-talk summary is passed as a prior and the speech as the evidence that overrides it.
@@ -1778,6 +1859,10 @@ async function startup() {
         : `[embedder] context model NOT AVAILABLE${done ? "" : ` (still loading after ${EMBEDDER_TIMEOUT_MS / 1000} s)`} → word overlap only (run: npm install @huggingface/transformers)`)),
     planWholeSpeech(),
   ]);
+  if (embedder) setMasterEmbedder(t => embeds.get(t)); // live master matching reuses this MiniLM instead of loading a second one
+  const fromMaster = LIBRARY.filter(s => s.masterId), learned = CUES.filter(s => s.learned?.length);
+  if (fromMaster.length) console.log(`[library] ${fromMaster.length} sounds are master-library entries; learned phrases loaded: ${learned.reduce((n, s) => n + s.learned!.length, 0)} on ${learned.length} sounds` +
+    (learned.length ? ` (${learned.slice(0, 6).map(s => `${s.id}: ${s.learned!.slice(0, 3).map(p => `"${p}"`).join(", ")}`).join("; ")})` : ""));
   const prepFailed = /fail|TIMED OUT|nothing|crashed/.test(prep);
   console.log(`${prepFailed ? "[prep] " : ""}Sound library: ${LIBRARY.length} sounds from ${existsSync(LIBRARY_FILE) ? LIBRARY_FILE : "the built-in demo"} → ${prep}\n  planner metadata (length / softness / attack / tail / emphasis) on ${withMeta}/${sfxLib.length} effects${withMeta < sfxLib.length ? " (the rest use the measured clip + defaults)" : ""}`);
   console.log(`Cold-start phrases (fire before Claude's first reply): ${seedColdStart()}`);
@@ -1863,6 +1948,7 @@ async function main() {
     dir: dirname(LIBRARY_FILE),
     library: () => LIBRARY.filter(s => s.role !== "music").map(s => `${s.id}${s.description ? ` (${s.description.slice(0, 30)})` : ""}`),
     onFound, log: m => say(C.slow, "MONITOR", m),
+    masterIds: () => new Set(LIBRARY.map(s => s.masterId).filter((x): x is string => !!x)), // master checked first, no network
   });
   active.story = STORY.summary; threads.push(active);
   // Music from the first second (the library's first mood); the ambience starts as soon as Claude
@@ -1996,6 +2082,8 @@ export const engine = {
   printTimeline,
   /** what /end does with the weights: writes weights.learned.json only when LEARN_PERSIST=1 */
   saveWeights,
+  /** what /end does for the master library: stats, hindsight and learned phrases back into library-master/index.json */
+  saveLibraryStats,
   library: () => ({ file: existsSync(LIBRARY_FILE) ? LIBRARY_FILE : "built-in demo", sounds: LIBRARY.length, cues: CUES.map(s => s.id) }),
   /** threshold tuning (scripts/tuneSemantic.ts): per sound, the rolling-window cosine, the exact lexical tier, and the best
    *  near-synonym cosine of any spoken word that is NOT an exact library word (whatever the current wordNN threshold) */

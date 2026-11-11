@@ -101,6 +101,7 @@ async function run(): Promise<number> {
   }
   await engine.drain(); // every sentence handled, every background Claude reply landed
   engine.saveWeights(); // like /end: only writes weights.learned.json with LEARN_PERSIST=1
+  engine.saveLibraryStats(); // like /end: planned / fired / hindsight / learned phrases back into the master library (SYNC_MASTER=off: nothing)
   const totalMs = Date.now() - startedAt;
 
   // ---- summary ----

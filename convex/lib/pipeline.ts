@@ -26,6 +26,11 @@ export interface Providers {
   choose?: (slot: SfxSlot | MusicSlot, cands: Candidate[]) => Promise<Candidate[]>;
   // nothing usable online (quota, throttled, offline): Claude may pick a fitting sound from earlier sessions, or none
   reuse?: (slot: SfxSlot | MusicSlot) => Promise<Candidate[]>;
+  // MASTER LIBRARY (lib/masterLibrary.ts, injected so this file stays Convex-safe): sounds kept from earlier runs, matched
+  // BEFORE any search. Returns up to `want` sounds best-first (bytes in hand), [] when nothing clears the threshold.
+  master?: (slot: SfxSlot | MusicSlot, want: number, taken: (key: string) => boolean) => Promise<ResolvedSound[]>;
+  // every sound obtained from search / generation / reuse is handed here to be kept in the master; returns its master id
+  keep?: (r: ResolvedSound) => Promise<string | undefined>;
 }
 
 export interface Sink {
@@ -85,6 +90,9 @@ export async function runPipeline(
       ctx.log(`${slot.id}: ${String(err)}`);
     }
     for (const r of resolved) {
+      if (providers.keep && r.candidate.source !== "master" && !r.masterId) {
+        try { r.masterId = await providers.keep(r); } catch (err) { ctx.log(`${slot.id}: keeping it in the master library failed (${String(err)})`); }
+      }
       const record = toRecord(r);
       await sink.save(r, record);
       saved.push(record);
@@ -121,6 +129,15 @@ interface SlotCtx {
 async function resolveSlot(slot: Slot, ctx: SlotCtx): Promise<ResolvedSound[]> {
   if (slot.kind === "voice") return resolveVoice(slot, ctx);
   const want = slot.kind === "sfx" ? ctx.opts.variants : 1;
+
+  // 0) the master library: a sound kept from an earlier run that fits this slot costs no request at all
+  if (ctx.providers.master) {
+    let hits: ResolvedSound[] = [];
+    try { hits = await ctx.providers.master(slot, want, (k) => ctx.usedSourceIds.has(k)); } catch (err) { ctx.log(`${slot.id}: master library ${String(err)}`); }
+    hits = hits.filter((h) => !ctx.usedSourceIds.has(key(h.candidate))); // a parallel slot may have claimed it meanwhile
+    hits.forEach((h) => ctx.usedSourceIds.add(key(h.candidate)));
+    if (hits.length) return hits.map((h, i) => ({ ...h, variant: i }));
+  }
 
   const mode = ctx.opts.generate ?? "fallback";
   if (mode === "all") {
@@ -403,13 +420,14 @@ function toRecord(r: ResolvedSound): SoundRecord {
     license: r.candidate.license,
     attribution: r.candidate.attribution,
     pageUrl: r.candidate.pageUrl,
+    ...(r.masterId ? { masterId: r.masterId } : {}),
   };
 }
 
 const labelOf = (s: Slot) => (s.kind === "music" ? `music: ${s.mood}` : s.kind === "voice" ? `voice: "${s.line}"` : s.label);
 const key = (c: Candidate) => `${c.source}:${c.sourceId}`;
 /** Long, loopable background beds (drone, ambience, room tone) as opposed to short one-shot effects. */
-const isBedSlot = (s: SfxSlot | MusicSlot) => s.kind === "sfx" && (s.id === "drone" || /ambien|atmos|drone|room_?tone/i.test(`${s.id} ${s.label}`));
+export const isBedSlot = (s: SfxSlot | MusicSlot) => s.kind === "sfx" && (s.id === "drone" || /ambien|atmos|drone|room_?tone/i.test(`${s.id} ${s.label}`));
 
 async function mapLimit<T>(items: T[], limit: number, fn: (x: T) => Promise<void>) {
   let i = 0;
