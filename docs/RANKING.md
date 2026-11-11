@@ -12,7 +12,7 @@ transparent scorer (`lib/ranker.ts`) combines the two.
 | `instant` | every partial transcript **and the final one** (so the last word of a sentence can fire) | rule: an armed `listen_for` phrase or an instant phrase that names the sound. A single word still needs Claude's `fits_now` (or the cold-start seed). **Local negation veto**: a negator in the 3 words before the cue blocks it. |
 | `early` | partials, ≥ 3 words, once Claude's state exists | ranker: exactly one non-weak, non-vetoed candidate with p ≥ τ and strong word evidence |
 | `decide` / `arbiter` | the final sentence | ranker: one clear candidate fires. When 2+ non-weak candidates are close, the arbiter (Claude, 3 s) picks. |
-| `implied` | when Claude's `update_story` reply for that sentence lands | ranker with Claude's `implied_now` confidence: fires with **no keyword needed** (see below) |
+| `implied` | as soon as each `implied_now` item has **streamed in** (the reply is streamed and `implied_now` comes first), and once more for the rest when the whole reply lands | ranker with Claude's `implied_now` confidence: fires with **no keyword needed** (see below) |
 
 **Weak** candidates have only an object word (`dog`, `door`) or a paraphrase match, and nothing Claude expected (prior
 < 0.4). After Claude's first reply, a candidate is also weak when its only evidence is a **single event word** and
@@ -24,12 +24,19 @@ weak or below-bar match to the arbiter instead.
 
 Claude's own lists can disagree. When a phrase is armed in `listen_for` for a sound its `fits_now` leaves out, the big
 picture wins and the phrase isn't armed. A single armed word must itself name a noise (`armable`), on the ranker path
-as on the instant path. The cold-start seed (single label words that may fire instantly) is used only until Claude's
-first reply, even if that reply has no `fits_now`. A single word is backed by the sound's own id or description words
-only when those are content words (not "in", "a", "the").
+as on the instant path. The cold-start seed (single label words that may fire instantly) is used until Claude's first
+reply, and again whenever the latest applied reply left `fits_now` out (it is required in the schema, but a reply can
+still lack it; each miss is logged as `reply left out fits_now (n of m replies)`). In that case the single-word rule
+works as before Claude: the seed or own-word backing, not the previous (stale) list. A single word is backed by the
+sound's own id or description words only when those are content words (not "in", "a", "the").
 
-These four rules came from false fires on the **tuning** stories (`a_cabin`, `b_commute`) in the first live run, and
-were checked on the held-out `c_cupfinal` (see the commit message for the numbers).
+**Local near miss / promise.** Besides the negation veto, a near-miss or promise word (`nearly`, `almost`, `promise(d/s)`)
+in the 5 words before a cue, within its clause, vetoes it on the instant / early / decide paths ("I nearly knocked it
+over", "promised a round of thunderous applause"). It comes from the tuning traps `b_commute` [1] and [5] and is kept to
+those word families: `could` / `would` / `if` are left out because "I could feel my pulse pounding" is a real event.
+
+These rules came from false fires on the **tuning** stories (`a_cabin`, `b_commute`). The held-out stories
+(`c_cupfinal`, and `d_lakeday`, committed before the streaming revision was tuned or run) are only scored.
 
 ## The score
 
@@ -87,6 +94,13 @@ arc, not from its surface words. It returns, alongside the state and the 5 slots
   sentence, with or without the sound's name.
 - `negated`: sounds the sentence mentions or evokes that are not happening (negated, metaphor, talked about,
   remembered, hypothetical). They veto the implied path. If one of them already fired, the log line calls it a false fire.
+  Because `implied_now` streams first, a streamed implied item is scored before `negated` has arrived (the prompt keeps a
+  sound out of both lists); the full-reply pass then has both.
+- `fits_now` (in the state) is required, and listed first in the state's `required` list.
+
+The call is streamed (`callToolStream` in `lib/claude.ts`: same deadline, retries before the stream starts, mock and
+record). Each reply logs `[CLAUDE] update_story [i] streamed: first delta … ms, implied_now complete … ms, done … ms |
+… cache read …`, so the prompt cache and the time to the implied items can be read off the log.
 
 ## Logging
 

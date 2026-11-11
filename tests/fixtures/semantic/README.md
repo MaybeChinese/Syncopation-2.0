@@ -18,5 +18,7 @@ Each story has a `<name>.setup.json` preset (what the speaker would type before 
 Train / held-out split (see docs/RANKING.md): `a_cabin` and `b_commute` are the tuning set. Every threshold
 (`scripts/tuneSemantic.ts`) and every rule change made after the first live run was chosen on those two stories alone.
 `c_cupfinal` is held out. It was scored in every run, but no threshold or rule was chosen to fix its misses.
+`d_lakeday` is held out too: committed on its own (`test: add held-out story d`) before the streaming revision was
+tuned or run, and only scored.
 
 These files were written before any engine run and were not edited to match outputs.

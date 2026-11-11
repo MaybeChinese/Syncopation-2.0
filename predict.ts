@@ -20,9 +20,9 @@ import * as mixer from "./mixer"; // browser mixer with afplay fallback (player.
 import { stopAll, playerName, startMixer, waitForBrowser, pickCompatible, setMixLogger, soundProfile } from "./mixer";
 import { expandLibrary, finishLibrary } from "./scripts/buildLibrary"; // extra scraping rounds while the talk is running
 import { providerStatus } from "./convex/lib/pipeline";
-import { callClaude, callTool, logClaudeError, describeClaudeError, ClaudeError, isClaudeMocked, rateLimitedLog } from "./lib/claude";
+import { callClaude, callTool, callToolStream, streamedArrayItems, logClaudeError, describeClaudeError, ClaudeError, isClaudeMocked, rateLimitedLog } from "./lib/claude";
 import { getSubscription } from "./convex/lib/providers/elevenlabs";
-import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, type Features } from "./lib/ranker";
+import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, irrealisBefore, type Features } from "./lib/ranker";
 import { EmbedCache, soundText, dot } from "./lib/semantic";
 
 // SYNC_AUDIO=off (the replay harness): every sound decision still runs, nothing is sent to a speaker
@@ -348,7 +348,9 @@ function scoreFeedback(kind: "fit" | "outcome", good: boolean, insert = false) {
   }
 }
 
-async function predictNext3(recent: string[], index: number, prev: State | null): Promise<{ state: State; slots: Slot[]; implied: Implied[]; negated: string[]; ms: number } | null> {
+// STREAMED: the reply is streamed and implied_now comes first, so `onImplied` gets each implied_now item the moment its
+// object is complete (about a second after the call starts), long before the state and the 5 slots have arrived.
+async function predictNext3(recent: string[], index: number, prev: State | null, onImplied?: (x: Implied, ms: number) => void): Promise<{ state: State; slots: Slot[]; implied: Implied[]; negated: string[]; ms: number } | null> {
   const started = Date.now();
   // SPEED: everything that changes every sentence (current story, threads, recent speech) goes in the message; the system
   // text below only changes when the library grows, so Claude's prompt cache reuses it and the answer starts sooner
@@ -373,8 +375,9 @@ If the latest sentence is a random insert that doesn't follow from the story so 
 the story state, focus or predictions: keep the trajectory you had.
 Most moments deserve no sound: ordinary details < 0.3; only setups, reveals, turns, strong actions score high.
 Score sounds for things HAPPENING in the talk, not words mentioned in passing: talking ABOUT a sound is not the sound.
-READ FOR MEANING, NOT KEYWORDS. For the sentence that just finished, judge from the story so far, the scene state and where the arc is
-(not from its surface words: the same words can be an event in one story and a figure of speech in another):
+READ FOR MEANING, NOT KEYWORDS. Write "implied_now" FIRST in your answer (it is acted on while the rest is still being written),
+then "negated", then the state and the slots. For the sentence that just finished, judge from the story so far, the scene state and
+where the arc is (not from its surface words: the same words can be an event in one story and a figure of speech in another):
 - "implied_now": up to 3 library sounds the narrative says are HAPPENING in that sentence, even when the sound's name is never said:
   an action that makes the sound (a door pulled hard behind someone → door slam), its source described (a deep rumble rolling across
   the sky → thunder), or its effect (the roof began to drum → rain). cue_span = the exact words of the sentence it belongs to;
@@ -383,6 +386,8 @@ READ FOR MEANING, NOT KEYWORDS. For the sentence that just finished, judge from 
 - "negated": every library sound the sentence mentions or evokes that is NOT happening: negated ("it was not raining"), a metaphor or
   figure of speech ("a voice like thunder", "my heart sank"), talked about or remembered rather than heard ("I love the sound of rain
   on a tent", "we used to own a dog"), or hypothetical ("if the phone rings"). A sound is never in both lists.
+- "fits_now" (in the state) is REQUIRED in every answer: the big-picture list of sounds that would enhance the talk if named in the
+  next ~20 s. Give an empty list when nothing fits, never leave it out.
 Do not bend unrelated details into the summary's genre or mood.
 Treat the summary as a PRIOR and the speech as EVIDENCE: as more of the talk is heard, trust what the speaker actually says over what the summary led you to expect, and keep your beats,
 predictions and sounds to what the evidence supports. Do not import plot elements, genre or tone that neither the speech nor the summary's own words support.
@@ -414,7 +419,7 @@ there should always be fitting music; sound effects only where something happens
           description: "library sounds that sentence mentions or evokes that are NOT happening: negated, metaphor, talked about, remembered or hypothetical",
         },
         state: {
-          type: "object", required: ["scene", "setting", "tension", "arc", "mood", "on_topic", "last_sound", "listen_for", "sound_need", "focus", "focus_changed", "continues_story", "current_story", "adopt_new_story", "thread", "space", "fx_blend"], properties: {
+          type: "object", required: ["fits_now", "scene", "setting", "tension", "arc", "mood", "on_topic", "last_sound", "listen_for", "sound_need", "focus", "focus_changed", "continues_story", "current_story", "adopt_new_story", "thread", "space", "fx_blend"], properties: {
             thread: { type: "string", description: "which thread the latest sentence belongs to: an existing thread id, 'new', or 'insert'" },
             current_story: { type: "string", description: "under 12 words: the story or topic the speaker is ACTUALLY on now (may differ from the original summary)" },
             adopt_new_story: { type: "boolean", description: "true when the speaker has clearly switched to a different story/topic for 2+ sentences (not a single random insert)" },
@@ -422,7 +427,7 @@ there should always be fitting music; sound effects only where something happens
             sound_need: { type: "number", description: "0..1: how much the story RIGHT NOW calls for sound effects. 1 = vivid action or reveal the audience should hear; 0.5 = atmosphere; 0 = reflection, explanation, emotional confession or punchline where a sound would distract (let music carry it)." },
             focus: { type: "string", description: "the main thread or message of the story right now, in a few words" },
             focus_changed: { type: "boolean", description: "true if the main thread just switched (new topic, new message, flashback, different scene type), not just a new detail" },
-            fits_now: { type: "array", maxItems: 8, items: { type: "string", enum: CUES.map(s => s.id) }, description: "BIG-PICTURE GATE: the sounds that would genuinely ENHANCE the speech if the speaker names them in the next ~20 s, given the whole story so far, its tone and where it is going. A sound that is merely related to a passing mention must NOT be here; a reflective, emotional or punchline moment may have an empty list. Named sounds outside this list stay silent." },
+            fits_now: { type: "array", maxItems: 8, items: { type: "string", enum: CUES.map(s => s.id) }, description: "REQUIRED (empty list if nothing fits). BIG-PICTURE GATE: the sounds that would genuinely ENHANCE the speech if the speaker names them in the next ~20 s, given the whole story so far, its tone and where it is going. A sound that is merely related to a passing mention must NOT be here; a reflective, emotional or punchline moment may have an empty list. Named sounds outside this list stay silent." },
             listen_for: {
               type: "array", maxItems: 6, description: "ARMED TRIGGERS: exact words/phrases the speaker will probably say in the next ~20 s that name a sound-making EVENT (e.g. 'doorbell', 'smoke alarm', 'crash'). They are pre-approved: the sound plays INSTANTLY the moment the phrase is heard, with no further check. Only list events, never bare places/objects/people. Replaces the previous list, so drop what the story has moved past.",
               items: { type: "object", required: ["word", "sound"], properties: { word: { type: "string" }, sound: { type: "string", enum: CUES.map(s => s.id) } } }
@@ -457,16 +462,27 @@ there should always be fitting music; sound effects only where something happens
       },
     },
   };
+  const ids = new Set(CUES.map(s => s.id));
+  const toImplied = (x: any): Implied | null => x && ids.has(x.sound_id) && typeof x.confidence === "number"
+    ? { sound_id: x.sound_id, cue_span: String(x.cue_span ?? ""), confidence: Math.max(0, Math.min(1, x.confidence)), reason: String(x.reason ?? "") } : null;
+  let streamedN = 0, impliedDoneMs: number | null = null;
+  const onInputDelta = (json: string, ms: number) => {
+    if (impliedDoneMs !== null) return;
+    const { items, closed } = streamedArrayItems(json, "implied_now");
+    for (; streamedN < items.length; streamedN++) { const x = toImplied(items[streamedN]); if (x) onImplied?.(x, ms); }
+    if (closed) impliedDoneMs = ms;
+  };
   try {
-    const { input: out, stopReason } = await callTool<any>({
+    const { input: out, stopReason, firstDeltaMs, usage, ms: callMs } = await callToolStream<any>({
         model: "claude-haiku-5-5", max_tokens: 2200, // 5 slots: too low a limit cuts the reply off mid-answer
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         tools: [tool], tool_choice: { type: "tool", name: "update_story" },
         messages: [{
-          role: "user", content: `What the speaker is actually talking about now: "${storyNow()}"\nStory threads so far: ${threadList()}\nPrevious state: ${JSON.stringify(prev ?? {})}\n${timeNote()}\nStory so far:\n${recent.join("\n")}\nSentence [${index}] just finished. Judge it in hindsight (last_sound, implied_now, negated: about sentence [${index}] only), then predict [${index + 1}] … [${index + 5}]. Rethink where the story is going from everything said so far; drop old expectations the speaker has moved past.${rethink.pending ? `
+          role: "user", content: `What the speaker is actually talking about now: "${storyNow()}"\nStory threads so far: ${threadList()}\nPrevious state: ${JSON.stringify(prev ?? {})}\n${timeNote()}\nStory so far:\n${recent.join("\n")}\nSentence [${index}] just finished. Judge it in hindsight (implied_now first, then negated, fits_now, last_sound: about sentence [${index}] only), then predict [${index + 1}] … [${index + 5}]. Rethink where the story is going from everything said so far; drop old expectations the speaker has moved past.${rethink.pending ? `
 IMPORTANT: your recent predictions kept missing what the speaker actually said (${rethink.reason}). Throw away your old picture and rebuild it from scratch from the speech itself: what is this talk really about, where is it going next, which sounds will fit.` : ""}`
         }],
-      }, { label: "predictNext3", timeoutMs: PREDICT_TIMEOUT_MS });
+      }, { label: "predictNext3", timeoutMs: PREDICT_TIMEOUT_MS, onInputDelta });
+    console.log(`[CLAUDE] update_story [${index}] streamed: first delta ${firstDeltaMs ?? "-"} ms, implied_now complete ${impliedDoneMs ?? "-"} ms (${streamedN} item(s)), done ${callMs} ms | tokens in ${usage?.input_tokens ?? "-"}, cache read ${usage?.cache_read_input_tokens ?? "-"}, cache write ${usage?.cache_creation_input_tokens ?? "-"}, out ${usage?.output_tokens ?? "-"}`);
     if (stopReason === "max_tokens") console.error("[CLAUDE] reply was cut off (max_tokens) — using what arrived");
     if (!out?.state) { console.error("[CLAUDE] reply had no story state, skipping this update"); return null; }
     // Fill anything missing so one incomplete reply can never crash the loop
@@ -481,7 +497,7 @@ IMPORTANT: your recent predictions kept missing what the speaker actually said (
       mood: keep(st.mood, prev?.mood ?? MOODS[0]), on_topic: num(st.on_topic, prev?.on_topic ?? 0.5),
       last_sound: keep(st.last_sound, "none"),
       listen_for: Array.isArray(st.listen_for) && st.listen_for.length ? st.listen_for : prev?.listen_for ?? [],
-      fits_now: Array.isArray(st.fits_now) ? st.fits_now : prev?.fits_now,
+      fits_now: Array.isArray(st.fits_now) ? st.fits_now : undefined, // missing: see fitsMissing (no silent reuse of the old list)
       sound_need: num(st.sound_need, prev?.sound_need ?? 0.5),
       focus: keep(st.focus, prev?.focus ?? ""), focus_changed: !!st.focus_changed, continues_story: num(st.continues_story, 1),
       current_story: keep(st.current_story, prev?.current_story ?? ""), adopt_new_story: !!st.adopt_new_story,
@@ -490,15 +506,14 @@ IMPORTANT: your recent predictions kept missing what the speaker actually said (
     };
     const missing = ["scene", "arc", "mood", "tension", "focus"].filter(k => st[k] === undefined || st[k] === "");
     if (missing.length) console.error(`[CLAUDE] reply left out ${missing.join(", ")} — kept the previous values`);
+    fitsStats.replies++;
+    if (!Array.isArray(st.fits_now)) { fitsStats.missing++; console.error(`[CLAUDE] reply left out fits_now (${fitsStats.missing} of ${fitsStats.replies} replies) — single words fall back to the cold-start rule`); }
     if (!Array.isArray(out.slots) || !out.slots.length) console.error("[CLAUDE] reply had no predictions — the previous ones stay active");
     const slots: Slot[] = (Array.isArray(out.slots) ? out.slots : [])
       .filter((s: any) => s && typeof s.offset === "number")
       .map((s: any) => ({ slot: index + s.offset, beat: s.beat ?? "", sounds: Array.isArray(s.sounds) ? s.sounds : [],
         missing: Array.isArray(s.missing) ? s.missing.filter((m: any) => m && typeof m.sound === "string" && typeof m.p === "number") : [] }));
-    const ids = new Set(CUES.map(s => s.id));
-    const implied: Implied[] = (Array.isArray(out.implied_now) ? out.implied_now : [])
-      .filter((x: any) => x && ids.has(x.sound_id) && typeof x.confidence === "number")
-      .map((x: any) => ({ sound_id: x.sound_id, cue_span: String(x.cue_span ?? ""), confidence: Math.max(0, Math.min(1, x.confidence)), reason: String(x.reason ?? "") }));
+    const implied: Implied[] = (Array.isArray(out.implied_now) ? out.implied_now : []).map(toImplied).filter((x: Implied | null): x is Implied => !!x);
     const negated: string[] = (Array.isArray(out.negated) ? out.negated : []).filter((x: any) => typeof x === "string" && ids.has(x));
     return { state, ms: Date.now() - started, slots, implied, negated };
   } catch (e) {
@@ -824,8 +839,8 @@ async function lexicalEvidence(text: string, s: Sound): Promise<{ best: Lex; neg
       }
     }
   }
-  // local negation: the 3 words before the cue (for a phrase: before any of its words)
-  for (const h of hits) for (const k of h.at) { const n = negatedBefore(raw, k); if (n && !h.at.includes(raw.indexOf(n))) { h.negator = n; break; } }
+  // local negation: the 3 words before the cue (for a phrase: before any of its words); near miss / promise: 5, same clause
+  for (const h of hits) for (const k of h.at) { const n = negatedBefore(raw, k) ?? irrealisBefore(raw, k); if (n && !h.at.includes(raw.indexOf(n))) { h.negator = n; break; } }
   const order = (a: Lex, b: Lex) => b.lex - a.lex;
   const ok = hits.filter(h => !h.negator).sort(order), neg = hits.filter(h => h.negator).sort(order);
   return { best: ok[0] ?? { lex: 0, tier: "", word: "", pos: -1 }, negated: neg[0] ?? null };
@@ -872,7 +887,8 @@ async function decide(text: string, now: number, tension: number, fit: number, o
     // WEAK = no strong word evidence of its own: left for Claude's reading of the sentence (implied path), not fired here
     // A single event word is weak too once Claude has replied but its big picture doesn't list the sound (left out, or no
     // list given): the instant path's rule for single words ("thunder" in "the thunder in that movie" needs Claude's OK)
-    const singleUnendorsed = lx.tier === "event" && !!state && !fitsNow?.has(s.id);
+    // (not when the latest reply left fits_now out: then a single word is judged as before Claude's first reply)
+    const singleUnendorsed = lx.tier === "event" && !!state && !fitsMissing && !fitsNow?.has(s.id);
     const weak = !imp && !(pri >= 0.4 && lx.lex >= 0.3) && (singleUnendorsed || !(lx.tier === "phrase" || lx.tier === "armed" || lx.tier === "event"));
     const cos = semMap.get(s.id)?.cos ?? 0;
     const notes = [lx.tier ? `${lx.tier} "${lx.word}"${lx.via ? ` (${lx.via})` : ""}` : "", nlx ? `negated "${nlx.word}" by "${nlx.negator}"` : "",
@@ -1180,6 +1196,11 @@ const SMALL = new Set(["the", "a", "an", "my", "his", "her", "their", "our", "yo
 // Claude's big-picture list (refreshed every sentence): sounds that genuinely enhance the story right now.
 // null until the first update (the library was built for this theme, so everything is allowed until then).
 let fitsNow: Set<string> | null = null;
+// FITS_NOW MISSING: the latest applied reply had no fits_now (it is required, but a reply can still leave it out). The
+// single-word rule then falls back to its pre-Claude behaviour (cold seed or own-word backing) instead of blocking
+// literal words on the previous, stale list. Counted: fitsStats.missing of fitsStats.replies (logged with each miss).
+let fitsMissing = false;
+const fitsStats = { replies: 0, missing: 0 };
 // COLD-START SEED (built from the prepared library, or its heuristic phrases, before the talk starts): per sound, the
 // single-word instant phrases that exactly match the sound's own label / id words or tags. Used only before Claude's first reply (fitsNow and state still null),
 // so the first relevant sentence of a cold run can fire before Claude answers. Multi-word instant
@@ -1210,7 +1231,7 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
   // LOCAL NEGATION VETO: "there was no thunder", "her heart wasn't beating": a negator in the 3 words before the cue
   const negationOf = (phrase: string): string | null => {
     const at = phraseAt(tailWords, phrase);
-    for (const k of at ?? []) { const n = negatedBefore(allWords, off + k); if (n) return n; }
+    for (const k of at ?? []) { const n = negatedBefore(allWords, off + k) ?? irrealisBefore(allWords, off + k); if (n) return n; }
     return null;
   };
   const hits: { s: Sound; x: number[]; pr: any; armed?: string; hitPhrase: string; hitWords: string[]; rank: number }[] = [];
@@ -1237,8 +1258,10 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
       // COLD START: until Claude's first reply (and its big-picture list) arrives, a single word seeded from the library itself
       // (it IS one of the sound's own label words / tags) counts as approved
       // (the seed covers the cold start only: once Claude has replied, a reply without fits_now doesn't keep it on)
-      const seededOk = !fitsNow && !state && (coldSeed.get(s.id)?.has(named!.trim().toLowerCase()) ?? false);
-      if ((!backed && !seededOk && (!fitsNow || !fitsNow.has(s.id))) || (state?.sound_need ?? 0.5) < 0.2) continue;
+      // (and again whenever the latest reply left fits_now out: then only the seed or own-word backing count, as before Claude)
+      const seededOk = ((!fitsNow && !state) || fitsMissing) && (coldSeed.get(s.id)?.has(named!.trim().toLowerCase()) ?? false);
+      const listed = !fitsMissing && !!fitsNow?.has(s.id);
+      if ((!backed && !seededOk && !listed) || (state?.sound_need ?? 0.5) < 0.2) continue;
     }
     if (!armed && !named) continue;
     const negator = negationOf((armed ?? named)!);
@@ -1454,7 +1477,15 @@ async function handle(text: string, arrived = Date.now()) {
   recent.push(`[${index}] ${text}`); if (recent.length > 8) recent.shift();
   if (!cfInsert) { active.lines.push(text); if (active.lines.length > 6) active.lines.shift(); heardQueue.push(text); topUp(""); } // what was just said drives the next scrape round, without waiting for Claude's prediction
   const i = index;
-  const job = predictNext3([...recent], i, state).then(async r => {
+  // STREAMED IMPLIED PATH: each implied_now item is scored (same ranker and veto as impliedPath always used) the moment it
+  // has streamed in, instead of after the whole reply; the full-reply pass at the end only re-checks what didn't fire
+  let streamed: Promise<void> = Promise.resolve();
+  const onImplied = (x: Implied) => {
+    streamed = streamed.then(() => (i <= lastTracked ? undefined : impliedPath(i, { implied: [x], negated: [] }, true)))
+      .catch(e => { engineErrors++; console.error(`[claude] streamed implied_now for [${i}] failed: ${(e as Error)?.stack ?? e}`); });
+  };
+  const job = predictNext3([...recent], i, state, onImplied).then(async r => {
+    await streamed;
     // stale only if a NEWER reply has already been applied (lastTracked moves only when a reply is applied)
     if (!r || i <= lastTracked) return;
     // THREADS (Claude's verdict): resume a paused thread, start a new one, or keep the active one
@@ -1482,7 +1513,7 @@ async function handle(text: string, arrived = Date.now()) {
     if (bets.length) say(C.slow, "PREFETCH", bets.map(b => `${b.sound} ${f2(b.p)}`).join(", "));
     topUp(r.slots.map(s => s.beat).filter(Boolean).join("; ") +
       (bets.length ? `\nLikely next sounds the library LACKS (fetch these first): ${bets.map(b => `${b.sound} (p ${f2(b.p)})`).join(", ")}` : ""), bets.length > 0);
-    if (onThread) { setLiveWords(r.state.listen_for); if (Array.isArray(r.state.fits_now)) fitsNow = new Set(r.state.fits_now); }
+    if (onThread) { setLiveWords(r.state.listen_for); fitsMissing = !Array.isArray(r.state.fits_now); if (!fitsMissing) fitsNow = new Set(r.state.fits_now); }
     say(C.slow, "NEED", `sound need ${bar(r.state.sound_need ?? 0.5)} ${f2(r.state.sound_need ?? 0.5)} | focus: ${r.state.focus}`);
     if (r.state.scenario) say(C.slow, "SCENE", r.state.scenario);
     // MAIN THREAD SHIFT: old expectations no longer apply; re-plan the rest of the talk around the new focus
@@ -1531,8 +1562,9 @@ async function handle(text: string, arrived = Date.now()) {
 // implies (implied_now) is scored by the ranker with that confidence, and fires if the confidence reaches impliedMin,
 // neither Claude (negated) nor the local negation check vetoes it, it clears the bar and the reply isn't too late.
 // No keyword is needed. What fired is logged with the full feature breakdown; so is each near miss.
+const streamedFired = new Set<string>(); // "<sentence>:<sound>" fired by a streamed implied_now item (the full pass stays quiet about them)
 const sentenceInfo = new Map<number, { text: string; at: number; prevLines: string[]; prior: Map<string, { p: number; beat: string }>; fired: Set<string>; tension: number; fit: number }>();
-async function impliedPath(i: number, r: { implied: Implied[]; negated: string[] }) {
+async function impliedPath(i: number, r: { implied: Implied[]; negated: string[] }, streamedItem = false) {
   const info = sentenceInfo.get(i);
   for (const k of [...sentenceInfo.keys()]) if (k < i - 3) sentenceInfo.delete(k);
   if (!info) return;
@@ -1541,7 +1573,7 @@ async function impliedPath(i: number, r: { implied: Implied[]; negated: string[]
   if (negated.size) say(C.slow, "RANK", `Claude: [${i}] mentions but does not play ${[...negated].join(", ")}${regret.length ? ` (already FIRED ${regret.join(", ")}: a false fire)` : ""}`);
   const implied = new Map(r.implied.filter(x => !negated.has(x.sound_id)).map(x => [x.sound_id, x] as const)); // never in both lists
   if (!r.implied.length) return;
-  say(C.slow, "IMPLIED", `[${i}] Claude reads: ${r.implied.map(x => `${x.sound_id} "${x.cue_span}" ${f2(x.confidence)} (${x.reason})`).join("; ")}`);
+  say(C.slow, "IMPLIED", `[${i}] Claude reads${streamedItem ? " (streamed)" : ""}: ${r.implied.map(x => `${x.sound_id} "${x.cue_span}" ${f2(x.confidence)} (${x.reason})`).join("; ")}`);
   if (!implied.size) return;
   const lateMs = Date.now() - info.at;
   const tooLate = index - i > 1 || lateMs > PARAMS.impliedMaxLateMs ? `too late (${lateMs} ms after the sentence, ${index - i} sentence(s) on)` : "";
@@ -1550,13 +1582,14 @@ async function impliedPath(i: number, r: { implied: Implied[]; negated: string[]
   for (const rk of d.ranked) {
     const imp = implied.get(rk.s.id);
     if (!imp) continue;
-    if (info.fired.has(rk.s.id)) { say(C.slow, "RANK", `${rk.s.id} implied by Claude, already fired in [${i}]`); continue; }
+    if (info.fired.has(rk.s.id)) { if (!streamedItem && !streamedFired.has(`${i}:${rk.s.id}`)) say(C.slow, "RANK", `${rk.s.id} implied by Claude, already fired in [${i}]`); continue; }
     const why = imp.confidence < PARAMS.impliedMin ? `confidence ${f2(imp.confidence)} < ${PARAMS.impliedMin}` : rk.vetoed ? "vetoed"
       : !(rk.p >= tauNow) ? "below the bar" : info.fired.size >= 2 ? "2 sounds already in this sentence" : tooLate || planBlocks(rk.s) || "";
     if (why) { logRank(Math.abs(rk.p - tauNow) <= NEAR_BAND || rk.p >= tauNow ? "NEAR" : "RANK", rk, tauNow, `implied, not fired: ${why}`); continue; }
     info.fired.add(rk.s.id);
+    if (streamedItem) streamedFired.add(`${i}:${rk.s.id}`);
     playSound(rk, imp.cue_span, info.text, "PLAY IMPLIED", 1, "implied");
-    logRank("RANK", rk, tauNow, `FIRED implied (${lateMs} ms after the sentence ended)`);
+    logRank("RANK", rk, tauNow, `FIRED implied${streamedItem ? " (streamed)" : ""} (${lateMs} ms after the sentence ended)`);
   }
 }
 // background Claude predictions still running (the replay harness waits for them before its summary)

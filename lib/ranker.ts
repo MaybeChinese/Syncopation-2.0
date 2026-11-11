@@ -67,6 +67,21 @@ export function negatedBefore(words: string[], pos: number, span = 3): string | 
   return null;
 }
 
+// LOCAL NOT-HAPPENING (irrealis): a near miss ("I nearly knocked it over") or a promise ("promised a round of
+// thunderous applause") names a sound that doesn't happen. Taken from the tuning stories' traps (b_commute [1], [5]) and
+// kept to those word families on purpose (not "could" / "would" / "if": "I could feel my pulse pounding" is real).
+// Checked in up to 5 words before the cue, within its clause (a word ending in , . ; : ! ? ends the search).
+const IRREALIS = new Set(["nearly", "almost", "promised", "promise", "promises", "promising"]);
+/** the near-miss / promise word, if one of the `span` words before position `pos` (same clause) is one */
+export function irrealisBefore(words: string[], pos: number, span = 5): string | null {
+  for (let k = pos - 1; k >= Math.max(0, pos - span); k--) {
+    const w = words[k] ?? "";
+    if (/[,.;:!?]$/.test(w)) return null;
+    if (IRREALIS.has(w.toLowerCase().replace(/[^a-z]/g, ""))) return w;
+  }
+  return null;
+}
+
 // Weights file: { W, feats, tau, params }. Anything that doesn't match the feature list falls back to the defaults.
 export function parseWeights(raw: any): { W: number[]; tau: typeof DEFAULT_TAU; params: Params; ok: boolean } {
   const okW = Array.isArray(raw?.W) && raw.W.length === FEATS.length && raw.W.every((v: any) => typeof v === "number" && Number.isFinite(v))
