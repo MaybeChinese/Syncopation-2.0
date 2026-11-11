@@ -11,8 +11,8 @@
 // Needs ANTHROPIC_API_KEY in the environment. Stage 1 (sound search) is hardcoded below.
 
 import * as readline from "node:readline";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { listen, setKeyterms } from "./stt"; // live voice → text lives in stt.ts
 import { createMonitor, type Found } from "./monitor";
@@ -22,9 +22,9 @@ import { expandLibrary, finishLibrary } from "./scripts/buildLibrary"; // extra 
 import { providerStatus } from "./convex/lib/pipeline";
 import { callClaude, callTool, callToolStream, streamedArrayItems, logClaudeError, describeClaudeError, ClaudeError, isClaudeMocked, rateLimitedLog } from "./lib/claude";
 import { getSubscription } from "./convex/lib/providers/elevenlabs";
-import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, irrealisBefore, type Features } from "./lib/ranker";
+import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, irrealisBefore, hypotheticalBefore, fitsExcludes, type Features } from "./lib/ranker";
 import { EmbedCache, soundText, dot } from "./lib/semantic";
-import { addWanted, copyToSession, loadIndex, masterEnabled, recordRun, scanText, setMasterEmbedder, slugify, type RunUpdate } from "./lib/masterLibrary";
+import { addWanted, copyToSession, loadIndex, masterEnabled, recordRun, scanText, sessionCovers, setMasterEmbedder, slugify, type RunUpdate } from "./lib/masterLibrary";
 import { appendToLibrary } from "./scripts/buildLibrary";
 
 // SYNC_AUDIO=off (the replay harness): every sound decision still runs, nothing is sent to a speaker
@@ -110,6 +110,22 @@ const DEMO_LIBRARY: Sound[] = [
 const libArg = process.argv.indexOf("--library");
 const LIBRARY_FILE = libArg >= 0 ? process.argv[libArg + 1] : "library.json";
 let LIBRARY: Sound[] = DEMO_LIBRARY;
+// LIVE WRITES (master hits, the monitor's fetches, live director rounds) go to the session folder only when the library
+// lives under sessions/. Any other library (public/library.json, a fixture) is never rewritten: its live additions go to
+// sessions/_runtime/<runId>/ (gitignored, made on first use), which the mixer's /files route serves like a session.
+const SESSIONS_DIR = resolve("sessions");
+const underSessions = (() => { const f = resolve(LIBRARY_FILE), r = SESSIONS_DIR + sep; return process.platform === "win32" ? f.toLowerCase().startsWith(r.toLowerCase()) : f.startsWith(r); })();
+let runtimeDir = "";
+function liveDir(): string {
+  if (underSessions) return dirname(LIBRARY_FILE);
+  if (!runtimeDir) {
+    runtimeDir = join(SESSIONS_DIR, "_runtime", `${new Date().toISOString().replace(/[:.]/g, "-")}-${process.pid}`);
+    mkdirSync(join(runtimeDir, "sounds"), { recursive: true });
+    writeFileSync(join(runtimeDir, "library.json"), JSON.stringify({ note: `live additions to ${resolve(LIBRARY_FILE)}`, sounds: [] }, null, 2));
+    console.log(`[library] live additions go to ${runtimeDir} (${LIBRARY_FILE} is not under sessions/, so it is never rewritten)`);
+  }
+  return runtimeDir;
+}
 // Scraper records → sounds. Several variants per slot (door_creak#0, #1) merge into one sound with many files.
 // Used at startup, for batch 2 and for the live top-ups, so music / ambience / effects are always told apart the same way.
 function toSounds(records: any[], dir: string): Sound[] {
@@ -856,8 +872,12 @@ async function lexicalEvidence(text: string, s: Sound): Promise<{ best: Lex; neg
   }
   // local negation: the 3 words before the cue (for a phrase: before any of its words); near miss / promise: 5, same clause
   for (const h of hits) for (const k of h.at) { const n = negatedBefore(raw, k) ?? irrealisBefore(raw, k); if (n && !h.at.includes(raw.indexOf(n))) { h.negator = n; break; } }
+  // hypothetical / comparative frame ("as if a crowd were cheering", "could break glass"; lib/ranker.ts hypotheticalBefore):
+  // such words are no evidence that the sound happens. Dropped without a veto, so the cue is left to Claude's reading
+  // (the implied path), the same as on the instant path
+  const framed = (h: { at: number[] }) => h.at.some(k => !!hypotheticalBefore(raw, k));
   const order = (a: Lex, b: Lex) => b.lex - a.lex;
-  const ok = hits.filter(h => !h.negator).sort(order), neg = hits.filter(h => h.negator).sort(order);
+  const ok = hits.filter(h => !h.negator && !framed(h)).sort(order), neg = hits.filter(h => h.negator).sort(order);
   return { best: ok[0] ?? { lex: 0, tier: "", word: "", pos: -1 }, negated: neg[0] ?? null };
 }
 
@@ -1250,6 +1270,10 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
     for (const k of at ?? []) { const n = negatedBefore(allWords, off + k) ?? irrealisBefore(allWords, off + k); if (n) return n; }
     return null;
   };
+  const frameOf = (phrase: string): string | null => {
+    for (const k of phraseAt(tailWords, phrase) ?? []) { const f = hypotheticalBefore(allWords, off + k); if (f) return f; }
+    return null;
+  };
   const hits: { s: Sound; x: number[]; pr: any; armed?: string; hitPhrase: string; hitWords: string[]; rank: number }[] = [];
   for (const s of CUES) {
     if (early.played.some(e => e.id === s.id) || now - (lastPlayed.get(s.id) ?? 0) < REPEAT_MS) continue;
@@ -1285,6 +1309,12 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
       if (!instantGate.vetoed.has(s.id)) say(C.fast, "RANK", `${s.id} instant VETOED: "${negator}" negates "${armed ?? named}" (local negation)`);
       instantGate.vetoed.add(s.id); continue; // logged once per sentence
     }
+    // HYPOTHETICAL / COMPARATIVE FRAME (lib/ranker.ts hypotheticalBefore): "as if a crowd were cheering", "could break glass"
+    const frame = frameOf((armed ?? named)!);
+    if (frame) {
+      if (!instantGate.vetoed.has(s.id)) say(C.fast, "RANK", `${s.id} instant VETOED: "${frame}" frames "${armed ?? named}" as hypothetical (left to Claude's reading)`);
+      instantGate.vetoed.add(s.id); continue;
+    }
     // ONE SPOKEN WORD = ONE SOUND: "glass shattered" must not fire both glass_break and plate_crash
     const hitWords = ((armed ?? named)!).split(/\s+/).map(stem).filter(w => w && !SMALL.has(w));
     if (hitWords.some(w => now - (usedWord.get(w) ?? 0) < 4000)) continue;
@@ -1297,6 +1327,17 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
       tensionFit: 1 - Math.abs((state?.tension ?? 0.3) - s.intensity), bigPicture: !fitsNow ? 0 : fitsNow.has(s.id) ? 1 : -1,
       veto: 0, repeat: sinceMs < 30_000 ? 1 : sinceMs < 90_000 ? 0.5 : 0, offTopic: 1 - (state?.on_topic ?? 0.7),
     });
+    // FITS_NOW EXCLUSION (lib/ranker.ts fitsExcludes): Claude's big picture lists other sounds and not this one → a
+    // multi-word phrase must clear the ranker bar with this breakdown instead of bypassing it
+    const others = !armed && hitPhrase.trim().includes(" ") ? fitsExcludes(fitsNow, fitsMissing, s.id) : null;
+    if (others) {
+      const { tauNow } = currentTau();
+      const { p } = rankScore(x, W);
+      if (!(p >= tauNow)) {
+        if (!instantGate.vetoed.has(s.id)) logRank("NEAR", { s, x, notes: `instant phrase "${hitPhrase}" held: fits_now lists ${others.slice(0, 4).join(", ")} but not ${s.id}, so the phrase needs p ≥ τ` }, tauNow, "not fired instant");
+        instantGate.vetoed.add(s.id); continue;
+      }
+    }
     // OWNERSHIP: is the heard word part of what this sound IS (its own id / planner description), not just something Claude
     // armed or a scraped clip's tag? ("creak" belongs to floorboard_creak, not to a door slam whose clip happens to carry that tag)
     const own = new Set([...s.id.split("_"), ...(s.description ?? "").split(/\s+/)].map(stem).filter(Boolean));
@@ -1661,6 +1702,9 @@ let librarySaved = false;
 function saveLibraryStats() {
   if (librarySaved || !masterEnabled()) return;
   librarySaved = true;
+  // a mocked run (CLAUDE_MOCK / CLAUDE_MOCK_PARTIAL: canned hindsight and implied items) teaches the master nothing real
+  const mocked = process.env.CLAUDE_MOCK ? "CLAUDE_MOCK" : process.env.CLAUDE_MOCK_PARTIAL ? "CLAUDE_MOCK_PARTIAL" : "";
+  if (mocked && process.env.SYNC_MASTER_WRITE !== "1") return console.log(`[library] ${mocked} is set: master write-back skipped (stats, learned phrases, wanted.json); SYNC_MASTER_WRITE=1 writes it anyway`);
   try {
     const updates: RunUpdate[] = LIBRARY.filter(s => s.masterId).map(s => ({
       id: s.masterId!, planned: true, fired: runLearn.fires.get(s.id) ?? 0,
@@ -1678,11 +1722,25 @@ function saveLibraryStats() {
   } catch (e) { console.error(`[library] writing the run back to the master failed: ${(e as Error).message}`); }
 }
 // MASTER FIRST, NO NETWORK: sounds whose master trigger / learned phrases appear in the words join the session at once
-function masterQuick(text: string, dir: string): any[] {
+// (a hit the session library already covers is skipped: same stem or master match score, lib/masterLibrary.ts sessionCovers)
+const masterSkipLogged = new Set<string>();
+const liveSounds = () => LIBRARY.filter(s => s.role !== "music").map(s => ({ id: s.id, label: s.label, tags: s.tags, instant: s.instant, description: s.description }));
+async function masterQuick(text: string, dir: string): Promise<any[]> {
   if (!masterEnabled()) return [];
   const haveM = new Set(LIBRARY.map(s => s.masterId).filter(Boolean));
   const haveIds = new Set(LIBRARY.map(s => s.id));
-  const recs = scanText(text, e => haveM.has(e.id) || haveIds.has(slugify(e.label)), 30).slice(0, 3).map(h => copyToSession(h.entry, dir, slugify(h.entry.label)));
+  const recs: any[] = [];
+  for (const h of scanText(text, e => haveM.has(e.id) || haveIds.has(slugify(e.label)), 30)) {
+    if (recs.length >= 3) break;
+    const slot = slugify(h.entry.label);
+    if (recs.some(r => r.slotId === slot)) continue;
+    const covered = await sessionCovers(h, liveSounds());
+    if (covered) {
+      if (!masterSkipLogged.has(h.entry.id)) { masterSkipLogged.add(h.entry.id); say(C.slow, "SCRAPE", `skip master:${h.entry.id}, library already has ${covered.id} (${covered.why}, cue "${h.phrase}")`); }
+      continue;
+    }
+    recs.push(copyToSession(h.entry, dir, slot));
+  }
   if (recs.length) void appendToLibrary(dir, recs);
   return recs;
 }
@@ -1694,7 +1752,7 @@ function masterQuick(text: string, dir: string): any[] {
 let monitor: ReturnType<typeof createMonitor> | null = null;
 const FAST_DEADLINE_MS = 1500;
 async function onFound(f: Found) {
-  const added = await mergeSounds([f.rec], dirname(LIBRARY_FILE), false);
+  const added = await mergeSounds([f.rec], liveDir(), false);
   const s = added[0] ?? LIBRARY.find(x => x.id === f.rec.slotId);
   if (!s?.files?.length) return;
   const late = Date.now() - f.heardAt;
@@ -1755,12 +1813,12 @@ async function topUp(upcoming: string, urgent = false) {
   topUpBusy = true; lastTopUp = Date.now(); topUps++;
   const heard = heardQueue.splice(0).slice(-6).join(" ") || recent.slice(-2).join(" ");
   const heardAt = Date.now();
-  const dir = dirname(LIBRARY_FILE);
+  const dir = liveDir(); // never the source library's folder unless it is a session (see liveDir)
   try {
     say(C.slow, "SCRAPE", `round ${topUps + 1}: asking the live director about "${heard.slice(0, 80)}${heard.length > 80 ? "…" : ""}"`);
     // the master library first (no network): what was just named and is already kept there joins the talk now
     const tq = Date.now();
-    const quick = await mergeSounds(masterQuick(heard, dir), dir, false);
+    const quick = await mergeSounds(await masterQuick(heard, dir), dir, false);
     if (quick.length) say(C.slow, "SCRAPE", `master library: +${quick.map(s => `${s.id} (master:${s.masterId})`).join(", ")} in ${Date.now() - tq} ms, no network`);
     const have = new Set(LIBRARY.map(s => s.id));
     // EVIDENCE for the live director (planner.ts LIVE_DIRECTOR): it decides what, if anything, to add. No topic or genre is
@@ -1945,10 +2003,11 @@ async function main() {
   clock.startedAt = Date.now();
   if (!NO_SCRAPE) loadBatch2(); // background: the rest of the library arrives while you talk
   if (!NO_SCRAPE && LIBRARY !== DEMO_LIBRARY && existsSync(LIBRARY_FILE)) monitor = createMonitor({
-    dir: dirname(LIBRARY_FILE),
+    dir: liveDir, // never the source library's folder unless it is a session (see liveDir)
     library: () => LIBRARY.filter(s => s.role !== "music").map(s => `${s.id}${s.description ? ` (${s.description.slice(0, 30)})` : ""}`),
     onFound, log: m => say(C.slow, "MONITOR", m),
     masterIds: () => new Set(LIBRARY.map(s => s.masterId).filter((x): x is string => !!x)), // master checked first, no network
+    sounds: liveSounds, // a master hit the session already covers is skipped
   });
   active.story = STORY.summary; threads.push(active);
   // Music from the first second (the library's first mood); the ambience starts as soon as Claude

@@ -82,6 +82,41 @@ export function irrealisBefore(words: string[], pos: number, span = 5): string |
   return null;
 }
 
+// LOCAL HYPOTHETICAL / COMPARATIVE FRAME: "as if a crowd were cheering", "as though the glass broke", "like a wolf were
+// howling", "a shot that could break glass" name a sound that isn't happening. Vetoes the INSTANT path, and the framed
+// words don't count as word evidence on the early / decide paths (no veto feature), so the cue is left to Claude's
+// reading, the implied path. Searched back from the cue within its clause (a word ending in
+// , . ; : ! ? ends the search), up to `span` words:
+//   · "as if" / "as though" anywhere before the cue
+//   · "like" + a / an / the, followed later (still before the cue) by "were"
+//   · could / would / might RIGHT BEFORE the cue word, i.e. the modal's verb is the cue itself ("could break" yes;
+//     "I could feel my pulse pounding" no: the cue "pounding" is not the verb after "could")
+const MODALS = new Set(["could", "would", "might"]);
+const bare = (w: string) => (w ?? "").toLowerCase().replace(/[^a-z']/g, "");
+/** the frame ("as if", "like … were", "could"), if the cue word at position `pos` sits in a hypothetical / comparative one */
+export function hypotheticalBefore(words: string[], pos: number, span = 8): string | null {
+  if (pos > 0 && !/[,.;:!?]$/.test(words[pos - 1] ?? "") && MODALS.has(bare(words[pos - 1]))) return bare(words[pos - 1]);
+  let were = false;
+  for (let k = pos - 1; k >= Math.max(0, pos - span); k--) {
+    const w = words[k] ?? "";
+    if (/[,.;:!?]$/.test(w)) return null;
+    const b = bare(w), next = bare(words[k + 1]);
+    if (b === "were") were = true;
+    if (b === "as" && (next === "if" || next === "though") && k + 1 < pos) return `as ${next}`;
+    if (b === "like" && were && ["a", "an", "the"].includes(next)) return "like … were";
+  }
+  return null;
+}
+
+// FITS_NOW EXCLUSION: once Claude's latest reply has a fits_now that lists OTHER sounds and not this one, a multi-word
+// instant phrase for this sound no longer bypasses the ranker: it fires only with p ≥ τ ("breaking glass" in "a shot
+// that could break glass" in a story whose big picture is a football final). A missing fits_now, an empty list, or a
+// list that includes the sound changes nothing. Returns the sounds the list named (for the log), or null.
+export function fitsExcludes(fits: ReadonlySet<string> | null, missing: boolean, id: string): string[] | null {
+  if (!fits || missing || !fits.size || fits.has(id)) return null;
+  return [...fits];
+}
+
 // Weights file: { W, feats, tau, params }. Anything that doesn't match the feature list falls back to the defaults.
 export function parseWeights(raw: any): { W: number[]; tau: typeof DEFAULT_TAU; params: Params; ok: boolean } {
   const okW = Array.isArray(raw?.W) && raw.W.length === FEATS.length && raw.W.every((v: any) => typeof v === "number" && Number.isFinite(v))

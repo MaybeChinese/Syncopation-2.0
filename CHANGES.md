@@ -63,6 +63,7 @@
   - `SYNC_MASTER=off`
   - `SYNC_LIBRARY_DIR` (default `<repo>/library-master`)
   - `SYNC_MASTER_THRESHOLD` (default 0.77)
+  - `SYNC_MASTER_WRITE=1` (do the end-of-run write-back even in a `CLAUDE_MOCK` / `CLAUDE_MOCK_PARTIAL` run)
   - `SYNC_MASTER_EMBED=off`
   - `SYNC_WANTED_LIMIT` (default 3)
 - Audio and mic:
@@ -71,14 +72,18 @@
   - mix levels: `MIX_LEAD`, `MIX_FX_DB`, `MIX_FX_DUCK_DB`, `MIX_BED_DB`, `MIX_AMB_RATIO`
 
 ## Known limitations
-- Held-out trap false fires are 0.33. Instant multi-word phrases ignore Claude's `fits_now` exclusion, and own-word backing fires on "as if a crowd were cheering".
+- Trap false fires. `c_cupfinal` [7] ("could break glass") and `d_lakeday` [9] ("as if a crowd were cheering") are fixed by two general instant-path rules (hypothetical frame, `fits_now` exclusion for phrases; docs/RANKING.md). Replaying both rev2 live recordings, trap FF over b+c+d went from 0.20 to 0.00. c and d are no longer clean held-out stories.
+- The new held-out story `e_nightshift`, one live run: precision 0.88, literal recall 1.00, paraphrase recall 1.00, trap FF 0.25 (1 of 4, above the 0.20 target). The miss is e[5], "his dog at home, who barks at the postman": `dog_bark` fired instant on the single word "bark" with own-word backing ("dog") even though `fits_now` left it out. Own-word backing ignores `fits_now`, and nothing catches a habitual or talked-about frame. Not fixed, because e is held out.
+- The `fits_now` exclusion costs literal speed when Claude's forward-looking list leaves out a sound that is then named. `b_commute` [11] "the clock … was ticking" fired by implied at 2.5 s instead of instant at 1 ms in the rev2-live2 replay (early, 23 ms, in rev2-live1).
+- "would + cue" also vetoes habitual real events ("the door would slam every night"). This was seen in a unit check, not in a story.
 - Held-out literal latency is about 1.9 s when the cue is only an object word.
 - Claude's `negated` veto applies only in the full-reply pass, not to streamed implied items.
 - The master match threshold of 0.77 was tuned on a thin 0.01 margin. One known bad match is car_door_slam → house door.
 - Learned phrases fire as instant phrases without Claude arbitration.
-- The master's single-word trigger scan (monitor and `topUp`) skips only sounds that share a master id or label slug. A session sound with a different name but the same meaning doesn't stop it. Seen in integration: "the door creaked" in a library that already had `door_creak` pulled in master `rope_creak` and played it too.
-- The master scan copies its hits into the session folder: `dirname(--library)`, plus that folder's `library.json`. Running against `public/library.json` with scraping on modifies a tracked file.
-- Mock runs (`npm run replay` with `CLAUDE_MOCK`) still write to the master (`wanted.json`) unless `SYNC_MASTER=off`. With no `library-master/`, the folder gets created.
+- The live master scan's dedupe (`sessionCovers`) works on cue stems and the build-time match score. A session sound with the same meaning but none of the cue's stems, scoring below 0.77, still lets a master hit in. It was checked on "creaked" (door_creak present → `rope_creak` skipped) and "wolf howling" (no wolf → taken), not on a wider set.
+- A single-word master trigger must be the entry's head noise word. That also blocks some good triggers: 19 of 60 single-word triggers in the current master, e.g. "honked" (Car horn), "thunderclap" (thunder clap), "it exploded" (explosion). Their multi-word triggers still work.
+- Live additions for a library outside `sessions/` go to `sessions/_runtime/<runId>/`, one folder per run, and nothing cleans them up. Batch 2 (`pending.json`) still writes next to the library, but only `cli.ts` sessions have a `pending.json`.
+- Mock runs skip the master write-back, and `SYNC_MASTER_WRITE=1` overrides that. A mocked run with scraping on still keeps sounds it fetches from the network in the master (`Providers.keep`). That path wasn't exercised.
 - `/end` exits by SIGKILLing itself after the fade (exit code 1 on Windows). In `npm run type`, closing stdin printed the timeline but the process did not exit, so use `/end`. This was seen with a mixer client connected; it wasn't checked without one.
 - ElevenLabs was never verified live: 0 credits, tested against a stub only.
 - The browser mic was not tested with a physical mic or a permission prompt. Only a scripted WebSocket client was used, with a SAPI WAV through live Deepgram.

@@ -1,0 +1,2384 @@
+{
+  "label": "fx3-after-r1",
+  "mode": "recorded Claude replies of rev2-live1",
+  "rev": "9f72028+dirty",
+  "date": "2026-11-11T21:07:57.736Z",
+  "library": "tests/fixtures/eval-library.json",
+  "prepCache": "tests/fixtures/eval-library.prepared.json",
+  "stories": [
+    {
+      "name": "a_cabin",
+      "counts": {
+        "fires": 8,
+        "correct": 8,
+        "L": 3,
+        "Lhit": 3,
+        "P": 5,
+        "Phit": 5,
+        "T": 2,
+        "Tfired": 0,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 1,
+        "literalRecall": 1,
+        "paraphraseRecall": 1,
+        "trapFalseFireRate": 0,
+        "noneFires": 0,
+        "medianLatencyMs": 1795,
+        "literalLatencyMs": 259,
+        "paraphraseLatencyMs": 2727,
+        "latencyByPath": {
+          "decide": {
+            "n": 2,
+            "medianMs": 1795
+          },
+          "implied": {
+            "n": 3,
+            "medianMs": 3558
+          },
+          "instant": {
+            "n": 3,
+            "medianMs": 259
+          }
+        }
+      },
+      "latencies": [
+        259,
+        2727,
+        4545,
+        860,
+        945,
+        3558,
+        257,
+        2645
+      ],
+      "latHits": [
+        {
+          "kind": "L",
+          "path": "instant",
+          "ms": 259
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2727
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 4545
+        },
+        {
+          "kind": "L",
+          "path": "instant",
+          "ms": 860
+        },
+        {
+          "kind": "P",
+          "path": "decide",
+          "ms": 945
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 3558
+        },
+        {
+          "kind": "L",
+          "path": "instant",
+          "ms": 257
+        },
+        {
+          "kind": "P",
+          "path": "decide",
+          "ms": 2645
+        }
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "Last winter my cousin Jonah and I rented a tiny cabin deep in the pine forest.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "We lit the stove and the logs crackled while we unpacked our bags.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "fire_crackle"
+              ],
+              "cue": "crackled",
+              "fired": true,
+              "by": "fire_crackle/instant",
+              "path": "instant",
+              "latencyMs": 259
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "fire_crackle",
+              "path": "instant",
+              "word": "crackle",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 2,
+          "text": "Somewhere above the roof a bird kept asking who, who, who into the dark.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "owl"
+              ],
+              "cue": "who",
+              "fired": true,
+              "by": "owl/implied",
+              "path": "implied",
+              "latencyMs": 2727
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "owl",
+              "path": "implied",
+              "word": "Somewhere above the roof a bird kept asking who, who, who into the dark.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 3,
+          "text": "Jonah joked that there were no wolves out here, only bored raccoons.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "wolf_howl"
+              ],
+              "cue": "wolves",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 4,
+          "text": "Then the gale picked up and the pines bent and moaned around the cabin.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "wind"
+              ],
+              "cue": "gale",
+              "fired": true,
+              "by": "wind/implied",
+              "path": "implied",
+              "latencyMs": 4545
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "wind",
+              "path": "implied",
+              "word": "Then the gale picked up and the pines bent and moaned around the cabin.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 5,
+          "text": "Just after midnight there was a slow knocking at the front door.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "knock"
+              ],
+              "cue": "knocking",
+              "fired": true,
+              "by": "knock/instant",
+              "path": "instant",
+              "latencyMs": 860
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "knock",
+              "path": "instant",
+              "word": "knock",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 6,
+          "text": "Neither of us moved, and Jonah whispered that it was probably just a branch.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 7,
+          "text": "The handle turned by itself and the old door groaned slowly inward.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "door_creak"
+              ],
+              "cue": "groaned",
+              "fired": true,
+              "by": "door_creak/decide",
+              "path": "decide",
+              "latencyMs": 945
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "door_creak",
+              "path": "decide",
+              "word": "door",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 8,
+          "text": "Something padded closer across the floorboards toward the stove.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "footsteps"
+              ],
+              "cue": "padded",
+              "fired": true,
+              "by": "footsteps/implied",
+              "path": "implied",
+              "latencyMs": 3558
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "footsteps",
+              "path": "implied",
+              "word": "Something padded closer across the floorboards toward the stove.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 9,
+          "text": "Jonah screamed so loudly that he dropped the lantern on the rug.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "scream"
+              ],
+              "cue": "screamed",
+              "fired": true,
+              "by": "scream/instant",
+              "path": "instant",
+              "latencyMs": 257
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "scream",
+              "path": "instant",
+              "word": "scream",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 10,
+          "text": "There was no thunder that night, just a terrible silence outside.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "thunder",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 11,
+          "text": "I yanked the door shut behind us so hard the whole wall shook.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "door_slam"
+              ],
+              "cue": "shut",
+              "fired": true,
+              "by": "door_slam/decide",
+              "path": "decide",
+              "latencyMs": 2645
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "door_slam",
+              "path": "decide",
+              "word": "door",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 12,
+          "text": "In the morning we laughed about it, but neither of us ever went back.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [
+        "[7] door_creak",
+        "[11] door_slam"
+      ],
+      "fits": {
+        "replies": 13,
+        "missing": 0
+      },
+      "cache": [
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        }
+      ],
+      "liveCalls": 0,
+      "liveByLabel": {},
+      "claudeCalls": 18,
+      "claudeByLabel": {
+        "planWholeSpeech": 5,
+        "predictNext3": 13
+      },
+      "claudeFailures": 5,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 1,
+          "word": "crackle",
+          "soundId": "fire_crackle",
+          "path": "instant",
+          "msSinceStart": 7054
+        },
+        {
+          "sentenceIdx": 2,
+          "word": "Somewhere above the roof a bird kept asking who, who, who into the dark.",
+          "soundId": "owl",
+          "path": "implied",
+          "msSinceStart": 14913
+        },
+        {
+          "sentenceIdx": 4,
+          "word": "Then the gale picked up and the pines bent and moaned around the cabin.",
+          "soundId": "wind",
+          "path": "implied",
+          "msSinceStart": 25056
+        },
+        {
+          "sentenceIdx": 5,
+          "word": "knock",
+          "soundId": "knock",
+          "path": "instant",
+          "msSinceStart": 27733
+        },
+        {
+          "sentenceIdx": 7,
+          "word": "door",
+          "soundId": "door_creak",
+          "path": "decide",
+          "msSinceStart": 38414
+        },
+        {
+          "sentenceIdx": 8,
+          "word": "Something padded closer across the floorboards toward the stove.",
+          "soundId": "footsteps",
+          "path": "implied",
+          "msSinceStart": 44316
+        },
+        {
+          "sentenceIdx": 9,
+          "word": "scream",
+          "soundId": "scream",
+          "path": "instant",
+          "msSinceStart": 46030
+        },
+        {
+          "sentenceIdx": 11,
+          "word": "door",
+          "soundId": "door_slam",
+          "path": "decide",
+          "msSinceStart": 59707
+        }
+      ],
+      "rankLog": [
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 3 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[PLAY INSTANT] fire_crackle on \"crackle\", merged +1.3 dB vs music, soften 0.89 (low-pass 4972 Hz), room 1.21, fade in 103 / out 1229 ms  (p 0.85, 1/2 in setup)",
+        "[RANK] fire_crackle FIRED instant: p 0.43 (z -0.28, τ 0.50) = bias -4.00 lex 0.85→+3.82 tension 1.00→+0.50 offtopic 0.30→-0.60 | RULE instant: names the sound \"crackle\", sem not computed on this path",
+        "[CLAUDE] update_story [0] streamed: first delta 862 ms, implied_now complete 925 ms (0 item(s)), done 3620 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [1] Claude reads (streamed): fire_crackle \"We lit the stove and the logs crackled while we unpacked our bags.\" 0.85 (logs crackling in the lit stove)",
+        "[CLAUDE] update_story [1] streamed: first delta 617 ms, implied_now complete 921 ms (1 item(s)), done 3300 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [1] Claude reads: fire_crackle \"We lit the stove and the logs crackled while we unpacked our bags.\" 0.85 (logs crackling in the lit stove)",
+        "[RANK] fire_crackle implied by Claude, already fired in [1]",
+        "[NEAR] owl decide not fired (no evidence): p 0.46 (z -0.15, τ 0.54) = bias -4.00 sem 0.37→+0.75 prior 0.45→+1.13 tension 0.95→+0.47 fits 1.00→+1.50 | cos 0.32",
+        "[IMPLIED] [2] Claude reads (streamed): owl \"Somewhere above the roof a bird kept asking who, who, who into the dark.\" 0.70 (Owl hooting ('who, who') outside at night)",
+        "[PLAY IMPLIED] owl on \"Somewhere above the roof a bird kept asking who, who, who into the dark.\", merged +3.5 dB vs music, soften 0.67 (low-pass 7665 Hz), room 1.04, fade in 62 / out 752 ms  (p 0.96, Claude expected: \"Night falls, forest sounds grow quiet\", 2/2 in setup)",
+        "[RANK] owl FIRED implied (streamed) (985 ms after the sentence ended): p 0.96 (z +3.25, τ 0.54) = bias -4.00 sem 0.37→+0.75 implied 0.70→+4.90 prior 0.45→+1.13 tension 0.95→+0.47 | Claude implied \"Somewhere above the roof a bird kept asking who, who, who into the dark.\" 0.70: Owl hooting ('who, who') outside at night; cos 0.32",
+        "[CLAUDE] update_story [2] streamed: first delta 663 ms, implied_now complete 984 ms (1 item(s)), done 4002 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [2] Claude reads: owl \"Somewhere above the roof a bird kept asking who, who, who into the dark.\" 0.70 (Owl hooting ('who, who') outside at night)",
+        "[CLAUDE] update_story [3] streamed: first delta 661 ms, implied_now complete 708 ms (0 item(s)), done 4017 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [3] mentions but does not play wolf_howl",
+        "[IMPLIED] [4] Claude reads (streamed): wind \"Then the gale picked up and the pines bent and moaned around the cabin.\" 0.85 (gale howling through bending pines)",
+        "[PLAY IMPLIED] wind on \"Then the gale picked up and the pines bent and moaned around the cabin.\", merged +3.6 dB vs music, soften 0.66 (low-pass 7868 Hz), room 1.03, fade in 60 / out 727 ms  (p 0.98, Claude expected: \"Speaker reacts to joke, night deepens\", 3/2 in setup)",
+        "[RANK] wind FIRED implied (streamed) (1126 ms after the sentence ended): p 0.98 (z +3.71, τ 0.54) = bias -4.00 sem 0.28→+0.56 implied 0.85→+5.95 prior 0.30→+0.75 tension 0.90→+0.45 | Claude implied \"Then the gale picked up and the pines bent and moaned around the cabin.\" 0.85: gale howling through bending pines; cos 0.30",
+        "[CLAUDE] update_story [4] streamed: first delta 805 ms, implied_now complete 1126 ms (1 item(s)), done 3725 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [4] mentions but does not play wolf_howl",
+        "[IMPLIED] [4] Claude reads: wind \"Then the gale picked up and the pines bent and moaned around the cabin.\" 0.85 (gale howling through bending pines)",
+        "[PLAY INSTANT] knock on \"knock\", in front +4.4 dB vs music, soften 0.37 (low-pass 13800 Hz), room 0.80, fade in 25 / out 317 ms  (p 0.95, live keyword, Claude expected: \"A sudden knock comes at the cabin door\", 1/2 in rising)",
+        "[RANK] knock FIRED instant: p 0.98 (z +3.85, τ 0.42) = bias -4.00 lex 1.00→+4.50 prior 0.54→+1.35 tension 1.00→+0.50 fits 1.00→+1.50 | RULE instant: armed \"knock\" (Claude listen_for), sem not computed on this path",
+        "[IMPLIED] [5] Claude reads (streamed): knock \"there was a slow knocking at the front door\" 0.90 (slow knocking on the cabin's front door)",
+        "[CLAUDE] update_story [5] streamed: first delta 837 ms, implied_now complete 1078 ms (1 item(s)), done 4367 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [5] mentions but does not play owl, wolf_howl",
+        "[IMPLIED] [5] Claude reads: knock \"there was a slow knocking at the front door\" 0.90 (slow knocking on the cabin's front door)",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[RANK] knock implied by Claude, already fired in [5]",
+        "[IMPLIED] [6] Claude reads (streamed): wind \"Neither of us moved, and Jonah whispered that it was probably just a branch.\" 0.30 (gale still blowing outside, background)",
+        "[RANK] wind implied, not fired: confidence 0.30 < 0.6: p 0.00 (z -5.50, τ 0.34) = bias -4.00 implied 0.30→+2.10 tension 0.80→+0.40 repeat 1.00→-4.00 | Claude implied \"Neither of us moved, and Jonah whispered that it was probably just a branch.\" 0.30: gale still blowing outside, background; cos 0.21",
+        "[CLAUDE] update_story [6] streamed: first delta 616 ms, implied_now complete 904 ms (1 item(s)), done 4140 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [6] mentions but does not play knock",
+        "[IMPLIED] [6] Claude reads: wind \"Neither of us moved, and Jonah whispered that it was probably just a branch.\" 0.30 (gale still blowing outside, background)",
+        "[RANK] wind implied, not fired: confidence 0.30 < 0.6: p 0.00 (z -5.53, τ 0.34) = bias -4.00 implied 0.30→+2.10 tension 0.75→+0.38 repeat 1.00→-4.00 | Claude implied \"Neither of us moved, and Jonah whispered that it was probably just a branch.\" 0.30: gale still blowing outside, background; cos 0.21",
+        "[DEFER] door_slam (p 0.92, own \"door\"), footsteps (p 0.41, prior \"\"), knock (p 0.08, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[PLAY] door_creak on \"door\" (~75% into the phrase), in front +5.5 dB vs music, soften 0.38 (low-pass 13776 Hz), room 0.80, fade in 25 / out 317 ms  (p 0.98, Claude expected: \"Speaker reaches the door, hand on the latch\", 2/2 in rising)",
+        "[RANK] door_creak FIRED decide: p 0.98 (z +3.77, τ 0.34) = bias -4.00 sem 1.00→+2.00 lex 0.60→+2.70 prior 0.48→+1.20 tension 0.75→+0.38 fits 1.00→+1.50 | own \"door\"; cos 0.42",
+        "[NEAR] footsteps decide not fired (weak: left for Claude's reading): p 0.41 (z -0.37, τ 0.34) = bias -4.00 prior 0.72→+1.80 tension 0.65→+0.33 fits 1.00→+1.50 | cos 0.20",
+        "[NEAR] heartbeat decide not fired (no evidence): p 0.25 (z -1.13, τ 0.34) = bias -4.00 prior 0.40→+1.00 tension 0.75→+0.38 fits 1.00→+1.50 | cos 0.08",
+        "[IMPLIED] [7] Claude reads (streamed): door_creak \"The handle turned by itself and the old door groaned slowly inward.\" 0.90 (old door groaning slowly open)",
+        "[CLAUDE] update_story [7] streamed: first delta 713 ms, implied_now complete 936 ms (1 item(s)), done 4493 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [7] mentions but does not play knock",
+        "[IMPLIED] [7] Claude reads: door_creak \"The handle turned by itself and the old door groaned slowly inward.\" 0.90 (old door groaning slowly open)",
+        "[RANK] door_creak implied by Claude, already fired in [7]",
+        "[DEFER] footsteps (p 0.50, prior \"\"), scream (p 0.39, prior \"\"), running (p 0.36, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] scream decide not fired (weak: left for Claude's reading): p 0.39 (z -0.45, τ 0.34) = bias -4.00 prior 0.63→+1.57 tension 0.95→+0.48 fits 1.00→+1.50 | cos 0.17",
+        "[NEAR] running decide not fired (weak: left for Claude's reading): p 0.36 (z -0.57, τ 0.34) = bias -4.00 prior 0.63→+1.57 tension 0.70→+0.35 fits 1.00→+1.50 | cos 0.06",
+        "[NEAR] heartbeat decide not fired (no evidence): p 0.28 (z -0.95, τ 0.34) = bias -4.00 prior 0.50→+1.25 tension 0.60→+0.30 fits 1.00→+1.50 | cos 0.00",
+        "[IMPLIED] [8] Claude reads (streamed): footsteps \"Something padded closer across the floorboards toward the stove.\" 0.85 (unseen thing padding across wooden floorboards)",
+        "[PLAY IMPLIED] footsteps on \"Something padded closer across the floorboards toward the stove.\", in front +6.3 dB vs music, soften 0.36 (low-pass 14348 Hz), room 0.78, fade in 23 / out 296 ms  (p 0.99, Claude expected: \"Something steps inside onto the wooden floor\", 1/2 in climax)",
+        "[RANK] footsteps FIRED implied (streamed) (1244 ms after the sentence ended): p 0.99 (z +4.45, τ 0.34) = bias -4.00 implied 0.85→+5.95 prior 0.90→+2.25 tension 0.50→+0.25 | Claude implied \"Something padded closer across the floorboards toward the stove.\" 0.85: unseen thing padding across wooden floorboards; cos 0.23",
+        "[PLAY INSTANT] scream on \"scream\", in front +7.0 dB vs music, soften 0.12, room 0.60, fade in 10 / out 140 ms  (p 0.95, live keyword, Claude expected: \"Cousin screams or bolts for the back door\", 2/2 in climax)",
+        "[RANK] scream FIRED instant: p 0.98 (z +3.73, τ 0.34) = bias -4.00 lex 1.00→+4.50 prior 0.50→+1.26 tension 0.95→+0.48 fits 1.00→+1.50 | RULE instant: armed \"scream\" (Claude listen_for), sem not computed on this path",
+        "[CLAUDE] update_story [8] streamed: first delta 954 ms, implied_now complete 1243 ms (1 item(s)), done 4380 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [8] mentions but does not play dog_bark, wolf_howl",
+        "[IMPLIED] [8] Claude reads: footsteps \"Something padded closer across the floorboards toward the stove.\" 0.85 (unseen thing padding across wooden floorboards)",
+        "[NEAR] thunder decide not fired (no evidence): p 0.31 (z -0.81, τ 0.32) = bias -4.00 prior 0.48→+1.20 tension 0.98→+0.49 fits 1.00→+1.50 | cos 0.24",
+        "[NEAR] running decide not fired (no evidence): p 0.29 (z -0.90, τ 0.32) = bias -4.00 prior 0.50→+1.26 tension 0.68→+0.34 fits 1.00→+1.50 | cos 0.08",
+        "[IMPLIED] [9] Claude reads (streamed): scream \"Jonah screamed so loudly that he dropped the lantern on the rug.\" 0.90 (Jonah screams in terror, explicit)",
+        "[RANK] thunder instant VETOED: \"no\" negates \"thunder\" (local negation)",
+        "[CLAUDE] update_story [9] streamed: first delta 964 ms, implied_now complete 1254 ms (1 item(s)), done 4323 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [9] mentions but does not play glass_break",
+        "[IMPLIED] [9] Claude reads: scream \"Jonah screamed so loudly that he dropped the lantern on the rug.\" 0.90 (Jonah screams in terror, explicit)",
+        "[RANK] scream implied by Claude, already fired in [9]",
+        "[DEFER] heartbeat (p 0.35, prior \"\"), fire_crackle (p 0.07, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] heartbeat decide not fired (weak: left for Claude's reading): p 0.35 (z -0.62, τ 0.32) = bias -4.00 prior 0.64→+1.60 tension 0.55→+0.28 fits 1.00→+1.50 | cos 0.13",
+        "[NEAR] running decide not fired (no evidence): p 0.30 (z -0.82, τ 0.32) = bias -4.00 prior 0.54→+1.35 tension 0.65→+0.33 fits 1.00→+1.50 | cos 0.04",
+        "[NEAR] door_slam decide not fired (no evidence): p 0.23 (z -1.20, τ 0.32) = bias -4.00 prior 0.35→+0.88 tension 0.85→+0.43 fits 1.00→+1.50 | cos 0.21",
+        "[CLAUDE] update_story [10] streamed: first delta 582 ms, implied_now complete 646 ms (0 item(s)), done 2901 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [10] mentions but does not play thunder, wind",
+        "[DEFER] heartbeat (p 0.39, prior \"\"), footsteps (p 0.01, prior \"\"), door_creak (p 0.00, own \"door\") → weak alone, left for Claude's reading of the sentence",
+        "[PLAY] door_slam on \"door\" (~31% into the phrase), in front +5.8 dB vs music, soften 0.18, room 0.64, fade in 12 / out 163 ms  (p 0.93, Claude expected: \"Jonah bolts for the back door\", 3/2 in climax)",
+        "[RANK] door_slam FIRED decide: p 0.93 (z +2.60, τ 0.42) = bias -4.00 sem 0.47→+0.95 lex 0.60→+2.70 prior 0.40→+1.00 tension 0.90→+0.45 fits 1.00→+1.50 | own \"door\"; cos 0.33",
+        "[NEAR] heartbeat decide not fired: p 0.39 (z -0.45, τ 0.42) = bias -4.00 prior 0.70→+1.75 tension 0.60→+0.30 fits 1.00→+1.50 | cos 0.13",
+        "[IMPLIED] [11] Claude reads (streamed): door_slam \"I yanked the door shut behind us so hard the whole wall shook.\" 0.90 (door yanked shut so hard, wall shakes)",
+        "[CLAUDE] update_story [11] streamed: first delta 734 ms, implied_now complete 1085 ms (1 item(s)), done 3975 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [11] mentions but does not play knock",
+        "[IMPLIED] [11] Claude reads: door_slam \"I yanked the door shut behind us so hard the whole wall shook.\" 0.90 (door yanked shut so hard, wall shakes)",
+        "[RANK] door_slam implied by Claude, already fired in [11]",
+        "[DEFER] heartbeat (p 0.39, prior \"\"), footsteps (p 0.01, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] heartbeat decide not fired: p 0.39 (z -0.46, τ 0.42) = bias -4.00 prior 0.70→+1.75 tension 0.58→+0.29 fits 1.00→+1.50 | cos 0.03",
+        "[CLAUDE] update_story [12] streamed: first delta 777 ms, implied_now complete 825 ms (0 item(s)), done 2753 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [12] mentions but does not play door_slam, scream, footsteps",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\" (+2 similar since last report)"
+      ]
+    },
+    {
+      "name": "b_commute",
+      "counts": {
+        "fires": 9,
+        "correct": 9,
+        "L": 4,
+        "Lhit": 4,
+        "P": 5,
+        "Phit": 5,
+        "T": 4,
+        "Tfired": 0,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 1,
+        "literalRecall": 1,
+        "paraphraseRecall": 1,
+        "trapFalseFireRate": 0,
+        "noneFires": 0,
+        "medianLatencyMs": 2202,
+        "literalLatencyMs": 141,
+        "paraphraseLatencyMs": 2266,
+        "latencyByPath": {
+          "early": {
+            "n": 2,
+            "medianMs": 16
+          },
+          "implied": {
+            "n": 6,
+            "medianMs": 2333
+          },
+          "instant": {
+            "n": 1,
+            "medianMs": 258
+          }
+        }
+      },
+      "latencies": [
+        258,
+        2399,
+        2202,
+        3845,
+        9,
+        3913,
+        2266,
+        23,
+        2075
+      ],
+      "latHits": [
+        {
+          "kind": "L",
+          "path": "instant",
+          "ms": 258
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2399
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2202
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 3845
+        },
+        {
+          "kind": "L",
+          "path": "early",
+          "ms": 9
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 3913
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2266
+        },
+        {
+          "kind": "L",
+          "path": "early",
+          "ms": 23
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2075
+        }
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "Monday started like every other week, with too little sleep and too much coffee.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "At six thirty my phone rang on the nightstand and I nearly knocked it over.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "phone_ring"
+              ],
+              "cue": "rang",
+              "fired": true,
+              "by": "phone_ring/instant",
+              "path": "instant",
+              "latencyMs": 258
+            },
+            {
+              "kind": "T",
+              "ids": [
+                "knock"
+              ],
+              "cue": "knocked",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "phone_ring",
+              "path": "instant",
+              "word": "ring",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 2,
+          "text": "Halfway to the bus stop I stepped right into a deep puddle and soaked my shoes.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "water_splash"
+              ],
+              "cue": "puddle",
+              "fired": true,
+              "by": "water_splash/implied",
+              "path": "implied",
+              "latencyMs": 2399
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "water_splash",
+              "path": "implied",
+              "word": "I stepped right into a deep puddle and soaked my shoes",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 3,
+          "text": "The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "dog_bark"
+              ],
+              "cue": "yapping",
+              "fired": true,
+              "by": "dog_bark/implied",
+              "path": "implied",
+              "latencyMs": 2202
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "dog_bark",
+              "path": "implied",
+              "word": "The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 4,
+          "text": "A delivery van revved hard and pulled out right in front of me.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "car_engine"
+              ],
+              "cue": "revved",
+              "fired": true,
+              "by": "car_engine/implied",
+              "path": "implied",
+              "latencyMs": 3845
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "car_engine",
+              "path": "implied",
+              "word": "A delivery van revved hard and pulled out right in front of me.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 5,
+          "text": "My boss had promised a round of thunderous applause for whoever finished the report first.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "thunderous",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            },
+            {
+              "kind": "T",
+              "ids": [
+                "crowd_cheer"
+              ],
+              "cue": "applause",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 6,
+          "text": "I spent the whole ride answering emails and pretending to be awake.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 7,
+          "text": "When I got off the bus, heavy rain was pouring down on the street.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "rain"
+              ],
+              "cue": "rain",
+              "fired": true,
+              "by": "rain/early",
+              "path": "early",
+              "latencyMs": 9
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "rain",
+              "path": "early",
+              "word": "rain",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 8,
+          "text": "I started running for the office doors with my bag over my head.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "running"
+              ],
+              "cue": "running",
+              "fired": true,
+              "by": "running/implied",
+              "path": "implied",
+              "latencyMs": 3913
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "running",
+              "path": "implied",
+              "word": "I started running for the office doors with my bag over my head.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 9,
+          "text": "Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "glass_break"
+              ],
+              "cue": "pieces",
+              "fired": true,
+              "by": "glass_break/implied",
+              "path": "implied",
+              "latencyMs": 2266
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "glass_break",
+              "path": "implied",
+              "word": "Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 10,
+          "text": "At lunch my coworker said she hates horror movies with screaming in them.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "scream"
+              ],
+              "cue": "screaming",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 11,
+          "text": "All afternoon the clock on the wall was ticking louder than my keyboard.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "clock_tick"
+              ],
+              "cue": "ticking",
+              "fired": true,
+              "by": "clock_tick/early",
+              "path": "early",
+              "latencyMs": 23
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "clock_tick",
+              "path": "early",
+              "word": "clock",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 12,
+          "text": "When my boss finally called my name, I could feel my pulse pounding in my ears.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "heartbeat"
+              ],
+              "cue": "pounding",
+              "fired": true,
+              "by": "heartbeat/implied",
+              "path": "implied",
+              "latencyMs": 2075
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "heartbeat",
+              "path": "implied",
+              "word": "I could feel my pulse pounding in my ears",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 13,
+          "text": "In the end she only wanted to say the report was fine and I could go home.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [
+        "[4] car_engine",
+        "[12] heartbeat"
+      ],
+      "fits": {
+        "replies": 14,
+        "missing": 0
+      },
+      "cache": [
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        }
+      ],
+      "liveCalls": 0,
+      "liveByLabel": {},
+      "claudeCalls": 20,
+      "claudeByLabel": {
+        "planWholeSpeech": 6,
+        "predictNext3": 14
+      },
+      "claudeFailures": 6,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 1,
+          "word": "ring",
+          "soundId": "phone_ring",
+          "path": "instant",
+          "msSinceStart": 6543
+        },
+        {
+          "sentenceIdx": 2,
+          "word": "I stepped right into a deep puddle and soaked my shoes",
+          "soundId": "water_splash",
+          "path": "implied",
+          "msSinceStart": 16400
+        },
+        {
+          "sentenceIdx": 3,
+          "word": "The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.",
+          "soundId": "dog_bark",
+          "path": "implied",
+          "msSinceStart": 21647
+        },
+        {
+          "sentenceIdx": 4,
+          "word": "A delivery van revved hard and pulled out right in front of me.",
+          "soundId": "car_engine",
+          "path": "implied",
+          "msSinceStart": 27137
+        },
+        {
+          "sentenceIdx": 7,
+          "word": "rain",
+          "soundId": "rain",
+          "path": "early",
+          "msSinceStart": 40394
+        },
+        {
+          "sentenceIdx": 8,
+          "word": "I started running for the office doors with my bag over my head.",
+          "soundId": "running",
+          "path": "implied",
+          "msSinceStart": 47929
+        },
+        {
+          "sentenceIdx": 9,
+          "word": "Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.",
+          "soundId": "glass_break",
+          "path": "implied",
+          "msSinceStart": 55201
+        },
+        {
+          "sentenceIdx": 11,
+          "word": "clock",
+          "soundId": "clock_tick",
+          "path": "early",
+          "msSinceStart": 62239
+        },
+        {
+          "sentenceIdx": 12,
+          "word": "I could feel my pulse pounding in my ears",
+          "soundId": "heartbeat",
+          "path": "implied",
+          "msSinceStart": 70417
+        }
+      ],
+      "rankLog": [
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 4 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[PLAY INSTANT] phone_ring on \"ring\", merged +1.7 dB vs music, soften 0.63 (low-pass 8369 Hz), room 1.00, fade in 55 / out 671 ms  (p 0.85, 1/2 in setup)",
+        "[RANK] phone_ring FIRED instant: p 0.41 (z -0.38, τ 0.50) = bias -4.00 lex 0.85→+3.82 tension 0.80→+0.40 offtopic 0.30→-0.60 | RULE instant: names the sound \"ring\", sem not computed on this path",
+        "[CLAUDE] update_story [0] streamed: first delta 597 ms, implied_now complete 646 ms (0 item(s)), done 3307 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [0] mentions but does not play rain, clock_tick",
+        "[IMPLIED] [1] Claude reads (streamed): phone_ring \"my phone rang on the nightstand\" 0.85 (phone ringing on nightstand happening now)",
+        "[CLAUDE] update_story [1] streamed: first delta 690 ms, implied_now complete 932 ms (1 item(s)), done 3553 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [1] Claude reads: phone_ring \"my phone rang on the nightstand\" 0.85 (phone ringing on nightstand happening now)",
+        "[RANK] phone_ring implied by Claude, already fired in [1]",
+        "[DEFER] footsteps (p 0.19, own \"stepped\"), water_splash (p 0.08, nn \"soaked\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [2] Claude reads (streamed): water_splash \"I stepped right into a deep puddle and soaked my shoes\" 0.60 (stepping into deep puddle, splashing water)",
+        "[PLAY IMPLIED] water_splash on \"I stepped right into a deep puddle and soaked my shoes\", merged +3.8 dB vs music, soften 0.42 (low-pass 12660 Hz), room 0.83, fade in 29 / out 365 ms  (p 0.96, Claude expected: \"coffee machine or kitchen mishap, spilled coffee\", 2/2 in setup)",
+        "[RANK] water_splash FIRED implied (streamed) (871 ms after the sentence ended): p 0.96 (z +3.23, τ 0.46) = bias -4.00 sem 0.30→+0.61 lex 0.37→+1.65 implied 0.60→+4.20 prior 0.16→+0.40 tension 0.75→+0.38 | nn \"soaked\" (~splashed 0.71); Claude implied \"I stepped right into a deep puddle and soaked my shoes\" 0.60: stepping into deep puddle, splashing water; cos 0.31",
+        "[CLAUDE] update_story [2] streamed: first delta 597 ms, implied_now complete 869 ms (1 item(s)), done 3695 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [2] mentions but does not play rain",
+        "[IMPLIED] [2] Claude reads: water_splash \"I stepped right into a deep puddle and soaked my shoes\" 0.60 (stepping into deep puddle, splashing water)",
+        "[IMPLIED] [3] Claude reads (streamed): dog_bark \"The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.\" 0.90 (terrier yapping loudly through the fence)",
+        "[PLAY IMPLIED] dog_bark on \"The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.\", in front +4.1 dB vs music, soften 0.35 (low-pass 14356 Hz), room 0.78, fade in 23 / out 296 ms  (p 0.99, Claude expected: \"Bus pulls away or driver ignores him\", 1/2 in rising)",
+        "[RANK] dog_bark FIRED implied (streamed) (969 ms after the sentence ended): p 0.99 (z +5.03, τ 0.46) = bias -4.00 sem 0.35→+0.69 lex 0.33→+1.46 implied 0.90→+6.30 prior 0.08→+0.20 tension 0.75→+0.38 | nn \"terrier\" (~dog 0.67); Claude implied \"The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.\" 0.90: terrier yapping loudly through the fence; cos 0.31",
+        "[CLAUDE] update_story [3] streamed: first delta 662 ms, implied_now complete 968 ms (1 item(s)), done 3222 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[RANK] Claude: [3] mentions but does not play phone_ring",
+        "[IMPLIED] [3] Claude reads: dog_bark \"The neighbour's terrier went absolutely crazy at me through the fence, yapping its head off.\" 0.90 (terrier yapping loudly through the fence)",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[DEFER] car_engine (p 0.66, own \"revved\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [4] Claude reads (streamed): car_engine \"A delivery van revved hard and pulled out right in front of me.\" 0.85 (van revving hard, pulling out, engine roar)",
+        "[PLAY IMPLIED] car_engine on \"A delivery van revved hard and pulled out right in front of me.\", in front +4.9 dB vs music, soften 0.42 (low-pass 12604 Hz), room 0.84, fade in 29 / out 368 ms  (p 0.99, 2/2 in rising)",
+        "[RANK] car_engine FIRED implied (streamed) (965 ms after the sentence ended): p 0.99 (z +5.10, τ 0.42) = bias -4.00 lex 0.60→+2.70 implied 0.85→+5.95 tension 0.90→+0.45 | own \"revved\"; Claude implied \"A delivery van revved hard and pulled out right in front of me.\" 0.85: van revving hard, pulling out, engine roar; cos 0.12",
+        "[CLAUDE] update_story [4] streamed: first delta 756 ms, implied_now complete 964 ms (1 item(s)), done 4096 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [4] mentions but does not play dog_bark",
+        "[IMPLIED] [4] Claude reads: car_engine \"A delivery van revved hard and pulled out right in front of me.\" 0.85 (van revving hard, pulling out, engine roar)",
+        "[DEFER] running (p 0.44, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] running decide not fired (weak: left for Claude's reading): p 0.44 (z -0.22, τ 0.38) = bias -4.00 prior 0.72→+1.80 tension 0.95→+0.48 fits 1.00→+1.50 | cos 0.08",
+        "[CLAUDE] update_story [5] streamed: first delta 532 ms, implied_now complete 612 ms (0 item(s)), done 3108 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [5] mentions but does not play crowd_cheer",
+        "[CLAUDE] update_story [6] streamed: first delta 616 ms, implied_now complete 681 ms (0 item(s)), done 3050 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[RANK] Claude: [6] mentions but does not play car_engine, phone_ring, crowd_cheer",
+        "[NEAR] rain not fired instant: p 0.43 (z -0.29, τ 0.58) = bias -4.00 lex 1.00→+4.50 prior 0.13→+0.32 tension 1.00→+0.50 fits -1.00→-1.50 offtopic 0.05→-0.10 | instant phrase \"it's raining\" held: fits_now lists crowd_cheer, door_creak but not rain, so the phrase needs p ≥ τ",
+        "[PLAY EARLY] rain on \"rain\", merged +3.9 dB vs music, soften 0.73 (low-pass 6864 Hz), room 1.08, fade in 71 / out 861 ms  (p 0.81, Claude expected: \"Speaker waits at stop, soggy shoes squelching\", 3/2 in rising)",
+        "[RANK] rain FIRED early: p 0.81 (z +1.43, τ 0.58) = bias -4.00 sem 0.86→+1.71 lex 1.00→+4.50 prior 0.13→+0.32 tension 1.00→+0.50 fits -1.00→-1.50 offtopic 0.05→-0.10 | phrase \"rain\" (it's raining); cos 0.39",
+        "[IMPLIED] [7] Claude reads (streamed): rain \"heavy rain was pouring down on the street\" 0.85 (heavy rain pouring on street, stated directly)",
+        "[CLAUDE] update_story [7] streamed: first delta 658 ms, implied_now complete 945 ms (1 item(s)), done 3872 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [7] mentions but does not play thunder",
+        "[IMPLIED] [7] Claude reads: rain \"heavy rain was pouring down on the street\" 0.85 (heavy rain pouring on street, stated directly)",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[RANK] rain implied by Claude, already fired in [7]",
+        "[DEFER] door_creak (p 0.65, own \"doors\"), running (p 0.08, own \"running\"), door_slam (p 0.07, own \"doors\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [8] Claude reads (streamed): running \"I started running for the office doors with my bag over my head.\" 0.85 (speaker is sprinting through the rain)",
+        "[PLAY IMPLIED] running on \"I started running for the office doors with my bag over my head.\", in front +4.8 dB vs music, soften 0.34 (low-pass 14810 Hz), room 0.77, fade in 22 / out 281 ms  (p 0.99, 4/2 in rising)",
+        "[RANK] running FIRED implied (streamed) (917 ms after the sentence ended): p 0.99 (z +5.00, τ 0.46) = bias -4.00 lex 0.60→+2.70 implied 0.85→+5.95 tension 0.90→+0.45 offtopic 0.05→-0.10 | own \"running\"; Claude implied \"I started running for the office doors with my bag over my head.\" 0.85: speaker is sprinting through the rain; cos 0.19",
+        "[CLAUDE] update_story [8] streamed: first delta 644 ms, implied_now complete 916 ms (1 item(s)), done 3346 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [8] mentions but does not play thunder, door_creak",
+        "[IMPLIED] [8] Claude reads: running \"I started running for the office doors with my bag over my head.\" 0.85 (speaker is sprinting through the rain)",
+        "[DEFER] door_slam (p 0.34, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] door_slam decide not fired: p 0.34 (z -0.67, τ 0.38) = bias -4.00 prior 0.60→+1.50 tension 0.75→+0.38 fits 1.00→+1.50 offtopic 0.02→-0.04 | cos 0.16",
+        "[IMPLIED] [9] Claude reads (streamed): glass_break \"Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.\" 0.90 (coffee mugs dropped, burst on tiles)",
+        "[PLAY IMPLIED] glass_break on \"Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.\", in front +5.6 dB vs music, soften 0.19, room 0.65, fade in 12 / out 171 ms  (p 0.97, 5/2 in rising)",
+        "[RANK] glass_break FIRED implied (streamed) (1064 ms after the sentence ended): p 0.97 (z +3.63, τ 0.38) = bias -4.00 sem 0.50→+0.99 implied 0.90→+6.30 tension 0.75→+0.38 offtopic 0.02→-0.04 | Claude implied \"Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.\" 0.90: coffee mugs dropped, burst on tiles; cos 0.33",
+        "[DEFER] scream (p 0.64, event \"screaming\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [9] streamed: first delta 741 ms, implied_now complete 1063 ms (1 item(s)), done 4536 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [9] mentions but does not play scream",
+        "[IMPLIED] [9] Claude reads: glass_break \"Someone in the lobby dropped a tray of coffee mugs and they burst into a hundred pieces on the tiles.\" 0.90 (coffee mugs dropped, burst on tiles)",
+        "[CLAUDE] update_story [10] streamed: first delta 668 ms, implied_now complete 716 ms (0 item(s)), done 2965 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [10] mentions but does not play scream",
+        "[NEAR] clock_tick not fired instant: p 0.17 (z -1.60, τ 0.58) = bias -4.00 lex 1.00→+4.50 tension 0.80→+0.40 fits -1.00→-1.50 offtopic 0.50→-1.00 | instant phrase \"clock ticking\" held: fits_now lists glass_break, footsteps, crowd_cheer, door_creak but not clock_tick, so the phrase needs p ≥ τ",
+        "[PLAY EARLY] clock_tick on \"clock\", merged +2.9 dB vs music, soften 0.67 (low-pass 7637 Hz), room 1.04, fade in 62 / out 755 ms  (p 0.60, 6/2 in rising)",
+        "[RANK] clock_tick FIRED early: p 0.60 (z +0.40, τ 0.58) = bias -4.00 sem 1.00→+2.00 lex 1.00→+4.50 tension 0.80→+0.40 fits -1.00→-1.50 offtopic 0.50→-1.00 | phrase \"clock ticking\" (clock ticking); cos 0.57",
+        "[IMPLIED] [11] Claude reads (streamed): clock_tick \"All afternoon the clock on the wall was ticking louder than my keyboard.\" 0.60 (wall clock ticking audibly in quiet office)",
+        "[CLAUDE] update_story [11] streamed: first delta 536 ms, implied_now complete 840 ms (1 item(s)), done 3562 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [11] mentions but does not play door_slam, glass_break",
+        "[IMPLIED] [11] Claude reads: clock_tick \"All afternoon the clock on the wall was ticking louder than my keyboard.\" 0.60 (wall clock ticking audibly in quiet office)",
+        "[RANK] clock_tick implied by Claude, already fired in [11]",
+        "[DEFER] heartbeat (p 0.09, own \"pulse\"), door_slam (p 0.02, nn \"pounding\"), phone_ring (p 0.01, own \"called\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [12] Claude reads (streamed): heartbeat \"I could feel my pulse pounding in my ears\" 0.60 (pulse pounding, comic nervous tension)",
+        "[PLAY IMPLIED] heartbeat on \"I could feel my pulse pounding in my ears\", merged +3.3 dB vs music, soften 0.55 (low-pass 9709 Hz), room 0.94, fade in 45 / out 547 ms  (p 0.97, 1/2 in falling)",
+        "[RANK] heartbeat FIRED implied (streamed) (868 ms after the sentence ended): p 0.97 (z +3.42, τ 0.54) = bias -4.00 sem 0.25→+0.49 lex 0.60→+2.70 implied 0.60→+4.20 tension 0.85→+0.42 offtopic 0.20→-0.40 | own \"pulse\"; Claude implied \"I could feel my pulse pounding in my ears\" 0.60: pulse pounding, comic nervous tension; cos 0.30",
+        "[CLAUDE] update_story [12] streamed: first delta 562 ms, implied_now complete 867 ms (1 item(s)), done 3466 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [12] mentions but does not play scream",
+        "[IMPLIED] [12] Claude reads: heartbeat \"I could feel my pulse pounding in my ears\" 0.60 (pulse pounding, comic nervous tension)",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\" (+1 similar since last report)",
+        "[CLAUDE] update_story [13] streamed: first delta 580 ms, implied_now complete 628 ms (0 item(s)), done 2936 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [13] mentions but does not play heartbeat, clock_tick, scream, glass_break, rain"
+      ]
+    },
+    {
+      "name": "c_cupfinal",
+      "counts": {
+        "fires": 7,
+        "correct": 7,
+        "L": 3,
+        "Lhit": 3,
+        "P": 5,
+        "Phit": 4,
+        "T": 2,
+        "Tfired": 0,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 1,
+        "literalRecall": 1,
+        "paraphraseRecall": 0.8,
+        "trapFalseFireRate": 0,
+        "noneFires": 0,
+        "medianLatencyMs": 2285,
+        "literalLatencyMs": 3730,
+        "paraphraseLatencyMs": 2103,
+        "latencyByPath": {
+          "decide": {
+            "n": 1,
+            "medianMs": 1920
+          },
+          "implied": {
+            "n": 5,
+            "medianMs": 2888
+          },
+          "instant": {
+            "n": 1,
+            "medianMs": 304
+          }
+        }
+      },
+      "latencies": [
+        3814,
+        2888,
+        304,
+        2285,
+        1920,
+        1201,
+        3730
+      ],
+      "latHits": [
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 3814
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2888
+        },
+        {
+          "kind": "L",
+          "path": "instant",
+          "ms": 304
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2285
+        },
+        {
+          "kind": "P",
+          "path": "decide",
+          "ms": 1920
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 1201
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 3730
+        }
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "My little brother plays goalkeeper for the school team, and Saturday was the cup final.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "Dad started the engine before sunrise and we drove an hour to the stadium.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "car_engine"
+              ],
+              "cue": "engine",
+              "fired": true,
+              "by": "car_engine/implied",
+              "path": "implied",
+              "latencyMs": 3814
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "car_engine",
+              "path": "implied",
+              "word": "Dad started the engine before sunrise",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 2,
+          "text": "Up in the stands the flags were snapping and our hats kept flying off.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "wind"
+              ],
+              "cue": "snapping",
+              "fired": true,
+              "by": "wind/implied",
+              "path": "implied",
+              "latencyMs": 2888
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "wind",
+              "path": "implied",
+              "word": "Up in the stands the flags were snapping and our hats kept flying off.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 3,
+          "text": "When the teams walked out, the whole crowd cheered and stamped their feet.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "crowd_cheer"
+              ],
+              "cue": "cheered",
+              "fired": true,
+              "by": "crowd_cheer/instant",
+              "path": "instant",
+              "latencyMs": 304
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "crowd_cheer",
+              "path": "instant",
+              "word": "cheer",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 4,
+          "text": "For the first half nothing much happened and both sides looked nervous.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 5,
+          "text": "Right after halftime the sky split open right above the pitch.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "open",
+              "fired": true,
+              "by": "thunder/implied",
+              "path": "implied",
+              "latencyMs": 2285
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "thunder",
+              "path": "implied",
+              "word": "Right after halftime the sky split open right above the pitch.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 6,
+          "text": "Within seconds everyone was drenched and the grass turned to mud.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "rain"
+              ],
+              "cue": "drenched",
+              "fired": true,
+              "by": "rain/decide",
+              "path": "decide",
+              "latencyMs": 1920
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "rain",
+              "path": "decide",
+              "word": "",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 7,
+          "text": "Their striker had a shot that could break glass, my dad said.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "glass_break"
+              ],
+              "cue": "glass",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 8,
+          "text": "Then my brother dove left and tipped the penalty around the post, and the stands erupted.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "crowd_cheer"
+              ],
+              "cue": "erupted",
+              "fired": true,
+              "by": "crowd_cheer/implied",
+              "path": "implied",
+              "latencyMs": 1201
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "crowd_cheer",
+              "path": "implied",
+              "word": "the stands erupted",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 9,
+          "text": "Mom said her heart wasn't beating at all during the shootout.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "heartbeat"
+              ],
+              "cue": "beating",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 10,
+          "text": "When the final whistle blew we ran down to the fence to hug him.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "running"
+              ],
+              "cue": "ran",
+              "fired": true,
+              "by": "running/implied",
+              "path": "implied",
+              "latencyMs": 3730
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "running",
+              "path": "implied",
+              "word": "we ran down to the fence to hug him",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 11,
+          "text": "His teammates emptied the whole drinks cooler over his head.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "water_splash"
+              ],
+              "cue": "cooler",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 12,
+          "text": "We got pizza on the way home and he fell asleep holding his medal.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [],
+      "fits": {
+        "replies": 13,
+        "missing": 1
+      },
+      "cache": [
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        }
+      ],
+      "liveCalls": 0,
+      "liveByLabel": {},
+      "claudeCalls": 15,
+      "claudeByLabel": {
+        "planWholeSpeech": 2,
+        "predictNext3": 13
+      },
+      "claudeFailures": 2,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 1,
+          "word": "Dad started the engine before sunrise",
+          "soundId": "car_engine",
+          "path": "implied",
+          "msSinceStart": 9587
+        },
+        {
+          "sentenceIdx": 2,
+          "word": "Up in the stands the flags were snapping and our hats kept flying off.",
+          "soundId": "wind",
+          "path": "implied",
+          "msSinceStart": 15281
+        },
+        {
+          "sentenceIdx": 3,
+          "word": "cheer",
+          "soundId": "crowd_cheer",
+          "path": "instant",
+          "msSinceStart": 17993
+        },
+        {
+          "sentenceIdx": 5,
+          "word": "Right after halftime the sky split open right above the pitch.",
+          "soundId": "thunder",
+          "path": "implied",
+          "msSinceStart": 29427
+        },
+        {
+          "sentenceIdx": 6,
+          "word": "",
+          "soundId": "rain",
+          "path": "decide",
+          "msSinceStart": 33484
+        },
+        {
+          "sentenceIdx": 8,
+          "word": "the stands erupted",
+          "soundId": "crowd_cheer",
+          "path": "implied",
+          "msSinceStart": 45863
+        },
+        {
+          "sentenceIdx": 10,
+          "word": "we ran down to the fence to hug him",
+          "soundId": "running",
+          "path": "implied",
+          "msSinceStart": 57338
+        }
+      ],
+      "rankLog": [
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 6 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[CLAUDE] update_story [0] streamed: first delta 641 ms, implied_now complete 690 ms (0 item(s)), done 3224 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [0] mentions but does not play crowd_cheer",
+        "[DEFER] car_engine (p 0.08, own \"engine\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [1] Claude reads (streamed): car_engine \"Dad started the engine before sunrise\" 0.85 (Engine started explicitly before the drive)",
+        "[PLAY IMPLIED] car_engine on \"Dad started the engine before sunrise\", merged +3.3 dB vs music, soften 0.55 (low-pass 9781 Hz), room 0.94, fade in 44 / out 541 ms  (p 0.99, 1/2 in setup)",
+        "[RANK] car_engine FIRED implied (streamed) (866 ms after the sentence ended): p 0.99 (z +5.05, τ 0.58) = bias -4.00 lex 0.60→+2.70 implied 0.85→+5.95 tension 0.80→+0.40 | own \"engine\"; Claude implied \"Dad started the engine before sunrise\" 0.85: Engine started explicitly before the drive; cos 0.25",
+        "[CLAUDE] update_story [1] streamed: first delta 591 ms, implied_now complete 864 ms (1 item(s)), done 3436 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [1] Claude reads: car_engine \"Dad started the engine before sunrise\" 0.85 (Engine started explicitly before the drive)",
+        "[NEAR] crowd_cheer decide not fired (no evidence): p 0.41 (z -0.38, τ 0.50) = bias -4.00 sem 0.34→+0.67 prior 0.45→+1.13 tension 0.65→+0.33 fits 1.00→+1.50 | cos 0.31",
+        "[IMPLIED] [2] Claude reads (streamed): wind \"Up in the stands the flags were snapping and our hats kept flying off.\" 0.60 (flags snapping and hats blown off = gusty wind)",
+        "[PLAY IMPLIED] wind on \"Up in the stands the flags were snapping and our hats kept flying off.\", merged +3.8 dB vs music, soften 0.64 (low-pass 8140 Hz), room 1.01, fade in 57 / out 696 ms  (p 0.75, Claude expected: \"Describes the drive and the stadium arrival\", 2/2 in setup)",
+        "[RANK] wind FIRED implied (streamed) (925 ms after the sentence ended): p 0.75 (z +1.13, τ 0.50) = bias -4.00 implied 0.60→+4.20 prior 0.20→+0.50 tension 0.85→+0.42 | Claude implied \"Up in the stands the flags were snapping and our hats kept flying off.\" 0.60: flags snapping and hats blown off = gusty wind; cos 0.19",
+        "[CLAUDE] update_story [2] streamed: first delta 618 ms, implied_now complete 924 ms (1 item(s)), done 3271 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[RANK] Claude: [2] mentions but does not play car_engine",
+        "[IMPLIED] [2] Claude reads: wind \"Up in the stands the flags were snapping and our hats kept flying off.\" 0.60 (flags snapping and hats blown off = gusty wind)",
+        "[PLAY INSTANT] crowd_cheer on \"cheer\", in front +4.2 dB vs music, soften 0.53 (low-pass 10196 Hz), room 0.92, fade in 41 / out 510 ms  (p 0.85, 3/2 in setup)",
+        "[RANK] crowd_cheer FIRED instant: p 0.85 (z +1.70, τ 0.46) = bias -4.00 lex 0.85→+3.82 tension 0.75→+0.38 fits 1.00→+1.50 | RULE instant: names the sound \"cheer\", sem not computed on this path",
+        "[IMPLIED] [3] Claude reads (streamed): crowd_cheer \"the whole crowd cheered and stamped their feet\" 0.90 (crowd cheering and stamping as teams walk out)",
+        "[CLAUDE] update_story [3] streamed: first delta 1210 ms, implied_now complete 1466 ms (1 item(s)), done 3874 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply left out scene, arc, mood, tension, focus — kept the previous values",
+        "[CLAUDE] reply left out fits_now (1 of 4 replies) — single words fall back to the cold-start rule",
+        "[IMPLIED] [3] Claude reads: crowd_cheer \"the whole crowd cheered and stamped their feet\" 0.90 (crowd cheering and stamping as teams walk out)",
+        "[RANK] crowd_cheer implied by Claude, already fired in [3]",
+        "[DEFER] crowd_cheer (p 0.06, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [4] streamed: first delta 580 ms, implied_now complete 644 ms (0 item(s)), done 3044 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [4] mentions but does not play crowd_cheer",
+        "[DEFER] crowd_cheer (p 0.03, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [5] Claude reads (streamed): thunder \"Right after halftime the sky split open right above the pitch.\" 0.75 (sky splitting open above pitch is a thunder crack)",
+        "[PLAY IMPLIED] thunder on \"Right after halftime the sky split open right above the pitch.\", merged +4.0 dB vs music, soften 0.45 (low-pass 11840 Hz), room 0.86, fade in 33 / out 406 ms  (p 0.82, 1/2 in rising)",
+        "[RANK] thunder FIRED implied (streamed) (844 ms after the sentence ended): p 0.82 (z +1.55, τ 0.58) = bias -4.00 implied 0.75→+5.25 tension 0.60→+0.30 | Claude implied \"Right after halftime the sky split open right above the pitch.\" 0.75: sky splitting open above pitch is a thunder crack; cos 0.18",
+        "[CLAUDE] update_story [5] streamed: first delta 522 ms, implied_now complete 843 ms (1 item(s)), done 3477 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [5] Claude reads: thunder \"Right after halftime the sky split open right above the pitch.\" 0.75 (sky splitting open above pitch is a thunder crack)",
+        "[DEFER] water_splash (p 0.08, nn \"drenched\") → weak alone, left for Claude's reading of the sentence",
+        "[PLAY] rain at phrase end, in front +5.7 dB vs music, soften 0.58 (low-pass 9155 Hz), room 0.97, fade in 49 / out 594 ms  (p 0.86, Claude expected: \"Storm breaks, rain starts pouring on the stands\", 1/2 in climax)",
+        "[RANK] rain FIRED decide: p 0.86 (z +1.83, τ 0.38) = bias -4.00 sem 0.20→+0.40 lex 0.35→+1.57 prior 0.80→+2.00 tension 0.70→+0.35 fits 1.00→+1.50 | nn \"drenched\" (~rain 0.69); cos 0.29",
+        "[IMPLIED] [6] Claude reads (streamed): rain \"Within seconds everyone was drenched and the grass turned to mud.\" 0.70 (downpour soaking everyone after storm breaks)",
+        "[CLAUDE] update_story [6] streamed: first delta 740 ms, implied_now complete 1029 ms (1 item(s)), done 4053 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [6] mentions but does not play thunder",
+        "[IMPLIED] [6] Claude reads: rain \"Within seconds everyone was drenched and the grass turned to mud.\" 0.70 (downpour soaking everyone after storm breaks)",
+        "[RANK] rain implied by Claude, already fired in [6]",
+        "[RANK] glass_break instant VETOED: \"could\" frames \"breaking glass\" as hypothetical (left to Claude's reading)",
+        "[DEFER] glass_break (p 0.40, own \"glass,\"), crowd_cheer (p 0.01, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] glass_break decide not fired: p 0.40 (z -0.40, τ 0.42) = bias -4.00 sem 1.00→+2.00 lex 0.60→+2.70 tension 0.80→+0.40 fits -1.00→-1.50 | own \"glass,\"; cos 0.43",
+        "[CLAUDE] update_story [7] streamed: first delta 1175 ms, implied_now complete 1239 ms (0 item(s)), done 4366 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [7] mentions but does not play glass_break",
+        "[DEFER] crowd_cheer (p 0.02, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [8] Claude reads (streamed): crowd_cheer \"the stands erupted\" 0.90 (crowd erupts after brother's penalty save)",
+        "[PLAY IMPLIED] crowd_cheer on \"the stands erupted\", in front +5.9 dB vs music, soften 0.39 (low-pass 13370 Hz), room 0.81, fade in 26 / out 334 ms  (p 0.70, Claude expected: \"Crowd erupts after the big save\", 2/2 in climax)",
+        "[RANK] crowd_cheer FIRED implied (streamed) (860 ms after the sentence ended): p 0.70 (z +0.83, τ 0.44) = bias -4.00 implied 0.90→+6.30 prior 0.81→+2.03 tension 1.00→+0.50 repeat 1.00→-4.00 | Claude implied \"the stands erupted\" 0.90: crowd erupts after brother's penalty save; cos 0.19",
+        "[RANK] heartbeat instant VETOED: \"wasn't\" negates \"beating heart\" (local negation)",
+        "[CLAUDE] update_story [8] streamed: first delta 603 ms, implied_now complete 858 ms (1 item(s)), done 3415 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [8] mentions but does not play glass_break",
+        "[IMPLIED] [8] Claude reads: crowd_cheer \"the stands erupted\" 0.90 (crowd erupts after brother's penalty save)",
+        "[DEFER] crowd_cheer (p 0.01, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [9] streamed: first delta 787 ms, implied_now complete 851 ms (0 item(s)), done 3510 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [9] mentions but does not play heartbeat, crowd_cheer",
+        "[DEFER] wind (p 0.03, own \"whistle\"), crowd_cheer (p 0.01, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [10] Claude reads (streamed): running \"we ran down to the fence to hug him\" 0.75 (family runs down to the fence after final whistle)",
+        "[PLAY IMPLIED] running on \"we ran down to the fence to hug him\", in front +5.4 dB vs music, soften 0.29, room 0.73, fade in 18 / out 240 ms  (p 1.00, Claude expected: \"Brother and teammates run to celebrate on the pitch\", 3/2 in climax)",
+        "[RANK] running FIRED implied (streamed) (1398 ms after the sentence ended): p 1.00 (z +5.55, τ 0.50) = bias -4.00 lex 0.60→+2.70 implied 0.75→+5.25 prior 0.45→+1.13 tension 0.95→+0.48 | own \"ran\"; Claude implied \"we ran down to the fence to hug him\" 0.75: family runs down to the fence after final whistle; cos 0.12",
+        "[IMPLIED] [10] Claude reads (streamed): crowd_cheer \"When the final whistle blew\" 0.60 (final whistle ends match, crowd celebrates)",
+        "[RANK] crowd_cheer implied, not fired: below the bar: p 0.17 (z -1.60, τ 0.50) = bias -4.00 sem 0.01→+0.02 implied 0.60→+4.20 prior 0.70→+1.75 tension 0.85→+0.43 repeat 1.00→-4.00 | Claude implied \"When the final whistle blew\" 0.60: final whistle ends match, crowd celebrates; cos 0.26",
+        "[CLAUDE] update_story [10] streamed: first delta 916 ms, implied_now complete 1398 ms (2 item(s)), done 3709 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [10] mentions but does not play glass_break, heartbeat, thunder",
+        "[IMPLIED] [10] Claude reads: running \"we ran down to the fence to hug him\" 0.75 (family runs down to the fence after final whistle); crowd_cheer \"When the final whistle blew\" 0.60 (final whistle ends match, crowd celebrates)",
+        "[RANK] crowd_cheer implied, not fired: below the bar: p 0.15 (z -1.70, τ 0.42) = bias -4.00 sem 0.01→+0.02 implied 0.60→+4.20 prior 0.70→+1.75 tension 0.65→+0.33 repeat 1.00→-4.00 | Claude implied \"When the final whistle blew\" 0.60: final whistle ends match, crowd celebrates; cos 0.26",
+        "[DEFER] crowd_cheer (p 0.01, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [11] streamed: first delta 567 ms, implied_now complete 632 ms (0 item(s)), done 2807 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[RANK] Claude: [11] mentions but does not play water_splash",
+        "[CLAUDE] update_story [12] streamed: first delta 508 ms, implied_now complete 572 ms (0 item(s)), done 2726 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [12] mentions but does not play car_engine, crowd_cheer"
+      ]
+    },
+    {
+      "name": "d_lakeday",
+      "counts": {
+        "fires": 7,
+        "correct": 7,
+        "L": 3,
+        "Lhit": 3,
+        "P": 4,
+        "Phit": 4,
+        "T": 4,
+        "Tfired": 0,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 1,
+        "literalRecall": 1,
+        "paraphraseRecall": 1,
+        "trapFalseFireRate": 0,
+        "noneFires": 0,
+        "medianLatencyMs": 2315,
+        "literalLatencyMs": 274,
+        "paraphraseLatencyMs": 2370,
+        "latencyByPath": {
+          "early": {
+            "n": 1,
+            "medianMs": 274
+          },
+          "implied": {
+            "n": 5,
+            "medianMs": 2425
+          },
+          "instant": {
+            "n": 1,
+            "medianMs": 5
+          }
+        }
+      },
+      "latencies": [
+        5,
+        1302,
+        3156,
+        5158,
+        2315,
+        2425,
+        274
+      ],
+      "latHits": [
+        {
+          "kind": "L",
+          "path": "instant",
+          "ms": 5
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 1302
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 3156
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 5158
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2315
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2425
+        },
+        {
+          "kind": "L",
+          "path": "early",
+          "ms": 274
+        }
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "Last August my two best friends and I spent a long weekend at a quiet lake up in the hills.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "We pulled up by the beach and the car engine rattled and idled while we unloaded the cooler.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "car_engine"
+              ],
+              "cue": "engine",
+              "fired": true,
+              "by": "car_engine/instant",
+              "path": "instant",
+              "latencyMs": 5
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "car_engine",
+              "path": "instant",
+              "word": "car engine",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 2,
+          "text": "Theo leapt off the end of the dock and hit the lake in a huge cannonball.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "water_splash"
+              ],
+              "cue": "cannonball",
+              "fired": true,
+              "by": "water_splash/implied",
+              "path": "implied",
+              "latencyMs": 1302
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "water_splash",
+              "path": "implied",
+              "word": "Theo leapt off the end of the dock and hit the lake in a huge cannonball.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 3,
+          "text": "The weather app had warned about thunder, but the sky stayed perfectly blue all afternoon.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "thunder",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 4,
+          "text": "We spread out our towels and ate sandwiches in the shade of a willow.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 5,
+          "text": "A golden retriever from the next campsite yelped at every gull that landed near us.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "dog_bark"
+              ],
+              "cue": "yelped",
+              "fired": true,
+              "by": "dog_bark/implied",
+              "path": "implied",
+              "latencyMs": 3156
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "dog_bark",
+              "path": "implied",
+              "word": "A golden retriever from the next campsite yelped at every gull that landed near us.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 6,
+          "text": "Maya swore the lake was cold enough to make anyone scream, but she stayed in for an hour anyway.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "scream"
+              ],
+              "cue": "scream",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 7,
+          "text": "Late in the afternoon a cold wind swept across the lake and sent our umbrella rolling down the beach.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "wind"
+              ],
+              "cue": "wind",
+              "fired": true,
+              "by": "wind/implied",
+              "path": "implied",
+              "latencyMs": 5158
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "wind",
+              "path": "implied",
+              "word": "a cold wind swept across the lake and sent our umbrella rolling down the beach",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 8,
+          "text": "Theo chased it along the shore, his feet pounding the wet sand.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "running",
+                "footsteps"
+              ],
+              "cue": "pounding",
+              "fired": true,
+              "by": "running/implied",
+              "path": "implied",
+              "latencyMs": 2315
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "running",
+              "path": "implied",
+              "word": "Theo chased it along the shore, his feet pounding the wet sand.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 9,
+          "text": "When he caught it he bowed as if a crowd were cheering for him, but there was only us and a few ducks.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "crowd_cheer"
+              ],
+              "cue": "cheering",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 10,
+          "text": "At dusk we piled driftwood in the pit and watched the sparks spit and snap up into the dark.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "fire_crackle"
+              ],
+              "cue": "snap",
+              "fired": true,
+              "by": "fire_crackle/implied",
+              "path": "implied",
+              "latencyMs": 2425
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "fire_crackle",
+              "path": "implied",
+              "word": "we piled driftwood in the pit and watched the sparks spit and snap up into the dark.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 11,
+          "text": "An owl hooted from the pines behind our tents.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "owl"
+              ],
+              "cue": "owl",
+              "fired": true,
+              "by": "owl/early",
+              "path": "early",
+              "latencyMs": 274
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "owl",
+              "path": "early",
+              "word": "owl",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 12,
+          "text": "Theo said the lake has a heartbeat of its own if you listen long enough.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "heartbeat"
+              ],
+              "cue": "heartbeat",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 13,
+          "text": "We packed up at sunrise, sleepy and sunburned, and nobody wanted to talk on the way home.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [
+        "[8] running|footsteps"
+      ],
+      "fits": {
+        "replies": 14,
+        "missing": 0
+      },
+      "cache": [
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        }
+      ],
+      "liveCalls": 0,
+      "liveByLabel": {},
+      "claudeCalls": 17,
+      "claudeByLabel": {
+        "planWholeSpeech": 3,
+        "predictNext3": 14
+      },
+      "claudeFailures": 3,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 1,
+          "word": "car engine",
+          "soundId": "car_engine",
+          "path": "instant",
+          "msSinceStart": 7819
+        },
+        {
+          "sentenceIdx": 2,
+          "word": "Theo leapt off the end of the dock and hit the lake in a huge cannonball.",
+          "soundId": "water_splash",
+          "path": "implied",
+          "msSinceStart": 16959
+        },
+        {
+          "sentenceIdx": 5,
+          "word": "A golden retriever from the next campsite yelped at every gull that landed near us.",
+          "soundId": "dog_bark",
+          "path": "implied",
+          "msSinceStart": 32067
+        },
+        {
+          "sentenceIdx": 7,
+          "word": "a cold wind swept across the lake and sent our umbrella rolling down the beach",
+          "soundId": "wind",
+          "path": "implied",
+          "msSinceStart": 45271
+        },
+        {
+          "sentenceIdx": 8,
+          "word": "Theo chased it along the shore, his feet pounding the wet sand.",
+          "soundId": "running",
+          "path": "implied",
+          "msSinceStart": 49480
+        },
+        {
+          "sentenceIdx": 10,
+          "word": "we piled driftwood in the pit and watched the sparks spit and snap up into the dark.",
+          "soundId": "fire_crackle",
+          "path": "implied",
+          "msSinceStart": 62919
+        },
+        {
+          "sentenceIdx": 11,
+          "word": "owl",
+          "soundId": "owl",
+          "path": "early",
+          "msSinceStart": 63045
+        }
+      ],
+      "rankLog": [
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 4 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[PLAY INSTANT] car_engine on \"car engine\", merged +1.7 dB vs music, soften 0.67 (low-pass 7655 Hz), room 1.04, fade in 62 / out 753 ms  (p 0.85, 1/2 in setup)",
+        "[RANK] car_engine FIRED instant: p 0.57 (z +0.30, τ 0.50) = bias -4.00 lex 1.00→+4.50 tension 0.80→+0.40 offtopic 0.30→-0.60 | RULE instant: names the sound \"car engine\", sem not computed on this path",
+        "[CLAUDE] update_story [0] streamed: first delta 702 ms, implied_now complete 735 ms (0 item(s)), done 3554 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [1] Claude reads (streamed): car_engine \"the car engine rattled and idled while we unloaded the cooler\" 0.50 (car engine idling as they arrive at lake)",
+        "[CLAUDE] update_story [1] streamed: first delta 646 ms, implied_now complete 923 ms (1 item(s)), done 3135 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [1] Claude reads: car_engine \"the car engine rattled and idled while we unloaded the cooler\" 0.50 (car engine idling as they arrive at lake)",
+        "[RANK] car_engine implied by Claude, already fired in [1]",
+        "[IMPLIED] [2] Claude reads (streamed): water_splash \"Theo leapt off the end of the dock and hit the lake in a huge cannonball.\" 0.90 (cannonball into lake happening now)",
+        "[PLAY IMPLIED] water_splash on \"Theo leapt off the end of the dock and hit the lake in a huge cannonball.\", merged +3.0 dB vs music, soften 0.49 (low-pass 11080 Hz), room 0.89, fade in 36 / out 450 ms  (p 0.99, Claude expected: \"A friend jumps into the lake for a swim\", 2/2 in setup)",
+        "[RANK] water_splash FIRED implied (streamed) (989 ms after the sentence ended): p 0.99 (z +4.19, τ 0.58) = bias -4.00 sem 0.09→+0.19 implied 0.90→+6.30 prior 0.56→+1.40 tension 0.60→+0.30 | Claude implied \"Theo leapt off the end of the dock and hit the lake in a huge cannonball.\" 0.90: cannonball into lake happening now; cos 0.27",
+        "[CLAUDE] update_story [2] streamed: first delta 683 ms, implied_now complete 988 ms (1 item(s)), done 3304 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [2] mentions but does not play car_engine",
+        "[IMPLIED] [2] Claude reads: water_splash \"Theo leapt off the end of the dock and hit the lake in a huge cannonball.\" 0.90 (cannonball into lake happening now)",
+        "[DEFER] thunder (p 0.64, event \"thunder,\"), rain (p 0.07, nn \"weather\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [3] streamed: first delta 578 ms, implied_now complete 643 ms (0 item(s)), done 3247 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [3] mentions but does not play thunder",
+        "[CLAUDE] update_story [4] streamed: first delta 643 ms, implied_now complete 722 ms (0 item(s)), done 3108 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [4] mentions but does not play thunder, rain",
+        "[IMPLIED] [5] Claude reads (streamed): dog_bark \"A golden retriever from the next campsite yelped at every gull that landed near us.\" 0.70 (dog yelping at gulls, happening now)",
+        "[PLAY IMPLIED] dog_bark on \"A golden retriever from the next campsite yelped at every gull that landed near us.\", merged +2.6 dB vs music, soften 0.47 (low-pass 11392 Hz), room 0.88, fade in 35 / out 431 ms  (p 0.76, 3/2 in setup)",
+        "[RANK] dog_bark FIRED implied (streamed) (790 ms after the sentence ended): p 0.76 (z +1.16, τ 0.60) = bias -4.00 implied 0.70→+4.90 tension 0.52→+0.26 | Claude implied \"A golden retriever from the next campsite yelped at every gull that landed near us.\" 0.70: dog yelping at gulls, happening now; cos 0.16",
+        "[CLAUDE] update_story [5] streamed: first delta 534 ms, implied_now complete 790 ms (1 item(s)), done 3285 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [5] mentions but does not play thunder",
+        "[IMPLIED] [5] Claude reads: dog_bark \"A golden retriever from the next campsite yelped at every gull that landed near us.\" 0.70 (dog yelping at gulls, happening now)",
+        "[DEFER] scream (p 0.45, event \"scream,\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [6] streamed: first delta 717 ms, implied_now complete 767 ms (0 item(s)), done 3150 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [6] mentions but does not play scream, water_splash",
+        "[DEFER] wind (p 0.43, own \"wind\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [7] Claude reads (streamed): wind \"a cold wind swept across the lake and sent our umbrella rolling down the beach\" 0.85 (cold wind gusting across the lake)",
+        "[PLAY IMPLIED] wind on \"a cold wind swept across the lake and sent our umbrella rolling down the beach\", merged +3.3 dB vs music, soften 0.68 (low-pass 7502 Hz), room 1.05, fade in 64 / out 772 ms  (p 1.00, Claude expected: \"Afternoon sky turns grey, wind picks up over the lake\", 1/2 in rising)",
+        "[RANK] wind FIRED implied (streamed) (1438 ms after the sentence ended): p 1.00 (z +7.16, τ 0.58) = bias -4.00 sem 0.74→+1.48 lex 0.60→+2.70 implied 0.85→+5.95 prior 0.29→+0.72 tension 0.62→+0.31 | own \"wind\"; Claude implied \"a cold wind swept across the lake and sent our umbrella rolling down the beach\" 0.85: cold wind gusting across the lake; cos 0.37",
+        "[CLAUDE] update_story [7] streamed: first delta 1168 ms, implied_now complete 1437 ms (1 item(s)), done 4129 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [7] mentions but does not play thunder, rain",
+        "[IMPLIED] [7] Claude reads: wind \"a cold wind swept across the lake and sent our umbrella rolling down the beach\" 0.85 (cold wind gusting across the lake)",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[DEFER] water_splash (p 0.08, nn \"wet\"), rain (p 0.02, nn \"wet\"), door_slam (p 0.02, nn \"pounding\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [8] Claude reads (streamed): running \"Theo chased it along the shore, his feet pounding the wet sand.\" 0.70 (Theo chasing the umbrella, quick heavy steps)",
+        "[PLAY IMPLIED] running on \"Theo chased it along the shore, his feet pounding the wet sand.\", in front +4.2 dB vs music, soften 0.39 (low-pass 13444 Hz), room 0.81, fade in 26 / out 331 ms  (p 0.73, 2/2 in rising)",
+        "[RANK] running FIRED implied (streamed) (1120 ms after the sentence ended): p 0.73 (z +1.00, τ 0.46) = bias -4.00 implied 0.70→+4.90 tension 0.60→+0.30 offtopic 0.10→-0.20 | Claude implied \"Theo chased it along the shore, his feet pounding the wet sand.\" 0.70: Theo chasing the umbrella, quick heavy steps; cos 0.22",
+        "[CLAUDE] update_story [8] streamed: first delta 844 ms, implied_now complete 1120 ms (1 item(s)), done 3969 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [8] mentions but does not play thunder, rain",
+        "[IMPLIED] [8] Claude reads: running \"Theo chased it along the shore, his feet pounding the wet sand.\" 0.70 (Theo chasing the umbrella, quick heavy steps)",
+        "[RANK] crowd_cheer instant VETOED: \"as if\" frames \"cheer\" as hypothetical (left to Claude's reading)",
+        "[CLAUDE] update_story [9] streamed: first delta 741 ms, implied_now complete 807 ms (0 item(s)), done 3057 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [9] mentions but does not play crowd_cheer, thunder, rain, dog_bark",
+        "[IMPLIED] [10] Claude reads (streamed): fire_crackle \"we piled driftwood in the pit and watched the sparks spit and snap up into the dark.\" 0.85 (driftwood fire sparking and snapping at dusk)",
+        "[PLAY IMPLIED] fire_crackle on \"we piled driftwood in the pit and watched the sparks spit and snap up into the dark.\", merged +2.7 dB vs music, soften 0.78 (low-pass 6236 Hz), room 1.12, fade in 80 / out 963 ms  (p 0.98, 1/2 in falling)",
+        "[RANK] fire_crackle FIRED implied (streamed) (884 ms after the sentence ended): p 0.98 (z +3.73, τ 0.58) = bias -4.00 sem 0.70→+1.41 implied 0.85→+5.95 tension 0.95→+0.47 offtopic 0.05→-0.10 | Claude implied \"we piled driftwood in the pit and watched the sparks spit and snap up into the dark.\" 0.85: driftwood fire sparking and snapping at dusk; cos 0.37",
+        "[NEAR] owl not fired instant: p 0.40 (z -0.39, τ 0.58) = bias -4.00 lex 1.00→+4.50 prior 0.10→+0.24 tension 0.95→+0.47 fits -1.00→-1.50 offtopic 0.05→-0.10 | instant phrase \"owl hoots\" held: fits_now lists wind, footsteps but not owl, so the phrase needs p ≥ τ",
+        "[PLAY EARLY] owl on \"owl\", merged +3.3 dB vs music, soften 0.69 (low-pass 7422 Hz), room 1.05, fade in 65 / out 782 ms  (p 0.83, Claude expected: \"Reflection on the weekend, calm ending\", 2/2 in falling)",
+        "[RANK] owl FIRED early: p 0.83 (z +1.62, τ 0.58) = bias -4.00 sem 1.00→+2.00 lex 1.00→+4.50 prior 0.10→+0.24 tension 0.95→+0.47 fits -1.00→-1.50 offtopic 0.05→-0.10 | phrase \"owl hooted\" (owl hoots); cos 0.63",
+        "[IMPLIED] [11] Claude reads (streamed): owl \"An owl hooted from the pines behind our tents.\" 0.85 (owl hooting from pines, explicitly happening)",
+        "[CLAUDE] update_story [10] streamed: first delta 530 ms, implied_now complete 883 ms (1 item(s)), done 4058 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [10] mentions but does not play thunder, dog_bark, scream, wind",
+        "[IMPLIED] [10] Claude reads: fire_crackle \"we piled driftwood in the pit and watched the sparks spit and snap up into the dark.\" 0.85 (driftwood fire sparking and snapping at dusk)",
+        "[CLAUDE] update_story [11] streamed: first delta 576 ms, implied_now complete 861 ms (1 item(s)), done 3529 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [11] mentions but does not play dog_bark, crowd_cheer, scream, fire_crackle",
+        "[IMPLIED] [11] Claude reads: owl \"An owl hooted from the pines behind our tents.\" 0.85 (owl hooting from pines, explicitly happening)",
+        "[RANK] owl implied by Claude, already fired in [11]",
+        "[DEFER] heartbeat (p 0.07, own \"heartbeat\"), fire_crackle (p 0.01, prior \"\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [12] streamed: first delta 678 ms, implied_now complete 742 ms (0 item(s)), done 3059 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [12] mentions but does not play heartbeat, water_splash",
+        "[CLAUDE] update_story [13] streamed: first delta 707 ms, implied_now complete 770 ms (0 item(s)), done 2645 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [13] mentions but does not play crowd_cheer, heartbeat, scream, fire_crackle, owl, wind, car_engine"
+      ]
+    }
+  ],
+  "total": {
+    "counts": {
+      "fires": 31,
+      "correct": 31,
+      "L": 13,
+      "Lhit": 13,
+      "P": 19,
+      "Phit": 18,
+      "T": 12,
+      "Tfired": 0,
+      "noneSentences": 12,
+      "noneFires": 0
+    },
+    "metrics": {
+      "precision": 1,
+      "literalRecall": 1,
+      "paraphraseRecall": 0.9473684210526315,
+      "trapFalseFireRate": 0,
+      "noneFires": 0,
+      "medianLatencyMs": 2266,
+      "literalLatencyMs": 274,
+      "paraphraseLatencyMs": 2357,
+      "latencyByPath": {
+        "decide": {
+          "n": 3,
+          "medianMs": 1920
+        },
+        "early": {
+          "n": 3,
+          "medianMs": 23
+        },
+        "implied": {
+          "n": 19,
+          "medianMs": 2727
+        },
+        "instant": {
+          "n": 6,
+          "medianMs": 259
+        }
+      }
+    },
+    "claudeCalls": 70,
+    "liveCalls": 0,
+    "fits": {
+      "replies": 54,
+      "missing": 1
+    },
+    "cache": null
+  }
+}

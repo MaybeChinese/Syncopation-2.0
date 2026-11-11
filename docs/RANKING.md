@@ -9,7 +9,7 @@ transparent scorer (`lib/ranker.ts`) combines the two.
 
 | path | when | what decides |
 |---|---|---|
-| `instant` | every partial transcript **and the final one** (so the last word of a sentence can fire) | rule: an armed `listen_for` phrase or an instant phrase that names the sound. A single word still needs Claude's `fits_now` (or the cold-start seed). **Local negation veto**: a negator in the 3 words before the cue blocks it. |
+| `instant` | every partial transcript **and the final one** (so the last word of a sentence can fire) | rule: an armed `listen_for` phrase or an instant phrase that names the sound. A single word still needs Claude's `fits_now` (or the cold-start seed). A multi-word phrase needs p ≥ τ once `fits_now` lists other sounds but not this one. **Local negation veto**: a negator in the 3 words before the cue blocks it; so does a hypothetical frame ("as if", "could break"). |
 | `early` | partials, ≥ 3 words, once Claude's state exists | ranker: exactly one non-weak, non-vetoed candidate with p ≥ τ and strong word evidence |
 | `decide` / `arbiter` | the final sentence | ranker: one clear candidate fires. When 2+ non-weak candidates are close, the arbiter (Claude, 3 s) picks. |
 | `implied` | as soon as each `implied_now` item has **streamed in** (the reply is streamed and `implied_now` comes first), and once more for the rest when the whole reply lands | ranker with Claude's `implied_now` confidence: fires with **no keyword needed** (see below) |
@@ -35,8 +35,28 @@ in the 5 words before a cue, within its clause, vetoes it on the instant / early
 over", "promised a round of thunderous applause"). It comes from the tuning traps `b_commute` [1] and [5] and is kept to
 those word families: `could` / `would` / `if` are left out because "I could feel my pulse pounding" is a real event.
 
-These rules came from false fires on the **tuning** stories (`a_cabin`, `b_commute`). The held-out stories
-(`c_cupfinal`, and `d_lakeday`, committed before the streaming revision was tuned or run) are only scored.
+**Local hypothetical / comparative frame** (`hypotheticalBefore` in `lib/ranker.ts`). A cue inside a hypothetical or
+comparative frame vetoes the **instant** path, and the cue is left to Claude's reading (the implied path). Searched back
+from the cue within its clause, up to 8 words:
+- "as if" / "as though" before the cue ("as if a crowd were cheering")
+- "like a / an / the …" followed by "were" before the cue ("like a wolf were howling")
+- could / would / might **directly before** the cue word, so the modal's verb is the cue itself ("a shot that could
+  break glass"). "I could feel my pulse pounding" is not vetoed: the cue "pounding" is not the verb after "could".
+
+On the early / decide paths the same framed words are dropped from the word evidence, with no veto. Otherwise the
+decide path would fire the phrase at sentence end (it did on `c_cupfinal` [7]: lex 1.0 from "break glass"). What is
+left (e.g. the object word "glass") is weak and deferred, so Claude's `implied_now` / `negated` decides.
+
+**Fits_now exclusion for phrases** (`fitsExcludes` in `lib/ranker.ts`). A multi-word instant phrase used to fire with
+no check. Once Claude's latest reply has a `fits_now` that lists other sounds and leaves this one out, the phrase must
+clear the bar: the instant breakdown (lexical 1, big picture -1, prior, tension, off-topic) needs p ≥ τ, otherwise it is
+logged as `[NEAR] … instant phrase "…" held` and left to the decide / implied paths. A missing `fits_now`, an empty one,
+or one that lists the sound changes nothing. Armed `listen_for` phrases already followed `fits_now`.
+
+The near-miss and negation rules came from false fires on the **tuning** stories (`a_cabin`, `b_commute`). The last two
+rules came from false fires on `c_cupfinal` [7] ("could break glass": `glass_break` on the phrase "breaking glass") and
+`d_lakeday` [9] ("as if a crowd were cheering": `crowd_cheer` on own-word backing), so c and d are no longer clean
+held-out stories. `e_nightshift` was written and committed on its own before these rules, and is the held-out story now.
 
 ## The score
 

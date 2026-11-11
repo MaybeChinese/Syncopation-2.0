@@ -59,11 +59,22 @@ An entry:
      covers are dropped.
 2. **Live** (`predict.ts`, `monitor.ts`). These paths use no network:
    - The monitor scans the newest words against every master entry's trigger and learned phrases. The match is on stemmed
-     whole words, not negated, and needs several words or a single word that is itself a noise. A sound that is not in the
+     whole words, not negated, and needs several content words or a single word that is the entry's head noise word (a
+     word of its label that is a noise: "creaked" for `rope_creak`, not "honked" for "Car horn"). A sound that is not in the
      session yet is copied in and handed to `onFound` within milliseconds, before the monitor's Claude call.
    - `topUp()` does the same scan on what was just heard before it asks the live director.
+   - **Already covered.** Before a hit is taken, `sessionCovers()` checks the session's own sounds. A sound whose label,
+     id, tags or instant phrases carry the cue's stems (every noise word of the cue, plus one of its other words if it
+     has any), or whose build-time match score against the entry reaches `SYNC_MASTER_THRESHOLD`, already covers it.
+     The hit is then skipped with `skip master:<id>, library already has <soundId>` ("creaked" with `door_creak` in the
+     session no longer adds `rope_creak`).
+   - **Where hits are written.** Into the session folder when the `--library` file is under `sessions/`. Otherwise into
+     `sessions/_runtime/<runId>/` (gitignored, made on first use, with its own `library.json`), which the mixer's `/files`
+     route serves. A library outside `sessions/` (e.g. `public/library.json`) is never rewritten. The monitor's
+     network fetches and the live director rounds use the same folder.
 3. **End of run** (`/end`, Ctrl+C, and `scripts/replay.ts`): `saveLibraryStats()` writes back to every master entry in the
-   session (see below).
+   session (see below). It is skipped when `CLAUDE_MOCK` or `CLAUDE_MOCK_PARTIAL` is set (canned replies teach nothing),
+   with one `[library] … master write-back skipped` line; `SYNC_MASTER_WRITE=1` writes anyway.
 
 ## The learning loop
 
@@ -135,6 +146,7 @@ Importing earlier sessions: `npm run import-sessions -- --from "<dir with sessio
 | --- | --- | --- |
 | `SYNC_LIBRARY_DIR` | `<repo>/library-master` | where the store lives |
 | `SYNC_MASTER` | on | `off`: no matching, no keeping, no write-back, no learned phrases (the eval harness sets it) |
+| `SYNC_MASTER_WRITE` | off | `1`: do the end-of-run write-back even when `CLAUDE_MOCK` / `CLAUDE_MOCK_PARTIAL` is set |
 | `SYNC_MASTER_THRESHOLD` | `0.77` | score needed to reuse a stored sound |
 | `SYNC_MASTER_EMBED` | on | `off`: tag overlap only (no MiniLM) for build-time matching |
 | `SYNC_WANTED_LIMIT` | `3` | wanted.json items a full build fetches first (`0` skips it) |

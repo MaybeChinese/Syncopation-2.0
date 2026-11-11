@@ -20,5 +20,9 @@ Train / held-out split (see docs/RANKING.md): `a_cabin` and `b_commute` are the 
 `c_cupfinal` is held out. It was scored in every run, but no threshold or rule was chosen to fix its misses.
 `d_lakeday` is held out too: committed on its own (`test: add held-out story d`) before the streaming revision was
 tuned or run, and only scored.
+Since then two instant-path rules (hypothetical frame, fits_now exclusion for phrases; docs/RANKING.md) were made from
+the false fires on `c_cupfinal` [7] and `d_lakeday` [9], so c and d are no longer clean held-out stories.
+`e_nightshift` is the held-out story now: committed on its own (`test: add held-out story e`) before those rules were
+written, and only scored.
 
 These files were written before any engine run and were not edited to match outputs.

@@ -323,6 +323,15 @@ function shapeOk(q: MasterQuery, e: MasterEntry): boolean {
 export const hindsightPrior = (s: MasterStats) => 0.04 * (s.goodHindsight - s.badHindsight) / (s.goodHindsight + s.badHindsight + 2);
 
 const LAYER_WORDS = new Set(["ambienc", "ambient", "music", "background", "bed", "atmospher", "atmo", "amb"]);
+/** word overlap of rankMaster's score: the better of the slot's core words found in the entry, or the entry's label words found in the slot */
+function overlapOf(q: MasterQuery, e: MasterEntry): number {
+  // the words that say what the slot IS; layer words ("ambience", "music") are already enforced by the shape gate
+  const core = uniq(tokens(`${q.label} ${q.id.replace(/_/g, " ")}`)).filter(t => !LAYER_WORDS.has(t));
+  const slotWords = new Set(tokens([q.label, q.id.replace(/_/g, " "), ...q.queries, ...q.tags].join(" ")));
+  const have = new Set(tokens([e.label, ...e.tags, e.description, ...e.triggerPhrases, ...e.learnedPhrases].join(" ")));
+  const own = uniq(tokens(e.label)).filter(t => !LAYER_WORDS.has(t));
+  return Math.max(core.length ? core.filter(t => have.has(t)).length / core.length : 0, own.length ? own.filter(t => slotWords.has(t)).length / own.length : 0);
+}
 /** every eligible entry, best first. score = 0.8 × MiniLM cosine + 0.2 × word overlap + hindsight prior, where word overlap is the
  *  better of: the slot's core words found in the entry, or the entry's label words found in the slot (so "horn_blast_oncoming"
  *  still fully covers "car horn", while "lightning strike" only half-covers a thunder slot) */
@@ -331,14 +340,9 @@ export async function rankMaster(q: MasterQuery, taken: (e: MasterEntry) => bool
   if (!entries.length) return [];
   const embed = await getEmbed();
   const qv = embed ? await vecOf(queryText(q), embed) : null;
-  // the words that say what the slot IS; layer words ("ambience", "music") are already enforced by the shape gate
-  const core = uniq(tokens(`${q.label} ${q.id.replace(/_/g, " ")}`)).filter(t => !LAYER_WORDS.has(t));
-  const slotWords = new Set(tokens([q.label, q.id.replace(/_/g, " "), ...q.queries, ...q.tags].join(" ")));
   const out: MasterMatch[] = [];
   for (const e of entries) {
-    const have = new Set(tokens([e.label, ...e.tags, e.description, ...e.triggerPhrases, ...e.learnedPhrases].join(" ")));
-    const own = uniq(tokens(e.label)).filter(t => !LAYER_WORDS.has(t));
-    const overlap = Math.max(core.length ? core.filter(t => have.has(t)).length / core.length : 0, own.length ? own.filter(t => slotWords.has(t)).length / own.length : 0);
+    const overlap = overlapOf(q, e);
     let sim = 0;
     if (qv && embed) { const ev = await vecOf(entryText(e), embed); sim = ev ? dot(qv, ev) : 0; }
     const prior = hindsightPrior(e.stats);
@@ -436,7 +440,12 @@ const NEGATORS = new Set(["no", "not", "never", "without", "didn't", "don't", "d
 /** a phrase may fire on its own only when it is several words, or a single word that IS a noise */
 export const firePhraseOk = (p: string) => p.includes(" ") || SOUND_WORD.test(p);
 
-/** entries whose trigger / learned phrases appear in the newest words (stemmed, whole words, not negated). ~1 ms. */
+/** the entry's head noise words: the words of its label that are themselves a noise (rope_creak → "creak") */
+const headNoise = (e: MasterEntry) => new Set(tokens(e.label).filter(t => SOUND_WORD.test(t)));
+
+/** entries whose trigger / learned phrases appear in the newest words (stemmed, whole words, not negated). ~1 ms.
+ *  A phrase with one content word ("creaked", "a howl") counts only when that word is the entry's head noise word, so a
+ *  stray shared stem can't pull in an entry that is about something else; several content words always count. */
 export function scanText(text: string, skip: (e: MasterEntry) => boolean, lastWords = 12): { entry: MasterEntry; phrase: string }[] {
   if (!masterEnabled()) return [];
   const ws = clean(text).split(" ").filter(Boolean);
@@ -446,8 +455,11 @@ export function scanText(text: string, skip: (e: MasterEntry) => boolean, lastWo
   for (const e of loadIndex().entries) {
     if (e.layer === "music" || skip(e)) continue;
     let best = "";
+    const head = headNoise(e);
     for (const p of uniq([...e.triggerPhrases, ...e.learnedPhrases])) {
       if (!firePhraseOk(p) || p.length <= best.length) continue;
+      const content = tokens(p);
+      if (content.length <= 1 && !head.has(content[0] ?? "")) continue;
       const ps = p.split(" ").map(stemWord);
       for (let k = 0; k + ps.length <= tail.length; k++) {
         if (!ps.every((w, j) => tail[k + j] === w)) continue;
@@ -459,6 +471,37 @@ export function scanText(text: string, skip: (e: MasterEntry) => boolean, lastWo
     if (best && existsSync(entryPath(e))) out.push({ entry: e, phrase: best });
   }
   return out.sort((a, b) => b.phrase.length - a.phrase.length);
+}
+
+/** a sound already in the session, as the live dedupe sees it */
+export interface LiveSound { id: string; label?: string; tags?: string[]; instant?: string[]; description?: string }
+
+/** LIVE DEDUPE: before a master hit joins the talk, the session sound that already covers its cue (or null).
+ *  Covered when a session sound carries the cue's stems in its label, id, tags or instant phrases (every noise word of
+ *  the cue, plus one of its other words if it has any: "creaked" → door_creak, but "the wolf howled" ↛ a wind howl), or
+ *  when the build-time match score (rankMaster: 0.8 × MiniLM cosine + 0.2 × word overlap + hindsight prior) of that
+ *  session sound against the entry reaches MASTER_THRESHOLD. Uses the injected embedder only (no model load, and no
+ *  vectors.json write); without one the score is the word overlap, as in rankMaster. */
+export async function sessionCovers(hit: { entry: MasterEntry; phrase: string }, sounds: LiveSound[]): Promise<{ id: string; why: string } | null> {
+  const cue = uniq(tokens(hit.phrase));
+  const noise = cue.filter(t => SOUND_WORD.test(t)), rest = cue.filter(t => !SOUND_WORD.test(t));
+  const texts = sounds.map(s => ({ s, have: new Set(tokens([s.label ?? "", s.id.replace(/[_#]/g, " "), ...(s.tags ?? []), ...(s.instant ?? [])].join(" "))) }));
+  for (const { s, have } of texts) {
+    const ok = noise.length ? noise.every(t => have.has(t)) && (!rest.length || rest.some(t => have.has(t))) : rest.some(t => have.has(t));
+    if (ok) return { id: s.id, why: `same stem "${[...noise, ...rest].filter(t => have.has(t)).join(" ")}"` };
+  }
+  const e = hit.entry;
+  const ev = embedFn ? (loadVecs().get(textKey(entryText(e))) ?? await embedFn(entryText(e))) : null;
+  const bar = MASTER_THRESHOLD();
+  for (const s of sounds) {
+    const q: MasterQuery = { id: s.id, label: s.label ?? s.id.replace(/_/g, " "), queries: [], tags: s.tags ?? [], description: s.description, layer: e.layer };
+    const overlap = overlapOf(q, e);
+    let sim = 0;
+    if (ev && embedFn) { const qv = await embedFn(queryText(q)); sim = qv ? dot(qv, ev) : 0; }
+    const score = (ev ? 0.8 * sim + 0.2 * overlap : overlap) + hindsightPrior(e.stats);
+    if (score >= bar) return { id: s.id, why: `match score ${score.toFixed(2)} ≥ ${bar}` };
+  }
+  return null;
 }
 
 /** a session record (scripts/buildLibrary.ts format) for a master entry, with its file copied into the session */

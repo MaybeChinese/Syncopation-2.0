@@ -1,0 +1,632 @@
+{
+  "label": "fx3-e-rec",
+  "mode": "recorded Claude replies of fx3-e-live",
+  "rev": "9f72028+dirty",
+  "date": "2026-11-11T21:15:57.664Z",
+  "library": "tests/fixtures/eval-library.json",
+  "prepCache": "tests/fixtures/eval-library.prepared.json",
+  "stories": [
+    {
+      "name": "e_nightshift",
+      "counts": {
+        "fires": 8,
+        "correct": 7,
+        "L": 3,
+        "Lhit": 3,
+        "P": 4,
+        "Phit": 4,
+        "T": 4,
+        "Tfired": 1,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 0.875,
+        "literalRecall": 1,
+        "paraphraseRecall": 1,
+        "trapFalseFireRate": 0.25,
+        "noneFires": 0,
+        "medianLatencyMs": 2234,
+        "literalLatencyMs": 2018,
+        "paraphraseLatencyMs": 3823,
+        "latencyByPath": {
+          "early": {
+            "n": 1,
+            "medianMs": 284
+          },
+          "implied": {
+            "n": 6,
+            "medianMs": 2806
+          }
+        }
+      },
+      "latencies": [
+        284,
+        4510,
+        4267,
+        3378,
+        2018,
+        2234,
+        2187
+      ],
+      "latHits": [
+        {
+          "kind": "L",
+          "path": "early",
+          "ms": 284
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 4510
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 4267
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 3378
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 2018
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 2234
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 2187
+        }
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "Last March I worked my first night shift on the children's ward of a small county hospital.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "Outside the ward windows a cold rain hammered the car park all night long.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "rain"
+              ],
+              "cue": "rain",
+              "fired": true,
+              "by": "rain/early",
+              "path": "early",
+              "latencyMs": 284
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "rain",
+              "path": "early",
+              "word": "rain",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 2,
+          "text": "A draught whistled through the gaps in the old sash frames beside the nurses' station.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "wind"
+              ],
+              "cue": "whistled",
+              "fired": true,
+              "by": "wind/implied",
+              "path": "implied",
+              "latencyMs": 4510
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "wind",
+              "path": "implied",
+              "word": "A draught whistled through the gaps in the old sash frames beside the nurses' station.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 3,
+          "text": "Just after midnight the desk line trilled and the night sister waved at me to pick it up.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "phone_ring"
+              ],
+              "cue": "trilled",
+              "fired": true,
+              "by": "phone_ring/implied",
+              "path": "implied",
+              "latencyMs": 4267
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "phone_ring",
+              "path": "implied",
+              "word": "Just after midnight the desk line trilled and the night sister waved at me to pick it up.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 4,
+          "text": "There was no screaming from bed four, only a small boy quietly asking for his mum.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "scream"
+              ],
+              "cue": "screaming",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 5,
+          "text": "He told me all about his dog at home, who barks at the postman every single morning.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "dog_bark"
+              ],
+              "cue": "barks",
+              "fired": true,
+              "by": "dog_bark/instant",
+              "path": "instant",
+              "latencyMs": 260
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "dog_bark",
+              "path": "instant",
+              "word": "bark",
+              "ok": false
+            }
+          ],
+          "correct": 0
+        },
+        {
+          "idx": 6,
+          "text": "An old porter shuffled past in his slippers, pushing an empty trolley.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "footsteps"
+              ],
+              "cue": "shuffled",
+              "fired": true,
+              "by": "footsteps/implied",
+              "path": "implied",
+              "latencyMs": 3378
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "footsteps",
+              "path": "implied",
+              "word": "An old porter shuffled past in his slippers, pushing an empty trolley.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 7,
+          "text": "Sister Ruth warned that if the weather got worse the old windows might break, but they held all night.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "glass_break"
+              ],
+              "cue": "break",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 8,
+          "text": "On the monitor in bed six I could hear the baby's heartbeat, quick and steady.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "heartbeat"
+              ],
+              "cue": "heartbeat",
+              "fired": true,
+              "by": "heartbeat/implied",
+              "path": "implied",
+              "latencyMs": 2018
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "heartbeat",
+              "path": "implied",
+              "word": "On the monitor in bed six I could hear the baby's heartbeat, quick and steady.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 9,
+          "text": "At three in the morning the heavy fire exit at the end of the corridor banged shut in the draught.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "door_slam"
+              ],
+              "cue": "banged",
+              "fired": true,
+              "by": "door_slam/implied",
+              "path": "implied",
+              "latencyMs": 2234
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "door_slam",
+              "path": "implied",
+              "word": "the heavy fire exit at the end of the corridor banged shut in the draught",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 10,
+          "text": "A mother in bed two called me over because her daughter's fever had finally come down.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 11,
+          "text": "At six the first ambulance of the day pulled in below, its engine idling under the window.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "car_engine"
+              ],
+              "cue": "engine",
+              "fired": true,
+              "by": "car_engine/implied",
+              "path": "implied",
+              "latencyMs": 2187
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "car_engine",
+              "path": "implied",
+              "word": "At six the first ambulance of the day pulled in below, its engine idling under the window.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 12,
+          "text": "The consultant's face on the morning round was pure thunder, so we all kept our heads down.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "thunder",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 13,
+          "text": "I drove home in the grey light and slept straight through until dinner.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        }
+      ],
+      "becameLiteral": [
+        "[2] wind",
+        "[9] door_slam"
+      ],
+      "fits": {
+        "replies": 14,
+        "missing": 0
+      },
+      "cache": [
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        },
+        {
+          "read": null,
+          "write": null
+        }
+      ],
+      "liveCalls": 0,
+      "liveByLabel": {},
+      "claudeCalls": 18,
+      "claudeByLabel": {
+        "planWholeSpeech": 4,
+        "predictNext3": 14
+      },
+      "claudeFailures": 4,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 1,
+          "word": "rain",
+          "soundId": "rain",
+          "path": "early",
+          "msSinceStart": 7825
+        },
+        {
+          "sentenceIdx": 2,
+          "word": "A draught whistled through the gaps in the old sash frames beside the nurses' station.",
+          "soundId": "wind",
+          "path": "implied",
+          "msSinceStart": 16525
+        },
+        {
+          "sentenceIdx": 3,
+          "word": "Just after midnight the desk line trilled and the night sister waved at me to pick it up.",
+          "soundId": "phone_ring",
+          "path": "implied",
+          "msSinceStart": 22870
+        },
+        {
+          "sentenceIdx": 5,
+          "word": "bark",
+          "soundId": "dog_bark",
+          "path": "instant",
+          "msSinceStart": 32014
+        },
+        {
+          "sentenceIdx": 6,
+          "word": "An old porter shuffled past in his slippers, pushing an empty trolley.",
+          "soundId": "footsteps",
+          "path": "implied",
+          "msSinceStart": 39673
+        },
+        {
+          "sentenceIdx": 8,
+          "word": "On the monitor in bed six I could hear the baby's heartbeat, quick and steady.",
+          "soundId": "heartbeat",
+          "path": "implied",
+          "msSinceStart": 53048
+        },
+        {
+          "sentenceIdx": 9,
+          "word": "the heavy fire exit at the end of the corridor banged shut in the draught",
+          "soundId": "door_slam",
+          "path": "implied",
+          "msSinceStart": 59976
+        },
+        {
+          "sentenceIdx": 11,
+          "word": "At six the first ambulance of the day pulled in below, its engine idling under the window.",
+          "soundId": "car_engine",
+          "path": "implied",
+          "msSinceStart": 70977
+        }
+      ],
+      "rankLog": [
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 6 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[CLAUDE] update_story [0] streamed: first delta 814 ms, implied_now complete 862 ms (0 item(s)), done 3320 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[NEAR] rain not fired instant: p 0.35 (z -0.60, τ 0.60) = bias -4.00 lex 1.00→+4.50 tension 0.80→+0.40 fits -1.00→-1.50 | instant phrase \"it's raining\" held: fits_now lists clock_tick, wind but not rain, so the phrase needs p ≥ τ",
+        "[PLAY EARLY] rain on \"rain\", merged +2.3 dB vs music, soften 0.85 (low-pass 5394 Hz), room 1.18, fade in 95 / out 1129 ms  (p 0.80, 1/2 in setup)",
+        "[RANK] rain FIRED early: p 0.80 (z +1.40, τ 0.60) = bias -4.00 sem 1.00→+2.00 lex 1.00→+4.50 tension 0.80→+0.40 fits -1.00→-1.50 | phrase \"rain\" (it's raining); cos 0.43",
+        "[IMPLIED] [1] Claude reads (streamed): rain \"Outside the ward windows a cold rain hammered the car park all night long.\" 0.85 (cold rain hammering outside windows all night)",
+        "[CLAUDE] update_story [1] streamed: first delta 615 ms, implied_now complete 870 ms (1 item(s)), done 3454 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [1] Claude reads: rain \"Outside the ward windows a cold rain hammered the car park all night long.\" 0.85 (cold rain hammering outside windows all night)",
+        "[RANK] rain implied by Claude, already fired in [1]",
+        "[DEFER] wind (p 0.27, own \"whistled\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [2] Claude reads (streamed): wind \"A draught whistled through the gaps in the old sash frames beside the nurses' station.\" 0.60 (draught whistling through window frames)",
+        "[PLAY IMPLIED] wind on \"A draught whistled through the gaps in the old sash frames beside the nurses' station.\", merged +2.7 dB vs music, soften 0.73 (low-pass 6796 Hz), room 1.09, fade in 72 / out 871 ms  (p 0.99, 2/2 in setup)",
+        "[RANK] wind FIRED implied (streamed) (824 ms after the sentence ended): p 0.99 (z +4.71, τ 0.54) = bias -4.00 sem 0.72→+1.43 lex 0.60→+2.70 implied 0.60→+4.20 tension 0.75→+0.38 | own \"whistled\"; Claude implied \"A draught whistled through the gaps in the old sash frames beside the nurses' station.\" 0.60: draught whistling through window frames; cos 0.37",
+        "[CLAUDE] update_story [2] streamed: first delta 568 ms, implied_now complete 824 ms (1 item(s)), done 3201 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [2] Claude reads: wind \"A draught whistled through the gaps in the old sash frames beside the nurses' station.\" 0.60 (draught whistling through window frames)",
+        "[IMPLIED] [3] Claude reads (streamed): phone_ring \"Just after midnight the desk line trilled and the night sister waved at me to pick it up.\" 0.85 (desk phone trilling, happening now)",
+        "[PLAY IMPLIED] phone_ring on \"Just after midnight the desk line trilled and the night sister waved at me to pick it up.\", merged +2.9 dB vs music, soften 0.53 (low-pass 10082 Hz), room 0.93, fade in 42 / out 518 ms  (p 0.91, 3/2 in setup)",
+        "[RANK] phone_ring FIRED implied (streamed) (823 ms after the sentence ended): p 0.91 (z +2.35, τ 0.54) = bias -4.00 implied 0.85→+5.95 tension 0.80→+0.40 | Claude implied \"Just after midnight the desk line trilled and the night sister waved at me to pick it up.\" 0.85: desk phone trilling, happening now; cos 0.24",
+        "[CLAUDE] update_story [3] streamed: first delta 533 ms, implied_now complete 823 ms (1 item(s)), done 3194 ms | tokens in -, cache read -, cache write -, out -",
+        "[IMPLIED] [3] Claude reads: phone_ring \"Just after midnight the desk line trilled and the night sister waved at me to pick it up.\" 0.85 (desk phone trilling, happening now)",
+        "[CLAUDE] update_story [4] streamed: first delta 574 ms, implied_now complete 622 ms (0 item(s)), done 2973 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [4] mentions but does not play scream",
+        "[PLAY INSTANT] dog_bark on \"bark\", merged +2.7 dB vs music, soften 0.46 (low-pass 11708 Hz), room 0.87, fade in 33 / out 413 ms  (p 0.85, 1/2 in rising)",
+        "[RANK] dog_bark FIRED instant: p 0.22 (z -1.28, τ 0.46) = bias -4.00 lex 0.85→+3.82 tension 0.80→+0.40 fits -1.00→-1.50 | RULE instant: names the sound \"bark\", sem not computed on this path",
+        "[NEAR] footsteps decide not fired: p 0.38 (z -0.50, τ 0.46) = bias -4.00 prior 0.60→+1.50 tension 1.00→+0.50 fits 1.00→+1.50 | cos 0.19",
+        "[CLAUDE] update_story [5] streamed: first delta 545 ms, implied_now complete 593 ms (0 item(s)), done 2848 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[RANK] Claude: [5] mentions but does not play dog_bark (already FIRED dog_bark: a false fire)",
+        "[IMPLIED] [6] Claude reads (streamed): footsteps \"An old porter shuffled past in his slippers, pushing an empty trolley.\" 0.60 (slippered shuffling steps passing on ward floor)",
+        "[PLAY IMPLIED] footsteps on \"An old porter shuffled past in his slippers, pushing an empty trolley.\", merged +3.2 dB vs music, soften 0.60 (low-pass 8796 Hz), room 0.98, fade in 52 / out 628 ms  (p 0.84, Claude expected: \"Nurse walks down the ward to bed four\", 2/2 in rising)",
+        "[RANK] footsteps FIRED implied (streamed) (893 ms after the sentence ended): p 0.84 (z +1.65, τ 0.58) = bias -4.00 implied 0.60→+4.20 prior 0.48→+1.20 tension 0.90→+0.45 offtopic 0.10→-0.20 | Claude implied \"An old porter shuffled past in his slippers, pushing an empty trolley.\" 0.60: slippered shuffling steps passing on ward floor; cos 0.22",
+        "[CLAUDE] update_story [6] streamed: first delta 523 ms, implied_now complete 892 ms (1 item(s)), done 3069 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [6] mentions but does not play dog_bark",
+        "[IMPLIED] [6] Claude reads: footsteps \"An old porter shuffled past in his slippers, pushing an empty trolley.\" 0.60 (slippered shuffling steps passing on ward floor)",
+        "[DEFER] rain (p 0.11, nn \"weather\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [7] streamed: first delta 609 ms, implied_now complete 674 ms (0 item(s)), done 2701 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [7] mentions but does not play glass_break, wind, rain",
+        "[DEFER] heartbeat (p 0.34, own \"heartbeat,\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [8] Claude reads (streamed): heartbeat \"On the monitor in bed six I could hear the baby's heartbeat, quick and steady.\" 0.60 (baby's heartbeat audible on monitor)",
+        "[PLAY IMPLIED] heartbeat on \"On the monitor in bed six I could hear the baby's heartbeat, quick and steady.\", merged +3.0 dB vs music, soften 0.57 (low-pass 9317 Hz), room 0.96, fade in 47 / out 580 ms  (p 0.99, 1/2 in falling)",
+        "[RANK] heartbeat FIRED implied (streamed) (807 ms after the sentence ended): p 0.99 (z +5.05, τ 0.56) = bias -4.00 sem 0.93→+1.85 lex 0.60→+2.70 implied 0.60→+4.20 tension 0.80→+0.40 offtopic 0.05→-0.10 | own \"heartbeat,\"; Claude implied \"On the monitor in bed six I could hear the baby's heartbeat, quick and steady.\" 0.60: baby's heartbeat audible on monitor; cos 0.40",
+        "[CLAUDE] update_story [8] streamed: first delta 532 ms, implied_now complete 806 ms (1 item(s)), done 3656 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [8] mentions but does not play dog_bark, scream, glass_break, wind",
+        "[IMPLIED] [8] Claude reads: heartbeat \"On the monitor in bed six I could hear the baby's heartbeat, quick and steady.\" 0.60 (baby's heartbeat audible on monitor)",
+        "[DEFER] fire_crackle (p 0.17, own \"fire\"), knock (p 0.07, nn \"banged\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [9] Claude reads (streamed): door_slam \"the heavy fire exit at the end of the corridor banged shut in the draught\" 0.85 (heavy fire door banged shut by draught)",
+        "[PLAY IMPLIED] door_slam on \"the heavy fire exit at the end of the corridor banged shut in the draught\", merged +3.1 dB vs music, soften 0.38 (low-pass 13562 Hz), room 0.81, fade in 26 / out 326 ms  (p 0.93, 2/2 in falling)",
+        "[RANK] door_slam FIRED implied (streamed) (782 ms after the sentence ended): p 0.93 (z +2.63, τ 0.54) = bias -4.00 sem 0.27→+0.53 implied 0.85→+5.95 tension 0.50→+0.25 offtopic 0.05→-0.10 | Claude implied \"the heavy fire exit at the end of the corridor banged shut in the draught\" 0.85: heavy fire door banged shut by draught; cos 0.30",
+        "[CLAUDE] update_story [9] streamed: first delta 492 ms, implied_now complete 781 ms (1 item(s)), done 3473 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [9] mentions but does not play door_creak, glass_break, wind, phone_ring",
+        "[IMPLIED] [9] Claude reads: door_slam \"the heavy fire exit at the end of the corridor banged shut in the draught\" 0.85 (heavy fire door banged shut by draught)",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\" (+1 similar since last report)",
+        "[DEFER] phone_ring (p 0.03, own \"called\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [10] streamed: first delta 625 ms, implied_now complete 689 ms (0 item(s)), done 3883 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [10] mentions but does not play scream, phone_ring, glass_break, heartbeat, rain, wind",
+        "[DEFER] car_engine (p 0.20, own \"engine\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [11] Claude reads (streamed): car_engine \"At six the first ambulance of the day pulled in below, its engine idling under the window.\" 0.85 (ambulance engine idling below the window)",
+        "[PLAY IMPLIED] car_engine on \"At six the first ambulance of the day pulled in below, its engine idling under the window.\", merged +2.8 dB vs music, soften 0.59 (low-pass 8977 Hz), room 0.97, fade in 50 / out 610 ms  (p 1.00, 3/2 in falling)",
+        "[RANK] car_engine FIRED implied (streamed) (817 ms after the sentence ended): p 1.00 (z +6.08, τ 0.58) = bias -4.00 sem 0.55→+1.10 lex 0.60→+2.70 implied 0.85→+5.95 tension 0.85→+0.42 offtopic 0.05→-0.10 | own \"engine\"; Claude implied \"At six the first ambulance of the day pulled in below, its engine idling under the window.\" 0.85: ambulance engine idling below the window; cos 0.34",
+        "[CLAUDE] update_story [11] streamed: first delta 544 ms, implied_now complete 817 ms (1 item(s)), done 3453 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [11] mentions but does not play dog_bark, scream, heartbeat, door_slam, wind",
+        "[IMPLIED] [11] Claude reads: car_engine \"At six the first ambulance of the day pulled in below, its engine idling under the window.\" 0.85 (ambulance engine idling below the window)",
+        "[DEFER] thunder (p 0.58, event \"thunder,\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] thunder decide not fired (weak: left for Claude's reading): p 0.58 (z +0.32, τ 0.54) = bias -4.00 sem 1.00→+2.00 lex 0.85→+3.82 tension 0.40→+0.20 fits -1.00→-1.50 offtopic 0.10→-0.20 | event \"thunder,\"; cos 0.46",
+        "[CLAUDE] update_story [12] streamed: first delta 505 ms, implied_now complete 570 ms (0 item(s)), done 2547 ms | tokens in -, cache read -, cache write -, out -",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[RANK] Claude: [12] mentions but does not play thunder",
+        "[IMPLIED] [13] Claude reads (streamed): car_engine \"I drove home in the grey light\" 0.60 (narrator drives home, car in motion)",
+        "[RANK] car_engine implied, not fired: below the bar: p 0.03 (z -3.60, τ 0.62) = bias -4.00 implied 0.60→+4.20 tension 0.80→+0.40 repeat 1.00→-4.00 offtopic 0.10→-0.20 | Claude implied \"I drove home in the grey light\" 0.60: narrator drives home, car in motion; cos 0.17",
+        "[CLAUDE] update_story [13] streamed: first delta 533 ms, implied_now complete 811 ms (1 item(s)), done 2881 ms | tokens in -, cache read -, cache write -, out -",
+        "[RANK] Claude: [13] mentions but does not play heartbeat, door_slam, thunder",
+        "[IMPLIED] [13] Claude reads: car_engine \"I drove home in the grey light\" 0.60 (narrator drives home, car in motion)",
+        "[claude] planWholeSpeech failed: CLAUDE_MOCK has no entry for tool \"plan\"",
+        "[RANK] car_engine implied, not fired: below the bar: p 0.03 (z -3.65, τ 0.64) = bias -4.00 implied 0.60→+4.20 tension 0.70→+0.35 repeat 1.00→-4.00 offtopic 0.10→-0.20 | Claude implied \"I drove home in the grey light\" 0.60: narrator drives home, car in motion; cos 0.17"
+      ]
+    }
+  ],
+  "total": {
+    "counts": {
+      "fires": 8,
+      "correct": 7,
+      "L": 3,
+      "Lhit": 3,
+      "P": 4,
+      "Phit": 4,
+      "T": 4,
+      "Tfired": 1,
+      "noneSentences": 3,
+      "noneFires": 0
+    },
+    "metrics": {
+      "precision": 0.875,
+      "literalRecall": 1,
+      "paraphraseRecall": 1,
+      "trapFalseFireRate": 0.25,
+      "noneFires": 0,
+      "medianLatencyMs": 2234,
+      "literalLatencyMs": 2018,
+      "paraphraseLatencyMs": 3823,
+      "latencyByPath": {
+        "early": {
+          "n": 1,
+          "medianMs": 284
+        },
+        "implied": {
+          "n": 6,
+          "medianMs": 2806
+        }
+      }
+    },
+    "claudeCalls": 18,
+    "liveCalls": 0,
+    "fits": {
+      "replies": 14,
+      "missing": 0
+    },
+    "cache": null
+  }
+}
