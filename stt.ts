@@ -6,6 +6,10 @@
 //   Needs sox (macOS: brew install sox) and DEEPGRAM_API_KEY or ELEVENLABS_API_KEY.
 
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { EventEmitter } from "node:events";
+import type { IncomingMessage, Server } from "node:http";
+import type { Duplex } from "node:stream";
 import { pathToFileURL } from "node:url";
 import { hasCmd, isMac, isWin, soxMicArgs } from "./platform";
 
@@ -130,13 +134,44 @@ async function listenStreaming(onPartial: (t: string) => void, onFinal: (t: stri
   return new Promise<never>(() => { });
 }
 
+// BROWSER MIC (no sox, or --remote-mic): the mixer page (mixer.html, "Start mic") captures with getUserMedia and streams
+// 16 kHz PCM over the WebSocket /api/mic on the mixer's server; micServer.ts relays it to Deepgram with the same settings
+// as listenStreaming and its words arrive here like the sox path's. localhost is a secure context, so the mic is allowed.
+async function listenBrowser(onFinal: (t: string) => void, onInfo: (m: string) => void, onPartial?: (t: string, lagMs?: number) => void): Promise<never> {
+  const [{ attachMic }, mixer] = await Promise.all([import("./micServer"), import("./mixer")]);
+  const url = await mixer.startMixer();
+  const server = mixer.mixerServer()!;
+  const token = randomBytes(16).toString("hex");
+  mixer.setMicToken(token);
+  // only the mixer page (or a local program, which sends no Origin) may connect: other websites can't open the mic socket
+  const gate = new EventEmitter();
+  server.on("upgrade", (req: IncomingMessage, socket: Duplex, head: Buffer) => {
+    const origin = req.headers.origin;
+    if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) { if ((req.url ?? "").startsWith("/api/mic")) socket.destroy(); return; }
+    gate.emit("upgrade", req, socket, head);
+  });
+  const spoken = (text: string) => text.replace(/^\s*\/+/, ""); // spoken words are never commands
+  attachMic(gate as unknown as Server, {
+    token: () => token,
+    keyterms: () => keyterms,
+    hear: (op, text) => { if (!text.trim()) return; if (op === "partial") onPartial?.(spoken(text)); else onFinal(spoken(text)); },
+  });
+  onInfo(`${hasCmd("sox") ? "--remote-mic" : "no sox on this computer"}: listening to the BROWSER's microphone. Open ${url} and click "Start mic" (localhost counts as a secure page, so the browser allows it)`);
+  void mixer.waitForBrowser(); // opens the page (platform.openUrl) unless the mixer already did
+  setInterval(() => { }, 1 << 30); // the mixer's server is unref'd: keep listening
+  return new Promise<never>(() => { });
+}
+
 // Listens forever. With a Deepgram key (and Node 22+) it streams: partial text while you talk + the final sentence.
 // Otherwise (ElevenLabs key, or --phrase) it records one phrase at a time and only gives the final sentence.
 export async function listen(onText: (text: string) => void, onInfo: (msg: string) => void = console.log,
   onPartial?: (text: string, lagMs?: number) => void): Promise<never> {
-  // Windows/Linux without sox: no way to record here. Say how to go on and keep running (typed commands like /end still work)
-  if (!isMac && !hasCmd("sox")) {
-    onInfo(`no sox on this computer, so the terminal can't hear the mic: run \`npm run type\` to type the talk, or install sox (${isWin ? "winget install ChrisBagwell.SoX" : "sudo apt install sox"})`);
+  // No sox (usual on Windows/Linux) or --remote-mic: the browser's microphone, streamed in through the mixer page
+  const noSox = !hasCmd("sox");
+  if ((noSox || process.argv.includes("--remote-mic")) && process.env.DEEPGRAM_API_KEY) return listenBrowser(onText, onInfo, onPartial);
+  // No sox and no Deepgram key: no way to hear the mic. Say how to go on and keep running (typed commands like /end still work)
+  if (!isMac && noSox) {
+    onInfo(`no sox on this computer, so the terminal can't hear the mic: run \`npm run type\` to type the talk, set DEEPGRAM_API_KEY to use the browser's mic, or install sox (${isWin ? "winget install ChrisBagwell.SoX" : "sudo apt install sox"})`);
     return new Promise<never>(() => { });
   }
   if (!hasSttKey()) onInfo("no DEEPGRAM_API_KEY or ELEVENLABS_API_KEY set: you'll see mic levels but no text");
