@@ -3,6 +3,9 @@
 // with a deterministic fallback so scraping still works without the API.
 
 import type { LibraryPlan, MusicSlot, SetupInput, SfxSlot, VoiceSlot } from "./types";
+import { callTool, describeClaudeError } from "../../lib/claude";
+
+const PLAN_FAST_TIMEOUT_MS = 45_000, PLAN_FULL_TIMEOUT_MS = 120_000;
 
 const SFX_MAX_S = 1.5; // spec: keep SFX under 1.5 s
 const MAX_SFX_SLOTS = 30;
@@ -165,14 +168,9 @@ function systemPrompt(input: SetupInput, fast = 0): string {
 }
 
 export async function planWithClaude(input: SetupInput, apiKey: string, model: string, fast = 0): Promise<LibraryPlan> {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
+  let call: { input: any };
+  try {
+    call = await callTool({
       model,
       max_tokens: fast ? 2500 : 8000,
       system: systemPrompt(input, fast),
@@ -185,12 +183,11 @@ export async function planWithClaude(input: SetupInput, apiKey: string, model: s
             }`,
         },
       ],
-    }),
-  });
-  if (!res.ok) throw new Error(`Claude plan failed: HTTP ${res.status} ${await res.text()}`);
-  const data = (await res.json()) as { content: Array<{ type: string; input?: any }> };
-  const call = data.content.find((c) => c.type === "tool_use");
-  if (!call?.input) throw new Error("Claude plan returned no tool call");
+      // a whole-library plan (8000 tokens) can take tens of seconds; these deadlines only stop a hung call
+    }, { label: fast ? "planner (fast)" : "planner", apiKey, timeoutMs: fast ? PLAN_FAST_TIMEOUT_MS : PLAN_FULL_TIMEOUT_MS });
+  } catch (e) {
+    throw new Error(`Claude plan failed: ${describeClaudeError(e)}`);
+  }
   // live rounds never get the default speculative sounds: the director's answer (even an empty one) is final
   const plan = normalizePlan(fromToolInput(call.input), input, false, !!fast || !!input.live);
   if (input.live && typeof call.input.read === "string") plan.read = call.input.read;

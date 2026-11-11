@@ -1,0 +1,16 @@
+# story1: a short spooky campfire story for scripts/replay.ts
+# Format: [mm:ss.s] {sound moment, ...} sentence
+#   the timestamp is when the speaker starts the sentence; {…} names the sound moments in it (only used for the
+#   summary, never fed to the engine); lines starting with # are comments.
+[00:00.0] Two friends named Sam and Mia drove out to the old Hollow house just after sunset.
+[00:05.0] The windows were dark and the garden was overgrown with weeds and broken statues.
+[00:10.0] {door creak} Sam pushed on the front door and it creaked open slowly into the black hallway.
+[00:15.5] {thunder} Right then thunder crashed over the roof and the whole house shook.
+[00:20.5] {rain} Heavy rain started pouring down against the windows behind them.
+[00:25.5] {footsteps} Upstairs they heard footsteps walking slowly across the wooden floor.
+[00:31.0] {whisper} Mia grabbed Sam's arm and whispered that nobody was supposed to live here.
+[00:36.0] They climbed the stairs one careful step at a time, holding the flashlight.
+[00:41.5] At the end of the corridor a pale woman was standing there in the dark.
+[00:46.5] {scream} Mia let out a scream that echoed through every room of the house.
+[00:51.5] {wolf howl} Outside in the woods a wolf howled at the moon as they ran for the car.
+[00:57.0] They never went back, but some nights Sam still dreams about that old door.

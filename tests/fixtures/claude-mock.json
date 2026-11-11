@@ -1,0 +1,53 @@
+{
+  "_comment": "CLAUDE_MOCK fixture for lib/claude.ts. Canned tool outputs keyed by tool name. A list gives one answer per call (the last repeats); '<tool>._base' holds fields shared by every answer of that tool. _delayMs simulates latency; {\"_error\": 401} simulates a failed call. Tool-less calls (the startup preflight) are keyed '_<label>'. The first three update_story replies are slow on purpose (12 s each), so the opening sentences run BEFORE Claude's first state arrives: the cold start the replay checks.",
+  "_preflight": { "_text": "ok" },
+  "prep": {
+    "sounds": [
+      { "id": "door_creak", "triggers": ["door creaked", "creaked open", "hinges creak"], "instant": ["creaked", "creaking", "door creaked", "creaked open"], "description": "an old wooden door creaking open", "intensity": 0.5, "emphasis": 0.6, "softness": 0.4 },
+      { "id": "footsteps", "triggers": ["footsteps", "walking upstairs", "steps on the floor"], "instant": ["footsteps", "footsteps walking"], "description": "slow footsteps on a wooden floor", "intensity": 0.4, "emphasis": 0.5, "softness": 0.5 },
+      { "id": "footsteps_wood", "triggers": ["footsteps", "walking upstairs"], "instant": ["footsteps", "footsteps walking"], "description": "slow footsteps on a wooden floor", "intensity": 0.4, "emphasis": 0.5, "softness": 0.5 },
+      { "id": "whisper", "triggers": ["whispered", "whispering"], "instant": ["whispered", "whispering"], "description": "a breathy whisper", "intensity": 0.3, "emphasis": 0.4, "softness": 0.8 },
+      { "id": "hit", "triggers": ["bang", "slammed", "scream"], "instant": ["bang", "slammed shut", "let out a scream"], "description": "a heavy impact hit for a scare", "intensity": 0.9, "emphasis": 0.9, "softness": 0.1 },
+      { "id": "riser", "triggers": ["something was coming"], "instant": ["something was coming"], "description": "a rising tension build before a scare", "intensity": 0.7, "emphasis": 0.7, "softness": 0.5 },
+      { "id": "swell", "triggers": ["dread"], "instant": ["a wave of dread"], "description": "a soft swelling pad", "intensity": 0.4, "emphasis": 0.3, "softness": 0.9 },
+      { "id": "thunder", "triggers": ["thunder", "thunder crashed", "lightning struck"], "instant": ["thunder", "thunder crashed"], "description": "a loud thunder clap", "intensity": 0.8, "emphasis": 0.7, "softness": 0.2 },
+      { "id": "knock", "triggers": ["knocked", "knocking"], "instant": ["knocked", "knocking on the door"], "description": "knocking on a door", "intensity": 0.6, "emphasis": 0.6, "softness": 0.3 },
+      { "id": "glass_break", "triggers": ["glass shattered", "window broke"], "instant": ["glass shattered", "window smashed"], "description": "glass breaking", "intensity": 0.8, "emphasis": 0.7, "softness": 0.1 }
+    ]
+  },
+  "plan": {
+    "setup": { "music": 0.25, "ambience": 0.5, "sfxBudget": 2, "stingers": false, "gap": 1 },
+    "rising": { "music": 0.45, "ambience": 0.4, "sfxBudget": 3, "stingers": false, "gap": 1 },
+    "climax": { "music": 0.75, "ambience": 0.2, "sfxBudget": 3, "stingers": true, "gap": 0 },
+    "falling": { "music": 0.4, "ambience": 0.4, "sfxBudget": 1, "stingers": false, "gap": 2 },
+    "resolution": { "music": 0.2, "ambience": 0.3, "sfxBudget": 0, "stingers": false, "gap": 3 }
+  },
+  "update_story._base": {
+    "state": {
+      "scene": "two friends inside a dark abandoned house", "setting": "none", "tension": 0.5, "arc": "rising", "mood": "uneasy",
+      "on_topic": 0.9, "last_sound": "none", "sound_need": 0.7, "focus": "exploring the haunted house", "focus_changed": false,
+      "continues_story": 0.9, "current_story": "two friends explore a haunted house in a storm", "adopt_new_story": false,
+      "thread": "t1", "space": "hall", "fx_blend": 0.6,
+      "fits_now": ["door_creak", "thunder", "footsteps", "footsteps_wood", "whisper", "hit", "knock"],
+      "listen_for": [{ "word": "thunder", "sound": "thunder" }, { "word": "footsteps", "sound": "footsteps" }, { "word": "let out a scream", "sound": "hit" }]
+    },
+    "slots": [
+      { "offset": 1, "beat": "something moves in the house", "sounds": [{ "id": "footsteps", "score": 0.5 }], "missing": [] },
+      { "offset": 2, "beat": "a storm breaks outside", "sounds": [{ "id": "thunder", "score": 0.5 }], "missing": [{ "sound": "rain", "p": 0.4 }] },
+      { "offset": 3, "beat": "they go upstairs", "sounds": [], "missing": [] },
+      { "offset": 4, "beat": "a ghostly figure appears", "sounds": [{ "id": "hit", "score": 0.4 }], "missing": [] },
+      { "offset": 5, "beat": "they run away", "sounds": [], "missing": [{ "sound": "wolf howl", "p": 0.3 }] }
+    ]
+  },
+  "update_story": [
+    { "_delayMs": 12000 },
+    { "_delayMs": 12000 },
+    { "_delayMs": 12000 },
+    { "_delayMs": 400 }
+  ],
+  "choose": {
+    "plays": [{ "id": "door_creak", "word": "creaked" }, { "id": "thunder", "word": "thunder" }, { "id": "footsteps", "word": "footsteps" }, { "id": "whisper", "word": "whispered" }, { "id": "hit", "word": "scream" }],
+    "reason": "mock arbiter: the named event is happening"
+  },
+  "missing_sounds": { "sfx": [] }
+}

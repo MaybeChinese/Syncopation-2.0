@@ -43,6 +43,7 @@ const cleanEnv = () => {
 //   · CLAUDE picks the file from the search results (names, tags, length) for the background batches, and when nothing
 //     is found online CLAUDE decides whether a sound from an earlier session genuinely fits — or leaves the slot empty
 const CACHE = ".cache";
+const FS_HIT_TTL_MS = 86_400_000, FS_EMPTY_TTL_MS = 600_000; // Freesound search cache: results 24 h, empty answers 10 min
 const themeOf = (dir: string) => { try { return JSON.parse(readFileSync(join(dir, "library.json"), "utf8")).theme ?? ""; } catch { return ""; } };
 const sha = (x: string) => createHash("sha1").update(x).digest("hex").slice(0, 20);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -117,7 +118,8 @@ export function withQuotaAndClaude<T extends { providers: Providers; enabled: st
     const search = p.freesound;
     p.freesound = async (q, o) => {
       const file = join(CACHE, "freesound", sha(q + JSON.stringify(o)) + ".json");
-      try { const c = JSON.parse(readFileSync(file, "utf8")); if (Date.now() - c.at < 86_400_000) return c.results; } catch { }
+      // results are remembered for a day; an EMPTY answer only for 10 min (it may have been a hiccup, or the sound gets uploaded)
+      try { const c = JSON.parse(readFileSync(file, "utf8")); if (Date.now() - c.at < (Array.isArray(c.results) && c.results.length ? FS_HIT_TTL_MS : FS_EMPTY_TTL_MS)) return c.results; } catch { }
       countSearch();
       const results = await search(q, o);
       try { mkdirSync(join(CACHE, "freesound"), { recursive: true }); writeFileSync(file, JSON.stringify({ at: Date.now(), results })); } catch { }

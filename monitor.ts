@@ -15,6 +15,7 @@
 import { fromToolInput } from "./convex/lib/planner";
 import type { SfxSlot, SoundRecord } from "./convex/lib/types";
 import { fetchSlots } from "./scripts/buildLibrary";
+import { callTool, ClaudeError, logClaudeError, rateLimitedLog } from "./lib/claude";
 
 export type Found = { rec: SoundRecord & { url: string }; word: string; heardAt: number; askedMs: number; totalMs: number };
 
@@ -70,20 +71,12 @@ export function createMonitor(o: {
     inFlight++;
     const t0 = Date.now();
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({
-          model: process.env.CLAUDE_MODEL || "claude-haiku-5-5", max_tokens: 700,
-          system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-          tools: [TOOL], tool_choice: { type: "tool", name: TOOL.name },
-          messages: [{ role: "user", content: `Library: ${o.library().join("; ")}\nAlready requested: ${[...asked].join(", ") || "none"}\nWords: "${text}"` }],
-        }),
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!res.ok) return;
-      const data: any = await res.json();
-      const raw = data.content?.find((c: any) => c.type === "tool_use")?.input;
+      const { input: raw } = await callTool<any>({
+        model: process.env.CLAUDE_MODEL || "claude-haiku-5-5", max_tokens: 700,
+        system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+        tools: [TOOL], tool_choice: { type: "tool", name: TOOL.name },
+        messages: [{ role: "user", content: `Library: ${o.library().join("; ")}\nAlready requested: ${[...asked].join(", ") || "none"}\nWords: "${text}"` }],
+      }, { label: "monitor", timeoutMs: 5000 });
       const items: any[] = Array.isArray(raw?.sfx) ? raw.sfx : [];
       const have = new Set(o.library().map(s => s.split(" ")[0]));
       const fresh = items.filter(s => s?.id && !asked.has(s.id) && !have.has(s.id) && !asked.has(String(s.word ?? "").toLowerCase()));
@@ -94,7 +87,11 @@ export function createMonitor(o: {
       o.log(`"${fresh.map(s => s.word).join('", "')}" isn't in the library → fetching ${slots.map(s => s.id).join(", ")} (asked in ${askedMs} ms)`);
       const wordOf = new Map(slots.map((sl, i) => [sl.id, String(fresh[i]?.word ?? "")])); // same order as `fresh`
       await fetchSlots(slots, o.dir, rec => o.onFound({ rec, word: wordOf.get(rec.slotId) ?? "", heardAt, askedMs, totalMs: Date.now() - heardAt }));
-    } catch { /* a slow or failed check just means this one is missed; the director rounds still cover it */ }
+    } catch (e) {
+      // a slow or failed check just means this one is missed (the director rounds still cover it), but it is reported
+      if (e instanceof ClaudeError) logClaudeError("monitor", e, o.log);
+      else rateLimitedLog("monitor:fetch", `fetching a missing sound failed: ${(e as Error)?.message ?? e}`, o.log);
+    }
     finally { inFlight--; }
   }
 

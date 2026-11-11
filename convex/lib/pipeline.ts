@@ -13,7 +13,7 @@ import type {
   SoundRecord,
   VoiceSlot,
 } from "./types";
-import type { GeneratedAudio } from "./providers/elevenlabs";
+import { ElevenLabsError, type GeneratedAudio } from "./providers/elevenlabs";
 
 export interface Providers {
   freesound?: (query: string, opts: { minDurationS: number; maxDurationS: number; loop?: boolean }) => Promise<Candidate[]>;
@@ -282,17 +282,29 @@ async function generateFor(slot: SfxSlot | MusicSlot, ctx: SlotCtx): Promise<Res
       contentType: audio.contentType,
     };
   } catch (err) {
-    if (/quota_exceeded|credits remaining|out of credits/i.test(String(err))) {
+    // Only out-of-credits and auth switch generation off for the run (they fail EVERY request); a rate limit or a
+    // transient error (timeout, 5xx after the provider's own retries) only skips this sound.
+    const kind = err instanceof ElevenLabsError ? err.kind
+      : /quota_exceeded|credits remaining|out of credits/i.test(String(err)) ? "out_of_credits"
+        : /missing_permissions|permission|unauthorized|HTTP 401|HTTP 402|invalid_api_key/i.test(String(err)) ? "auth"
+          : "transient";
+    if (kind === "out_of_credits") {
       health.genOutOfCredits = true;
-      sayOnce(ctx, "gen-credits", "ElevenLabs is out of credits: generation is switched off for this run (sounds can only come from Freesound)");
-    } else if (/missing_permissions|permission|unauthorized|HTTP 401|HTTP 402|invalid_api_key/i.test(String(err))) {
+      loudOnce(ctx, "gen-credits", "ElevenLabs is OUT OF CREDITS: generation is switched off for this run (sounds can only come from Freesound)");
+    } else if (kind === "auth") {
       // a key without the sound_generation permission fails EVERY request: stop asking after the first one
       health.genOutOfCredits = true;
-      sayOnce(ctx, "gen-perm", "ElevenLabs refused (key lacks the sound_generation permission, or is invalid): generation is off for this run. " +
+      loudOnce(ctx, "gen-perm", "ElevenLabs REFUSED the key (it lacks the sound_generation permission, or is invalid): generation is off for this run. " +
         "Fix: elevenlabs.io → API Keys → edit the key → enable Sound Effects / Sound Generation");
-    } else ctx.log(`${slot.id}: generation failed ${String(err)}`);
+    } else ctx.log(`${slot.id}: generation failed (${kind}, generation stays on) ${String(err)}`);
     return null;
   }
+}
+// once per run, and impossible to miss: in the progress log AND on stderr
+function loudOnce(ctx: SlotCtx, key: string, msg: string) {
+  if (health.said.has(key)) return;
+  sayOnce(ctx, key, `!! ${msg}`);
+  console.error(`\n!!!! ${msg}\n`);
 }
 
 async function resolveVoice(slot: VoiceSlot, ctx: SlotCtx): Promise<ResolvedSound[]> {

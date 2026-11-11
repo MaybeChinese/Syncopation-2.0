@@ -9,3 +9,4 @@ public/sounds/*.ogg
 library.prepared.json
 sessions/
 .cache/
+weights.learned.json

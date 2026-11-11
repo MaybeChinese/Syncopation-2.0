@@ -1,0 +1,19 @@
+{
+  // Type-checks the root engine (npx tsc --noEmit -p .). Run by tsx, so nothing is emitted.
+  // Scoped to the engine + its imports; convex/ functions (need convex/_generated), src/pages and web/ are left out.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["predict.ts", "monitor.ts", "lib/**/*.ts", "scripts/replay.ts", "convex/lib/**/*.ts"],
+  "exclude": ["node_modules", "convex/_generated", "src", "web", "sessions", "bench"]
+}

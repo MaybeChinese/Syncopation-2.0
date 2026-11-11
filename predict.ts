@@ -13,11 +13,28 @@
 import * as readline from "node:readline";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { listen, setKeyterms } from "./stt"; // live voice → text lives in stt.ts
 import { createMonitor, type Found } from "./monitor";
-import { playOnce, setLoop, setLevel, stopAll, duck, playerName, startMixer, waitForBrowser, preload, pickCompatible, setMixLogger, soundProfile, setSpace } from "./mixer"; // browser mixer with afplay fallback (player.ts)
+import * as mixer from "./mixer"; // browser mixer with afplay fallback (player.ts)
+import { stopAll, playerName, startMixer, waitForBrowser, pickCompatible, setMixLogger, soundProfile } from "./mixer";
 import { expandLibrary, finishLibrary } from "./scripts/buildLibrary"; // extra scraping rounds while the talk is running
 import { providerStatus } from "./convex/lib/pipeline";
+import { callClaude, callTool, logClaudeError, describeClaudeError, ClaudeError, isClaudeMocked, rateLimitedLog } from "./lib/claude";
+import { getSubscription } from "./convex/lib/providers/elevenlabs";
+
+// SYNC_AUDIO=off (the replay harness): every sound decision still runs, nothing is sent to a speaker
+const AUDIO_OFF = process.env.SYNC_AUDIO === "off";
+const playOnce: typeof mixer.playOnce = (...a) => (AUDIO_OFF ? false : mixer.playOnce(...a));
+const setLoop: typeof mixer.setLoop = (...a) => { if (!AUDIO_OFF) mixer.setLoop(...a); };
+const setLevel: typeof mixer.setLevel = (...a) => { if (!AUDIO_OFF) mixer.setLevel(...a); };
+const duck: typeof mixer.duck = (...a) => { if (!AUDIO_OFF) mixer.duck(...a); };
+const preload: typeof mixer.preload = (...a) => (AUDIO_OFF ? [] : mixer.preload(...a));
+const setSpace: typeof mixer.setSpace = (...a) => { if (!AUDIO_OFF) mixer.setSpace(...a); };
+// SYNC_NO_SCRAPE=1 (the replay harness): no live scraping, batch 2 or monitor fetches (no Freesound / ElevenLabs traffic)
+const NO_SCRAPE = process.env.SYNC_NO_SCRAPE === "1";
+// Claude deadlines (whole call, retries included): the background calls get 8 s, the arbiter keeps its 3 s
+const PREP_TIMEOUT_MS = 8000, PREDICT_TIMEOUT_MS = 8000, PLAN_TIMEOUT_MS = 8000, ARBITER_TIMEOUT_MS = 3000;
 
 // =====================================================================
 // 1. TALK + SOUND LIBRARY
@@ -155,12 +172,9 @@ async function prepareLibrary() {
       }
       indexLibrary(); return "cached";
     }
-  } catch { }
+  } catch (e) { console.error(`[prep] ${cacheFile} unreadable (${(e as Error).message}), preparing again`); }
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
+    const { input, stopReason } = await callTool({
         model: "claude-haiku-5-5", max_tokens: 8000,
         tools: [{
           name: "prep", description: "Trigger phrases per sound", input_schema: {
@@ -186,10 +200,8 @@ async function prepareLibrary() {
           role: "user", content: `Prepare this sound library for live, unscripted speech of ANY topic.\n` +
             todo.map(s => `- ${s.id} (${s.role}): ${s.description || ""} tags: ${s.tags.join(", ")}`).join("\n")
         }],
-      }),
-    });
-    const data: any = await res.json();
-    const out = data.content?.find((b: any) => b.type === "tool_use")?.input?.sounds ?? [];
+      }, { label: "prepareLibrary", timeoutMs: PREP_TIMEOUT_MS });
+    const out: any[] = Array.isArray(input?.sounds) ? input.sounds : [];
     for (const o of out) {
       const s = LIBRARY.find(x => x.id === o.id);
       if (!s) continue;
@@ -201,10 +213,13 @@ async function prepareLibrary() {
       if (typeof o.softness === "number" && s.softness === undefined) s.softness = Math.max(0, Math.min(1, o.softness));
     }
     indexLibrary();
-    if (!out.length) return `prep returned nothing (${data?.error?.message ?? data?.stop_reason ?? "no reply"}), using the library's own tags`;
+    if (!out.length) return `prep returned nothing (${stopReason || "no reply"}), using the library's own tags`;
     writeFileSync(cacheFile, JSON.stringify({ key, library: LIBRARY }, null, 2));
     return `prepared ${out.length} sounds`;
-  } catch { return "prep failed, using the library's own tags"; }
+  } catch (e) {
+    logClaudeError("prepareLibrary", e);
+    return `prep failed (${describeClaudeError(e)}), using the library's own tags`;
+  }
 }
 // BIG PICTURE = THREADS. The talk is a set of story threads, not one script. Each thread remembers where it was
 // left (story, state, tension, part of the arc, music, expectations, its own recent lines). The speaker can start
@@ -411,10 +426,7 @@ there should always be fitting music; sound effects only where something happens
     },
   };
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
+    const { input: out, stopReason } = await callTool<any>({
         model: "claude-haiku-5-5", max_tokens: 2200, // 5 slots: too low a limit cuts the reply off mid-answer
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         tools: [tool], tool_choice: { type: "tool", name: "update_story" },
@@ -422,12 +434,8 @@ there should always be fitting music; sound effects only where something happens
           role: "user", content: `What the speaker is actually talking about now: "${storyNow()}"\nStory threads so far: ${threadList()}\nPrevious state: ${JSON.stringify(prev ?? {})}\n${timeNote()}\nStory so far:\n${recent.join("\n")}\nSentence [${index}] just finished. Judge it in hindsight (last_sound), then predict [${index + 1}] … [${index + 5}]. Rethink where the story is going from everything said so far; drop old expectations the speaker has moved past.${rethink.pending ? `
 IMPORTANT: your recent predictions kept missing what the speaker actually said (${rethink.reason}). Throw away your old picture and rebuild it from scratch from the speech itself: what is this talk really about, where is it going next, which sounds will fit.` : ""}`
         }],
-      }),
-    });
-    const data: any = await res.json();
-    if (!res.ok) { console.error("Claude error:", data?.error?.message ?? data); return null; }
-    if (data.stop_reason === "max_tokens") console.error("[CLAUDE] reply was cut off (max_tokens) — using what arrived");
-    const out = data.content?.find((b: any) => b.type === "tool_use")?.input;
+      }, { label: "predictNext3", timeoutMs: PREDICT_TIMEOUT_MS });
+    if (stopReason === "max_tokens") console.error("[CLAUDE] reply was cut off (max_tokens) — using what arrived");
     if (!out?.state) { console.error("[CLAUDE] reply had no story state, skipping this update"); return null; }
     // Fill anything missing so one incomplete reply can never crash the loop
     // Anything missing or empty keeps its PREVIOUS value: an incomplete reply must never reset the story
@@ -457,7 +465,7 @@ IMPORTANT: your recent predictions kept missing what the speaker actually said (
         missing: Array.isArray(s.missing) ? s.missing.filter((m: any) => m && typeof m.sound === "string" && typeof m.p === "number") : [] }));
     return { state, ms: Date.now() - started, slots };
   } catch (e) {
-    console.error("Claude call failed:", e);
+    logClaudeError("predictNext3", e);
     return null;
   }
 }
@@ -525,16 +533,35 @@ const tagHit = (said: string, tag: string) => said.includes(norm(tag));
 
 // LEARNED SCORER (online logistic regression) — p(play) = sigmoid(w · x)
 // Labels come from Claude's hindsight (which sound the last sentence deserved) and from /good, /skip.
-// Every correct call pushes the weights toward what worked; weights.json carries it to the next run.
+// Every correct call pushes the weights toward what worked during the run.
+// RUN-TO-RUN STABILITY: weights.json (committed) is READ-ONLY defaults, so every run starts from the same scorer.
+// What a run learned goes to weights.learned.json (gitignored), and is only written and loaded with LEARN_PERSIST=1;
+// loaded weights are clamped to ±2× each default's magnitude so a few odd runs can't drift the scorer far.
 const FEATS = ["bias", "claude", "words", "keyword", "tension fit", "on-topic", "repeat", "need", "context fit"];
 let W = [-3.0, 2.5, 2.5, 1.2, 0.5, 1.0, -3.0, 1.2, 1.5];
 const WEIGHTS_FILE = "weights.json";
+const LEARNED_FILE = "weights.learned.json";
+const LEARN_PERSIST = process.env.LEARN_PERSIST === "1";
 if (existsSync(WEIGHTS_FILE)) try {
   const saved = JSON.parse(readFileSync(WEIGHTS_FILE, "utf8")).W;
   if (Array.isArray(saved) && saved.length === W.length) W = saved; // older files with other features are ignored
   W[0] = Math.max(-3, Math.min(1, W[0])); // a cautious past run must not leave the scorer nearly silent
-} catch { }
-const saveWeights = () => writeFileSync(WEIGHTS_FILE, JSON.stringify({ W, feats: FEATS, updated: new Date().toISOString() }, null, 2));
+} catch (e) { console.error(`[weights] ${WEIGHTS_FILE} unreadable (${(e as Error).message}), using built-in defaults`); }
+const W_DEFAULT = [...W];
+const clampToDefaults = (ws: number[]) => ws.map((w, i) => { const m = 2 * Math.abs(W_DEFAULT[i]); return Math.max(-m, Math.min(m, w)); });
+let learnedLoaded = false;
+if (LEARN_PERSIST && existsSync(LEARNED_FILE)) try {
+  const saved = JSON.parse(readFileSync(LEARNED_FILE, "utf8")).W;
+  if (Array.isArray(saved) && saved.length === W.length && saved.every(v => typeof v === "number" && Number.isFinite(v))) {
+    W = clampToDefaults(saved);
+    W[0] = Math.max(-3, Math.min(1, W[0]));
+    learnedLoaded = true;
+  }
+} catch (e) { console.error(`[weights] ${LEARNED_FILE} unreadable (${(e as Error).message}), using ${WEIGHTS_FILE}`); }
+const saveWeights = () => {
+  if (!LEARN_PERSIST) return; // default: nothing a run learned carries over to the next one
+  writeFileSync(LEARNED_FILE, JSON.stringify({ W: clampToDefaults(W), feats: FEATS, updated: new Date().toISOString() }, null, 2));
+};
 const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 const dotW = (x: number[]) => x.reduce((a, v, i) => a + v * W[i], 0);
 const learnStats = { agree: 0, total: 0, updates: 0 };
@@ -576,7 +603,10 @@ async function loadEmbedder() {
   try {
     const { pipeline } = await import("@huggingface/transformers");
     embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
-  } catch { embedder = null; }
+  } catch (e) {
+    embedder = null;
+    console.error(`\n[embedder] FAILED to load the context model (${(e as Error).message}) → meaning-based matching is OFF, falling back to word overlap`);
+  }
 }
 const vecCache = new Map<string, Float32Array>();
 async function vec(t: string): Promise<Float32Array | null> {
@@ -612,13 +642,8 @@ async function contextFit(text: string, recentLines: string[]) {
 
 // ARBITER — when several sounds match one sentence, Claude decides which (up to 2), in what order, on which word.
 async function arbitrate(text: string, cands: { id: string; p: number; word: string }[], ctx: { recent: string[]; beats: string[] }): Promise<{ plays: { id: string; word: string }[]; reason: string } | null> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3000);
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST", signal: ctrl.signal,
-      headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
+    const { input } = await callTool<any>({
         model: "claude-haiku-5-5", max_tokens: 250,
         tools: [{
           name: "choose", description: "Pick the sound(s) for this sentence", input_schema: {
@@ -644,11 +669,10 @@ First check: does this sentence actually continue THIS story, or is it a random 
 Candidate sounds: ${cands.map(c => `${c.id} = ${CUES.find(s => s.id === c.id)?.description?.slice(0, 80) || c.id} (on "${c.word}", fast score ${f2(c.p)})`).join("; ")}.
 Pick 0, 1 or 2 of them, in the order they should play, each on the word it should land on. Prefer one strong sound over two weak ones.
 Pick a sound ONLY if the event it represents is itself happening or has just happened in this sentence. Do NOT pick it because it was predicted, because its noun is the subject of a sentence about something silent, or because it merely relates to the topic. When unsure, choose silence. Empty list = silence.` }],
-      }),
-    });
-    const data: any = await res.json();
-    return data.content?.find((b: any) => b.type === "tool_use")?.input ?? null;
-  } catch { return null; } finally { clearTimeout(timer); }
+      }, { label: "arbitrate", timeoutMs: ARBITER_TIMEOUT_MS });
+    if (!input || !Array.isArray(input.plays)) return null;
+    return { plays: input.plays, reason: String(input.reason ?? "") };
+  } catch (e) { logClaudeError("arbitrate", e); return null; }
 }
 
 // MEANING MATCH: sentence vs each sound's event description (only with the local model)
@@ -736,10 +760,7 @@ async function planWholeSpeech(shift?: string): Promise<void> {
     }
   };
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
+    const { input: out } = await callTool<any>({
         model: "claude-haiku-5-5", max_tokens: 1000,
         tools: [{
           name: "plan", description: "Sound plan for each part of the talk",
@@ -752,16 +773,13 @@ Summary: "${storyNow()}". Tone: ${STORY.tone}. Density: ${STORY.density}.${shift
 The talk has shifted: its main thread is now "${shift}" (currently in the ${mix.arc} part). Re-plan for where it is going from here.` : ""}
 For each part (setup, rising, climax, falling, resolution) set music level, ambience level, sound budget, whether stingers are allowed, and the min gap.
 Music must stay under the voice (never above 0.85). Save the biggest moments for the climax. Fewer sounds is better than too many.` }],
-      }),
-    });
-    const data: any = await res.json();
-    const out = data.content?.find((b: any) => b.type === "tool_use")?.input;
+      }, { label: "planWholeSpeech", timeoutMs: PLAN_TIMEOUT_MS });
     // Accept each part only if it came back complete; otherwise keep the previous values for that part
     if (out) for (const a of ARCS) {
       const sec = out[a];
       if (sec && ["music", "ambience", "sfxBudget", "gap"].every(k => typeof sec[k] === "number")) PLAN[a] = { ...sec, stingers: !!sec.stingers };
     }
-  } catch { /* keep fallback */ }
+  } catch (e) { logClaudeError("planWholeSpeech", e); /* keep the previous / fallback plan */ }
 }
 
 // Live mix state — smoothed, so levels glide instead of jumping
@@ -950,7 +968,13 @@ function treatment(r: Cand, volScale = 1) {
     releaseMs: Math.round(r.s.tail !== undefined ? 0.65 * (120 + r.s.tail ** 2 * 2200) + 0.35 * (120 + soften * soften * 1400) : 120 + soften * soften * 1400),
   };
 }
-function playSound(r: Cand, word: string, text: string, tag = "PLAY", volScale = 1) {
+// FIRE HOOK (replay harness, tests): told about every sound that fires, and which path fired it
+export type FirePath = "instant" | "early" | "decide" | "arbiter" | "monitor" | "late";
+export type FireEvent = { soundId: string; word: string; path: FirePath; text: string; at: number };
+let fireHook: ((e: FireEvent) => void) | null = null;
+const PATH_OF: Record<string, FirePath> = { "PLAY INSTANT": "instant", "PLAY EARLY": "early", "PLAY": "decide", "PLAY FAST": "monitor", "PLAY LATE": "late" };
+function playSound(r: Cand, word: string, text: string, tag = "PLAY", volScale = 1, path: FirePath = PATH_OF[tag] ?? "decide") {
+  fireHook?.({ soundId: r.s.id, word, path, text, at: Date.now() });
   lastSound = r.s.id; lastSoundX = r.x; lastAnyPlay = Date.now();
   lastPlayed.set(r.s.id, Date.now());
   consume(r.s.id);
@@ -975,6 +999,23 @@ const SMALL = new Set(["the", "a", "an", "my", "his", "her", "their", "our", "yo
 // Claude's big-picture list (refreshed every sentence): sounds that genuinely enhance the story right now.
 // null until the first update (the library was built for this theme, so everything is allowed until then).
 let fitsNow: Set<string> | null = null;
+// COLD-START SEED (built from the prepared library, or its heuristic phrases, before the talk starts): per sound, the
+// single-word instant phrases that exactly match the sound's own label / id words or tags. Used only while fitsNow is
+// still null, so the first relevant sentence of a cold run can fire before Claude's first reply. Multi-word instant
+// phrases never needed fitsNow.
+const coldSeed = new Map<string, Set<string>>();
+function seedColdStart(): string {
+  coldSeed.clear();
+  const parts: string[] = [];
+  for (const s of CUES) {
+    const own = new Set([...s.id.split("_"), ...s.tags].map(t => t.toLowerCase().trim()).filter(t => t && !t.includes(" ")).map(stem));
+    const words = (s.instant ?? []).map(p => p.trim().toLowerCase()).filter(p => p && !p.includes(" ") && own.has(stem(p)));
+    const multi = (s.instant ?? []).filter(p => p.trim().includes(" "));
+    if (words.length) coldSeed.set(s.id, new Set(words));
+    if (words.length || multi.length) parts.push(`${s.id}: ${[...words, ...multi.map(m => `"${m}"`)].slice(0, 6).join(", ")}`);
+  }
+  return parts.join(" | ") || "(no strong phrases in this library)";
+}
 function instantScan(text: string, lagMs: number, arrived: number): boolean {
   const now = Date.now();
   if (now - instantGate.last < 1500) return false; // sounds don't pile up ("a gunshot cracked" = one event, not gunshot + glass crack)
@@ -1010,7 +1051,10 @@ function instantScan(text: string, lagMs: number, arrived: number): boolean {
       const w0 = stem(named!.trim());
       const ownOther = [...s.id.split("_"), ...(s.description ?? "").split(/\s+/)].map(stem).filter(w => w && w !== w0 && !SMALL.has(w));
       const backed = ownOther.some(w => tailWords.includes(w));
-      if ((!backed && (!fitsNow || !fitsNow.has(s.id))) || (state?.sound_need ?? 0.5) < 0.2) continue;
+      // COLD START: until Claude's first big-picture list arrives, a single word seeded from the library itself
+      // (it IS one of the sound's own label words / tags) counts as approved
+      const seededOk = !fitsNow && (coldSeed.get(s.id)?.has(named!.trim().toLowerCase()) ?? false);
+      if ((!backed && !seededOk && (!fitsNow || !fitsNow.has(s.id))) || (state?.sound_need ?? 0.5) < 0.2) continue;
     }
     if (!armed && !named) continue;
     // ONE SPOKEN WORD = ONE SOUND: "glass shattered" must not fire both glass_break and plate_crash
@@ -1084,10 +1128,11 @@ let sttLag = 0;
 
 // Sentences are handled one at a time, in order (the arbiter may wait on Claude)
 let chain = Promise.resolve();
+let engineErrors = 0; // sentences / replies that threw (logged; the replay harness fails on any)
 const handleQueued = (text: string, lagMs = 0) => {
   const arrived = Date.now();
   if (!text.trim().startsWith("/")) duck();
-  chain = chain.then(() => { sttLag = lagMs; return handle(text, arrived); }).catch(e => console.error(e));
+  chain = chain.then(() => { sttLag = lagMs; return handle(text, arrived); }).catch(e => { engineErrors++; console.error(e); });
 };
 
 async function handle(text: string, arrived = Date.now()) {
@@ -1132,6 +1177,7 @@ async function handle(text: string, arrived = Date.now()) {
   const contenders = tauNow === Infinity || cf.insert || already.length ? [] : d.ranked.filter(r => r.evidence && !already.some(a => a.id === r.s.id)).slice(0, 4);
   let picks: { r: typeof d.ranked[number]; word: string }[] = [];
   let claudeSaid = ""; // Claude's reason when it checked this sentence
+  let arbiterChose = false; // the picks came from the arbiter (Claude answered in time)
   // Instant when one sound clearly matches (no Claude round trip, ~1.5 s saved); several matches or a weak one are still checked by Claude.
   const single = contenders.length === 1 && !contenders[0].weak && contenders[0].p > tauNow;
   if (single) {
@@ -1146,7 +1192,7 @@ async function handle(text: string, arrived = Date.now()) {
     const a = await arbitrate(text, cands, { recent, beats: [...new Set(expects.map(e => e.beat))] });
     if (a) {
       say(C.slow, "ASK", `Claude chose ${a.plays.map(x => `${x.id} on "${x.word}"`).join(" then ") || "silence"} (${Date.now() - t0} ms): ${a.reason}`);
-      claudeSaid = a.reason;
+      claudeSaid = a.reason; arbiterChose = true;
       lat.check.push(Date.now() - t0);
       picks = a.plays.map(x => ({ r: contenders.find(c => c.s.id === x.id)!, word: x.word })).filter(x => x.r)
         // the landing word must really be in the sentence; otherwise use the matched word
@@ -1167,7 +1213,7 @@ async function handle(text: string, arrived = Date.now()) {
     const blocked = planBlocks(r.s);
     if (blocked) { lastBlock = `${r.s.id} fits, but ${blocked}`; continue; }
     played.push(r.s.id);
-    playSound(r, word, text);
+    playSound(r, word, text, "PLAY", 1, arbiterChose ? "arbiter" : "decide");
   }
   const sound = played.join(" + ");
   const decideMs = Date.now() - arrived;
@@ -1196,7 +1242,8 @@ async function handle(text: string, arrived = Date.now()) {
   recent.push(`[${index}] ${text}`); if (recent.length > 8) recent.shift();
   if (!cfInsert) { active.lines.push(text); if (active.lines.length > 6) active.lines.shift(); heardQueue.push(text); topUp(""); } // what was just said drives the next scrape round, without waiting for Claude's prediction
   const i = index;
-  predictNext3([...recent], i, state).then(r => {
+  const job = predictNext3([...recent], i, state).then(r => {
+    // stale only if a NEWER reply has already been applied (lastTracked moves only when a reply is applied)
     if (!r || i <= lastTracked) return;
     // THREADS (Claude's verdict): resume a paused thread, start a new one, or keep the active one
     const target = threads.find(t => t.id === r.state.thread);
@@ -1206,7 +1253,9 @@ async function handle(text: string, arrived = Date.now()) {
     else if (target === active && r.state.current_story && r.state.continues_story >= 0.5) active.story = r.state.current_story; // keep the picture fresh
     const threadChanged = active !== before;
     // A reply about an insert or a not-yet-adopted new story must not overwrite the active thread's memory
-    const onThread = threadChanged || !r.state.thread || r.state.thread === active.id;
+    // The FIRST reply for a thread always applies: with nothing to protect yet, a "new"/"insert" label on the opening
+    // sentence used to drop Claude's first listen_for / fits_now, leaving the talk un-armed until a later reply
+    const onThread = threadChanged || !r.state.thread || r.state.thread === active.id || !active.state;
     lastTracked = i; state = r.state;
     if (onThread) active.state = r.state;
     if (r.state.space) setSpace(r.state.space);
@@ -1262,8 +1311,11 @@ async function handle(text: string, arrived = Date.now()) {
     if (onThread) setArc(r.state.arc);
     if (onThread) vote("music", r.state.mood);
     if (onThread) vote("ambience", r.state.setting);
-  });
+  }).catch(e => { engineErrors++; console.error(`[claude] applying the predictNext3 reply for [${i}] failed: ${(e as Error)?.stack ?? e}`); });
+  inFlight.add(job); job.finally(() => inFlight.delete(job));
 }
+// background Claude predictions still running (the replay harness waits for them before its summary)
+const inFlight = new Set<Promise<unknown>>();
 
 // Adds freshly scraped records to the running talk: library, Claude's options, mixer, trigger phrases
 async function mergeSounds(fresh: any[], dir: string, prep = true): Promise<Sound[]> {
@@ -1339,7 +1391,7 @@ let topUps = 0, lastTopUp = 0, topUpBusy = false, stuckSaid = false;
 let pendingBets = "";
 async function topUp(upcoming: string, urgent = false) {
   if (urgent) pendingBets = upcoming; // kept until a round runs, even if one is busy now
-  if (topUpBusy || topUps >= MAX_TOPUPS || LIBRARY === DEMO_LIBRARY || !existsSync(LIBRARY_FILE)) return;
+  if (NO_SCRAPE || topUpBusy || topUps >= MAX_TOPUPS || LIBRARY === DEMO_LIBRARY || !existsSync(LIBRARY_FILE)) return;
   if (!upcoming && pendingBets) { upcoming = pendingBets; urgent = true; }
   if (!heardQueue.length && !upcoming) return;
   if (!urgent && topUps > 0 && Date.now() - lastTopUp < TOPUP_GAP_MS) return; // what was heard stays queued for the next round
@@ -1385,8 +1437,99 @@ async function topUp(upcoming: string, urgent = false) {
   } finally { topUpBusy = false; if (pendingBets) topUp(""); else if (heardQueue.length) setTimeout(() => topUp(""), TOPUP_GAP_MS); } // bets first, then speech that arrived meanwhile
 }
 
+// STARTUP PREFLIGHT: one cheap Claude call + the ElevenLabs credit check (no credits spent). Anything broken gets a
+// banner that says what is degraded, instead of the talk silently "not latching".
+async function preflight(): Promise<{ claudeOk: boolean; elevenCredits: number | null }> {
+  if (process.env.SYNC_PREFLIGHT === "off") return { claudeOk: true, elevenCredits: null };
+  const elKey = process.env.ELEVENLABS_API_KEY;
+  const [claudeErr, el] = await Promise.all([
+    callClaude({ model: "claude-haiku-5-5", max_tokens: 1, messages: [{ role: "user", content: "ping" }] }, { label: "preflight", timeoutMs: 8000, maxRetries: 1 })
+      .then(() => null, (e: unknown) => e),
+    elKey ? getSubscription(elKey).then(s => s, (e: unknown) => e as Error) : Promise.resolve(undefined),
+  ]);
+  const problems: string[] = [];
+  if (claudeErr) {
+    const auth = claudeErr instanceof ClaudeError && (claudeErr.kind === "auth" || claudeErr.kind === "permission");
+    problems.push(`Claude ${auth ? "AUTH FAILED" : "UNREACHABLE"} (${describeClaudeError(claudeErr)}).`,
+      `  Degraded: no story tracking (listen_for / fits_now), no arbiter checks, no library prep, no talk plan.`,
+      `  Still works: the library's own instant phrases (cold-start seed) and the fast scorer.${auth ? " Fix ANTHROPIC_API_KEY in .env (npm run keys)." : ""}`);
+  }
+  let elevenCredits: number | null = null;
+  if (!elKey) problems.push("ElevenLabs: no ELEVENLABS_API_KEY → no generated sounds; missing sounds can only come from Freesound.");
+  else if (el instanceof Error) {
+    const kind = (el as any).kind;
+    if (kind === "auth" || kind === "out_of_credits") problems.push(`ElevenLabs key REJECTED (${el.message}) → generated sounds OFF; missing sounds can only come from Freesound.`);
+    else problems.push(`ElevenLabs credit check failed (${el.message}); generation stays on and will be retried per sound.`);
+  } else if (el) {
+    elevenCredits = el.credits;
+    if (el.credits <= 0) problems.push(`ElevenLabs OUT OF CREDITS (${el.used} of ${el.limit} used, ${el.tier} plan) → generated sounds OFF for this run; missing sounds can only come from Freesound.`);
+  }
+  const ok = `Preflight: Claude ${claudeErr ? "FAILED" : isClaudeMocked() ? "ok (CLAUDE_MOCK)" : "ok"} | ElevenLabs ${!elKey ? "no key" : el instanceof Error ? "check failed" : `${elevenCredits} credits`}`;
+  if (!problems.length) console.log(ok);
+  else {
+    const bar = "!".repeat(78);
+    console.log(`\n${bar}\n!! DEGRADED START\n${problems.map(p => `!! ${p}`).join("\n")}\n${bar}\n`);
+  }
+  return { claudeOk: !claudeErr, elevenCredits };
+}
+
+const withDeadline = <T>(p: Promise<T>, ms: number, onTimeout: () => T): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([p, new Promise<T>(r => { timer = setTimeout(() => r(onTimeout()), ms); })]).finally(() => clearTimeout(timer));
+};
+const EMBEDDER_TIMEOUT_MS = 60_000; // first run downloads ~25 MB
+
+// Everything the talk needs before it starts. Awaited (not in the background), so the first sentence of a cold run already
+// has the prepared library, the context model and the cold-start phrases. Failures are logged loudly; the talk still starts.
+async function startup() {
+  await preflight();
+  console.log("\nPlanning the sound for the whole talk, preparing the library and loading the context model (first run downloads ~25 MB)…");
+  const sfxLib = LIBRARY.filter(s => s.role === "sfx" || s.role === "stinger");
+  const withMeta = sfxLib.filter(s => s.emphasis !== undefined && s.softness !== undefined && s.lengthS !== undefined && s.attack !== undefined && s.tail !== undefined).length;
+  let prepLate = false;
+  const [prep] = await Promise.all([
+    withDeadline(prepareLibrary().catch(e => `prep crashed (${(e as Error).message}), using the library's own tags`).then(r => {
+      if (prepLate) console.log(`[prep] arrived late (${r}); cold-start phrases now: ${seedColdStart()}`);
+      return r;
+    }), PREP_TIMEOUT_MS + 1500, () => { prepLate = true; return "prep TIMED OUT, using the library's own tags (it may still land during the talk)"; }),
+    withDeadline(loadEmbedder().then(() => true), EMBEDDER_TIMEOUT_MS, () => false).then(done =>
+      console.log(embedder ? "Context model: ready"
+        : `[embedder] context model NOT AVAILABLE${done ? "" : ` (still loading after ${EMBEDDER_TIMEOUT_MS / 1000} s)`} → word overlap only (run: npm install @huggingface/transformers)`)),
+    planWholeSpeech(),
+  ]);
+  const prepFailed = /fail|TIMED OUT|nothing|crashed/.test(prep);
+  console.log(`${prepFailed ? "[prep] " : ""}Sound library: ${LIBRARY.length} sounds from ${existsSync(LIBRARY_FILE) ? LIBRARY_FILE : "the built-in demo"} → ${prep}\n  planner metadata (length / softness / attack / tail / emphasis) on ${withMeta}/${sfxLib.length} effects${withMeta < sfxLib.length ? " (the rest use the measured clip + defaults)" : ""}`);
+  console.log(`Cold-start phrases (fire before Claude's first reply): ${seedColdStart()}`);
+  console.log(`Sound plan for a ${clock.estMin} min talk${clock.speed !== 1 ? ` (test clock ${clock.speed}x)` : ""}:`);
+  console.table(Object.fromEntries(ARCS.map(a => [a, { ...PLAN[a], sounds: budget(a) }])));
+  console.log(learnedLoaded ? `Weights: ${WEIGHTS_FILE} defaults + learned ${LEARNED_FILE} (LEARN_PERSIST=1, clamped to ±2× defaults)`
+    : `Weights: ${WEIGHTS_FILE} defaults (read-only)${LEARN_PERSIST ? `; what this run learns is saved to ${LEARNED_FILE}` : "; nothing learned is kept (LEARN_PERSIST=1 to keep it)"}`);
+}
+
+function applyPreset(preset: any) {
+  const kws: string[] = (Array.isArray(preset.keywords) && preset.keywords.length ? preset.keywords
+    : CUES.flatMap(s => s.tags.slice(0, 2))).map((k: string) => String(k).toLowerCase().trim()).filter(Boolean);
+  Object.assign(STORY, {
+    summary: preset.theme && !String(preset.summary).toLowerCase().includes(String(preset.theme).toLowerCase()) ? `${preset.theme}: ${preset.summary}` : preset.summary,
+    keywords: [...new Set(kws)], tone: preset.tone, density: preset.density
+  });
+  TAU = BASE_TAU[STORY.density];
+  if (!clock.estMin) clock.estMin = Number(preset.minutes) || 5;
+  console.log(`Setup loaded: "${STORY.summary}" | ${STORY.density} | ~${clock.estMin} min`);
+}
+
+// --type --stream: one typed line is replayed word by word (partials), then handled as the final sentence
+function streamLine(line: string, wordMs = 250) {
+  if (line.trim().startsWith("/")) return handleQueued(line);
+  const ws = line.trim().split(/\s+/);
+  chain = chain.then(async () => {
+    for (let k = 1; k <= ws.length; k++) { await handlePartial(ws.slice(0, k).join(" ")); await new Promise(r => setTimeout(r, wordMs)); }
+  });
+  handleQueued(line);
+}
+
 async function main() {
-  if (!process.env.ANTHROPIC_API_KEY) return console.error("Set ANTHROPIC_API_KEY first.");
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.CLAUDE_MOCK) return console.error("Set ANTHROPIC_API_KEY first.");
   // One queue for all keyboard input, so nothing typed (or pasted) early gets lost
   const rl = readline.createInterface({ input: process.stdin });
   const queued: string[] = [];
@@ -1405,17 +1548,8 @@ async function main() {
   // cli.ts passes its answers in a file (--setup <json>), so nothing is asked twice
   const setupArg = process.argv.indexOf("--setup");
   const preset = setupArg >= 0 && existsSync(process.argv[setupArg + 1]) ? JSON.parse(readFileSync(process.argv[setupArg + 1], "utf8")) : null;
-  if (preset) {
-    const kws: string[] = (Array.isArray(preset.keywords) && preset.keywords.length ? preset.keywords
-      : CUES.flatMap(s => s.tags.slice(0, 2))).map((k: string) => String(k).toLowerCase().trim()).filter(Boolean);
-    Object.assign(STORY, {
-      summary: preset.theme && !String(preset.summary).toLowerCase().includes(String(preset.theme).toLowerCase()) ? `${preset.theme}: ${preset.summary}` : preset.summary,
-      keywords: [...new Set(kws)], tone: preset.tone, density: preset.density
-    });
-    TAU = BASE_TAU[STORY.density];
-    if (!clock.estMin) clock.estMin = Number(preset.minutes) || 5;
-    console.log(`Setup loaded: "${STORY.summary}" | ${STORY.density} | ~${clock.estMin} min`);
-  } else {
+  if (preset) applyPreset(preset);
+  else {
     console.log("Setup — press Enter to keep the value in brackets.\n");
     STORY.summary = await ask("What is your talk about (story, vibe, goal)?", STORY.summary);
     STORY.keywords = (await ask("Keywords, comma separated", STORY.keywords.join(", "))).split(",").map(k => k.trim().toLowerCase()).filter(Boolean);
@@ -1425,22 +1559,9 @@ async function main() {
     TAU = BASE_TAU[STORY.density];
     if (!clock.estMin) clock.estMin = Number(await ask("How many minutes will you talk?", "5")) || 5;
   }
-  console.log("\nPlanning the sound for the whole talk…");
-  process.stdout.write("Loading the context model (first run downloads ~25 MB)… ");
-  // model load ~5-10 s and the talk plan (one Claude call) run together; library prep (only for sounds the scraper's
-  // planner didn't already describe) runs in the background and never holds up the start. Until it lands, those sounds
-  // use the built-in phrase heuristics.
-  const sfxLib = LIBRARY.filter(s => s.role === "sfx" || s.role === "stinger");
-  const withMeta = sfxLib.filter(s => s.emphasis !== undefined && s.softness !== undefined && s.lengthS !== undefined && s.attack !== undefined && s.tail !== undefined).length;
-  prepareLibrary().then(r => console.log(`\nSound library: ${LIBRARY.length} sounds from ${existsSync(LIBRARY_FILE) ? LIBRARY_FILE : "the built-in demo"} → ${r}\n  planner metadata (length / softness / attack / tail / emphasis) on ${withMeta}/${sfxLib.length} effects${withMeta < sfxLib.length ? " (the rest use the measured clip + defaults)" : ""}`));
-  await Promise.all([
-    loadEmbedder().then(() => console.log(embedder ? "ready" : "not available, using word overlap (run: npm install @huggingface/transformers)")),
-    planWholeSpeech(),
-  ]);
-  console.log(`Sound plan for a ${clock.estMin} min talk${clock.speed !== 1 ? ` (test clock ${clock.speed}x)` : ""}:`);
-  console.table(Object.fromEntries(ARCS.map(a => [a, { ...PLAN[a], sounds: budget(a) }])));
+  // preflight, then the talk plan, library prep and context model, all awaited (see startup())
+  await startup();
   process.on("SIGINT", endTalk);
-  console.log(existsSync(WEIGHTS_FILE) ? `Loaded learned weights from ${WEIGHTS_FILE}` : "Starting with default weights (they'll be saved to weights.json at /end)");
   // --web: sound goes to the browser mixer (crossfades, ducking, smooth levels); otherwise afplay plays from the terminal
   if (process.argv.includes("--web")) {
     try {
@@ -1454,8 +1575,8 @@ async function main() {
   const analysed = preload(LIBRARY.flatMap(s => (s.files ?? []).map(file => ({ file, role: s.role, id: s.id }))));
   if (analysed.length) console.log("Music & stingers (tempo, key):\n  " + analysed.join("\n  "));
   clock.startedAt = Date.now();
-  loadBatch2(); // background: the rest of the library arrives while you talk
-  if (LIBRARY !== DEMO_LIBRARY && existsSync(LIBRARY_FILE)) monitor = createMonitor({
+  if (!NO_SCRAPE) loadBatch2(); // background: the rest of the library arrives while you talk
+  if (!NO_SCRAPE && LIBRARY !== DEMO_LIBRARY && existsSync(LIBRARY_FILE)) monitor = createMonitor({
     dir: dirname(LIBRARY_FILE),
     library: () => LIBRARY.filter(s => s.role !== "music").map(s => `${s.id}${s.description ? ` (${s.description.slice(0, 30)})` : ""}`),
     onFound, log: m => say(C.slow, "MONITOR", m),
@@ -1469,16 +1590,7 @@ async function main() {
   if (process.argv.includes("--type")) {
     console.log("Type the story one sentence at a time.\n");
     // --stream: replay each typed line word by word, like live streaming, to test early firing without a mic
-    onLine = process.argv.includes("--stream")
-      ? (line: string) => {
-        if (line.trim().startsWith("/")) return handleQueued(line);
-        const ws = line.trim().split(/\s+/);
-        chain = chain.then(async () => {
-          for (let k = 1; k <= ws.length; k++) { await handlePartial(ws.slice(0, k).join(" ")); await new Promise(r => setTimeout(r, 250)); }
-        });
-        handleQueued(line);
-      }
-      : handleQueued;
+    onLine = process.argv.includes("--stream") ? (line: string) => streamLine(line) : handleQueued;
     queued.splice(0).forEach(onLine); // anything typed while the plan was loading
     rl.on("close", () => { chain.then(() => setTimeout(printTimeline, 1500)); });
     return;
@@ -1489,7 +1601,7 @@ async function main() {
   queued.splice(0).forEach(onLine);
   console.log("Listening… speak in sentences. Type commands + Enter anytime.\n");
   setKeyterms([...CUES.flatMap(s => [...(s.instant ?? []), ...s.tags]), ...STORY.keywords].filter(t => t.split(/\s+/).length <= 3)); // the speech model hears these words right
-  await listen(handleQueued, msg => say(C.fast, "MIC", msg), (text, lag) => { handlePartial(text, lag).catch(() => { }); });
+  await listen(handleQueued, msg => say(C.fast, "MIC", msg), (text, lag) => { handlePartial(text, lag).catch(e => rateLimitedLog("partial", `[partial] handling a partial transcript failed: ${(e as Error)?.message ?? e}`)); });
 }
 
 // =====================================================================
@@ -1579,10 +1691,28 @@ function printTimeline() {
       "Claude ms": Math.round(avg(rows.filter(t => t.claudeMs).map(t => t.claudeMs!))) || "—",
     }];
   })));
-  console.log(`learned weights: ${FEATS.map((f, k) => `${f} ${W[k].toFixed(2)}`).join(", ")} (${learnStats.updates} updates, saved to ${WEIGHTS_FILE})`);
+  console.log(`learned weights: ${FEATS.map((f, k) => `${f} ${W[k].toFixed(2)}`).join(", ")} (${learnStats.updates} updates, ${LEARN_PERSIST ? `saved to ${LEARNED_FILE}` : `not saved; ${WEIGHTS_FILE} is read-only, LEARN_PERSIST=1 keeps them`})`);
   console.log("saw it coming = of the sentences that deserved a sound (Claude's hindsight), how many Claude had anticipated.\n" +
     "fast loop vs hindsight = how often the instant decision matched what Claude judged right afterwards.\n" +
     "On unrelated speech a good model stays accurate by predicting silence (quiet) and plays ~0 sounds on off-topic speech.");
 }
 
-main();
+// ENGINE API for the replay harness (scripts/replay.ts) and tests: the same code path typed / streamed input uses.
+// Importing predict.ts does not start a talk; only running it directly (npm run mic / type, cli.ts, server.ts) does.
+export const engine = {
+  applyPreset,
+  startup,
+  /** like a typed line with --stream: partial transcripts word by word, then the final sentence */
+  streamLine,
+  /** resolves when every queued sentence is handled and every background Claude prediction has landed */
+  async drain() { for (let k = 0; k < 50; k++) { await chain; if (!inFlight.size) { await chain; if (!inFlight.size) return; } await Promise.allSettled([...inFlight]); } },
+  onFire(fn: ((e: FireEvent) => void) | null) { fireHook = fn; },
+  errors: () => engineErrors,
+  start() { clock.startedAt = Date.now(); active.story = STORY.summary; if (!threads.includes(active)) threads.push(active); vote("music", MOODS[0]); },
+  printTimeline,
+  /** what /end does with the weights: writes weights.learned.json only when LEARN_PERSIST=1 */
+  saveWeights,
+  library: () => ({ file: existsSync(LIBRARY_FILE) ? LIBRARY_FILE : "built-in demo", sounds: LIBRARY.length, cues: CUES.map(s => s.id) }),
+};
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
