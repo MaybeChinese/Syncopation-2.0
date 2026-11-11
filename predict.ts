@@ -381,7 +381,7 @@ function scoreFeedback(kind: "fit" | "outcome", good: boolean, insert = false) {
 
 // STREAMED: the reply is streamed and implied_now comes first, so `onImplied` gets each implied_now item the moment its
 // object is complete (about a second after the call starts), long before the state and the 5 slots have arrived.
-async function predictNext3(recent: string[], index: number, prev: State | null, onImplied?: (x: Implied, ms: number) => void): Promise<{ state: State; slots: Slot[]; implied: Implied[]; negated: string[]; ms: number } | null> {
+async function predictNext3(recent: string[], index: number, prev: State | null, onImplied?: (x: Implied, ms: number) => void): Promise<{ state: State; slots: Slot[]; implied: Implied[]; negated: string[]; ms: number; listenFresh: boolean } | null> {
   const started = Date.now();
   // SPEED: everything that changes every sentence (current story, threads, recent speech) goes in the message; the system
   // text below only changes when the library grows, so Claude's prompt cache reuses it and the answer starts sooner
@@ -546,7 +546,7 @@ IMPORTANT: your recent predictions kept missing what the speaker actually said (
         missing: Array.isArray(s.missing) ? s.missing.filter((m: any) => m && typeof m.sound === "string" && typeof m.p === "number") : [] }));
     const implied: Implied[] = (Array.isArray(out.implied_now) ? out.implied_now : []).map(toImplied).filter((x: Implied | null): x is Implied => !!x);
     const negated: string[] = (Array.isArray(out.negated) ? out.negated : []).filter((x: any) => typeof x === "string" && ids.has(x));
-    return { state, ms: Date.now() - started, slots, implied, negated };
+    return { state, ms: Date.now() - started, slots, implied, negated, listenFresh: Array.isArray(st.listen_for) && st.listen_for.length > 0 };
   } catch (e) {
     logClaudeError("predictNext3", e);
     return null;
@@ -1237,6 +1237,12 @@ let fitsNow: Set<string> | null = null;
 // literal words on the previous, stale list. Counted: fitsStats.missing of fitsStats.replies (logged with each miss).
 let fitsMissing = false;
 const fitsStats = { replies: 0, missing: 0 };
+// CURRENT LISTEN_FOR: "sound|word" for the listen_for items of the latest applied reply itself (empty when that reply gave
+// none and the previous list was kept). An instant hit armed by one of these bypasses the fits_now exclusion.
+let listenNow = new Set<string>();
+// NEGATED HOLD: sounds in the latest applied reply's `negated` (talked about, metaphor, hypothetical, ...) → the last
+// sentence whose instant hits are held (the 2 sentences after the one Claude read). Replaced by every applied reply.
+let negHold = new Map<string, number>();
 // COLD-START SEED (built from the prepared library, or its heuristic phrases, before the talk starts): per sound, the
 // single-word instant phrases that exactly match the sound's own label / id words or tags. Used only before Claude's first reply (fitsNow and state still null),
 // so the first relevant sentence of a cold run can fire before Claude answers. Multi-word instant
@@ -1304,6 +1310,12 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
       if ((!backed && !seededOk && !listed) || (state?.sound_need ?? 0.5) < 0.2) continue;
     }
     if (!armed && !named) continue;
+    // NEGATED HOLD: Claude's latest reply put this sound in `negated` → its instant hits wait 2 sentences (implied path decides)
+    const heldTo = negHold.get(s.id);
+    if (heldTo !== undefined && index + 1 <= heldTo) {
+      if (!instantGate.vetoed.has(s.id)) say(C.fast, "RANK", `${s.id} instant HELD: Claude's latest reply negated it, instant hits held through [${heldTo}] (left to Claude's reading)`);
+      instantGate.vetoed.add(s.id); continue;
+    }
     const negator = negationOf((armed ?? named)!);
     if (negator) {
       if (!instantGate.vetoed.has(s.id)) say(C.fast, "RANK", `${s.id} instant VETOED: "${negator}" negates "${armed ?? named}" (local negation)`);
@@ -1327,14 +1339,16 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
       tensionFit: 1 - Math.abs((state?.tension ?? 0.3) - s.intensity), bigPicture: !fitsNow ? 0 : fitsNow.has(s.id) ? 1 : -1,
       veto: 0, repeat: sinceMs < 30_000 ? 1 : sinceMs < 90_000 ? 0.5 : 0, offTopic: 1 - (state?.on_topic ?? 0.7),
     });
-    // FITS_NOW EXCLUSION (lib/ranker.ts fitsExcludes): Claude's big picture lists other sounds and not this one → a
-    // multi-word phrase must clear the ranker bar with this breakdown instead of bypassing it
-    const others = !armed && hitPhrase.trim().includes(" ") ? fitsExcludes(fitsNow, fitsMissing, s.id) : null;
+    // FITS_NOW EXCLUSION (lib/ranker.ts fitsExcludes): Claude's big picture lists other sounds and not this one → any
+    // instant hit (a phrase, or a single word backed by the sound's own word or the cold seed) must clear the ranker bar
+    // with this breakdown instead of bypassing it. A phrase armed in the CURRENT reply's listen_for still bypasses it.
+    const armedNow = !!armed && listenNow.has(`${s.id}|${armed.trim().toLowerCase()}`);
+    const others = !armedNow ? fitsExcludes(fitsNow, fitsMissing, s.id) : null;
     if (others) {
       const { tauNow } = currentTau();
       const { p } = rankScore(x, W);
       if (!(p >= tauNow)) {
-        if (!instantGate.vetoed.has(s.id)) logRank("NEAR", { s, x, notes: `instant phrase "${hitPhrase}" held: fits_now lists ${others.slice(0, 4).join(", ")} but not ${s.id}, so the phrase needs p ≥ τ` }, tauNow, "not fired instant");
+        if (!instantGate.vetoed.has(s.id)) logRank("NEAR", { s, x, notes: `instant ${single ? "word" : "phrase"} "${hitPhrase}" held (fits_now excludes): fits_now lists ${others.slice(0, 4).join(", ")} but not ${s.id}, so it needs p ≥ τ` }, tauNow, "not fired instant");
         instantGate.vetoed.add(s.id); continue;
       }
     }
@@ -1557,6 +1571,7 @@ async function handle(text: string, arrived = Date.now()) {
     // sentence used to drop Claude's first listen_for / fits_now, leaving the talk un-armed until a later reply
     const onThread = threadChanged || !r.state.thread || r.state.thread === active.id || !active.state;
     lastTracked = i; state = r.state;
+    negHold = new Map(r.negated.map(id => [id, i + 2] as const)); // NEGATED HOLD: instant hits wait through [i+1], [i+2]
     if (onThread) active.state = r.state;
     if (r.state.space) setSpace(r.state.space);
     if (rethink.pending) { rethink.pending = false; rethink.lowStreak = 0; rethink.surpriseStreak = 0; say(C.slow, "REGENERATE", "new picture in place"); }
@@ -1570,7 +1585,7 @@ async function handle(text: string, arrived = Date.now()) {
     if (bets.length) say(C.slow, "PREFETCH", bets.map(b => `${b.sound} ${f2(b.p)}`).join(", "));
     topUp(r.slots.map(s => s.beat).filter(Boolean).join("; ") +
       (bets.length ? `\nLikely next sounds the library LACKS (fetch these first): ${bets.map(b => `${b.sound} (p ${f2(b.p)})`).join(", ")}` : ""), bets.length > 0);
-    if (onThread) { setLiveWords(r.state.listen_for); fitsMissing = !Array.isArray(r.state.fits_now); if (!fitsMissing) fitsNow = new Set(r.state.fits_now); }
+    if (onThread) { setLiveWords(r.state.listen_for); listenNow = new Set(r.listenFresh ? r.state.listen_for.map(l => `${l.sound}|${(l.word ?? "").trim().toLowerCase()}`) : []); fitsMissing = !Array.isArray(r.state.fits_now); if (!fitsMissing) fitsNow = new Set(r.state.fits_now); }
     say(C.slow, "NEED", `sound need ${bar(r.state.sound_need ?? 0.5)} ${f2(r.state.sound_need ?? 0.5)} | focus: ${r.state.focus}`);
     if (r.state.scenario) say(C.slow, "SCENE", r.state.scenario);
     // MAIN THREAD SHIFT: old expectations no longer apply; re-plan the rest of the talk around the new focus

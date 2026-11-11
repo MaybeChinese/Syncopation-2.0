@@ -9,7 +9,7 @@ transparent scorer (`lib/ranker.ts`) combines the two.
 
 | path | when | what decides |
 |---|---|---|
-| `instant` | every partial transcript **and the final one** (so the last word of a sentence can fire) | rule: an armed `listen_for` phrase or an instant phrase that names the sound. A single word still needs Claude's `fits_now` (or the cold-start seed). A multi-word phrase needs p ≥ τ once `fits_now` lists other sounds but not this one. **Local negation veto**: a negator in the 3 words before the cue blocks it; so does a hypothetical frame ("as if", "could break"). |
+| `instant` | every partial transcript **and the final one** (so the last word of a sentence can fire) | rule: an armed `listen_for` phrase or an instant phrase that names the sound. A single word still needs Claude's `fits_now` (or own-word backing, or the cold-start seed). Any hit (phrase or single word) needs p ≥ τ once `fits_now` lists other sounds but not this one, unless the current reply armed it. A sound in the latest reply's `negated` is held for 2 sentences. **Local negation veto**: a negator in the 3 words before the cue blocks it; so does a hypothetical frame ("as if", "could break"). |
 | `early` | partials, ≥ 3 words, once Claude's state exists | ranker: exactly one non-weak, non-vetoed candidate with p ≥ τ and strong word evidence |
 | `decide` / `arbiter` | the final sentence | ranker: one clear candidate fires. When 2+ non-weak candidates are close, the arbiter (Claude, 3 s) picks. |
 | `implied` | as soon as each `implied_now` item has **streamed in** (the reply is streamed and `implied_now` comes first), and once more for the rest when the whole reply lands | ranker with Claude's `implied_now` confidence: fires with **no keyword needed** (see below) |
@@ -47,16 +47,32 @@ On the early / decide paths the same framed words are dropped from the word evid
 decide path would fire the phrase at sentence end (it did on `c_cupfinal` [7]: lex 1.0 from "break glass"). What is
 left (e.g. the object word "glass") is weak and deferred, so Claude's `implied_now` / `negated` decides.
 
-**Fits_now exclusion for phrases** (`fitsExcludes` in `lib/ranker.ts`). A multi-word instant phrase used to fire with
-no check. Once Claude's latest reply has a `fits_now` that lists other sounds and leaves this one out, the phrase must
-clear the bar: the instant breakdown (lexical 1, big picture -1, prior, tension, off-topic) needs p ≥ τ, otherwise it is
-logged as `[NEAR] … instant phrase "…" held` and left to the decide / implied paths. A missing `fits_now`, an empty one,
-or one that lists the sound changes nothing. Armed `listen_for` phrases already followed `fits_now`.
+**Fits_now exclusion for every instant hit** (`fitsExcludes` in `lib/ranker.ts`). Once Claude's latest reply has a
+`fits_now` that lists other sounds and leaves this one out, an instant hit must clear the bar: the instant breakdown
+(lexical 1 for a phrase or 0.85 for a single word, big picture -1, prior, tension, off-topic) needs p ≥ τ. Otherwise it
+is logged as `[NEAR] … instant word|phrase "…" held (fits_now excludes)` and left to the decide / implied paths. This
+covers multi-word phrases and single words, including a single word backed by the sound's own word ("his dog … who
+barks": `dog_bark` on "bark", backed by "dog") and cold-seed words. Two cases still bypass it:
+- a phrase armed in the **current** reply's `listen_for` (a list carried over from an earlier reply doesn't count). An
+  armed phrase also needs `fits_now` not to leave the sound out, so this exception rarely matters.
+- a missing or empty `fits_now`, which keeps the fallback (cold seed or own-word backing), as does a list that names
+  the sound.
+
+The cold-seed words count as approved only before Claude's first reply or when the latest reply left `fits_now` out.
+In both cases there is no list to exclude anything, so in practice the rule never holds a seed hit.
+
+**Negated hold.** When Claude's latest applied reply (about sentence [i]) puts a sound in `negated`, that sound's
+instant hits are held for sentences [i+1] and [i+2] and logged as `[RANK] <id> instant HELD`. The early / decide /
+implied paths still run. Each applied reply replaces the hold list, so a newer reply that no longer negates the sound
+lifts the hold.
 
 The near-miss and negation rules came from false fires on the **tuning** stories (`a_cabin`, `b_commute`). The last two
 rules came from false fires on `c_cupfinal` [7] ("could break glass": `glass_break` on the phrase "breaking glass") and
 `d_lakeday` [9] ("as if a crowd were cheering": `crowd_cheer` on own-word backing), so c and d are no longer clean
-held-out stories. `e_nightshift` was written and committed on its own before these rules, and is the held-out story now.
+held-out stories. `e_nightshift` was written and committed on its own before these rules. The single-word extension
+and the negated hold came from its false fire e[5] (`dog_bark` on own-word backing), so e is no longer clean held-out
+either. `f_farmmorning` was committed on its own (`test: add held-out story f`) before those two rules were written,
+and is the held-out story now.
 
 ## The score
 

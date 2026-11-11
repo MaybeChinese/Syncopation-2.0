@@ -108,10 +108,12 @@ export function hypotheticalBefore(words: string[], pos: number, span = 8): stri
   return null;
 }
 
-// FITS_NOW EXCLUSION: once Claude's latest reply has a fits_now that lists OTHER sounds and not this one, a multi-word
-// instant phrase for this sound no longer bypasses the ranker: it fires only with p ≥ τ ("breaking glass" in "a shot
-// that could break glass" in a story whose big picture is a football final). A missing fits_now, an empty list, or a
-// list that includes the sound changes nothing. Returns the sounds the list named (for the log), or null.
+// FITS_NOW EXCLUSION: once Claude's latest reply has a fits_now that lists OTHER sounds and not this one, an instant
+// hit for this sound (a multi-word phrase, or a single word backed by the sound's own word or the cold seed) no longer
+// bypasses the ranker: it fires only with p ≥ τ ("breaking glass" in "a shot that could break glass" in a story whose big
+// picture is a football final; "bark" in "his dog at home, who barks at the postman"). A missing fits_now, an empty list,
+// or a list that includes the sound changes nothing; the caller also exempts a phrase armed in the current reply's
+// listen_for. Returns the sounds the list named (for the log), or null.
 export function fitsExcludes(fits: ReadonlySet<string> | null, missing: boolean, id: string): string[] | null {
   if (!fits || missing || !fits.size || fits.has(id)) return null;
   return [...fits];

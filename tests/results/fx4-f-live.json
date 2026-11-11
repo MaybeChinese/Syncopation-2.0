@@ -1,0 +1,609 @@
+{
+  "label": "fx4-f-live",
+  "mode": "live",
+  "rev": "bf9eb66+dirty",
+  "date": "2026-11-11T22:18:42.425Z",
+  "library": "tests/fixtures/eval-library.json",
+  "prepCache": "tests/fixtures/eval-library.prepared.json",
+  "stories": [
+    {
+      "name": "f_farmmorning",
+      "counts": {
+        "fires": 7,
+        "correct": 7,
+        "L": 3,
+        "Lhit": 3,
+        "P": 4,
+        "Phit": 4,
+        "T": 4,
+        "Tfired": 0,
+        "noneSentences": 3,
+        "noneFires": 0
+      },
+      "metrics": {
+        "precision": 1,
+        "literalRecall": 1,
+        "paraphraseRecall": 1,
+        "trapFalseFireRate": 0,
+        "noneFires": 0,
+        "medianLatencyMs": 3642,
+        "literalLatencyMs": 2369,
+        "paraphraseLatencyMs": 3944,
+        "latencyByPath": {
+          "implied": {
+            "n": 7,
+            "medianMs": 3642
+          }
+        }
+      },
+      "latencies": [
+        4833,
+        1637,
+        3642,
+        2369,
+        4245,
+        3810,
+        3145
+      ],
+      "latHits": [
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 4833
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 1637
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 3642
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 2369
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 4245
+        },
+        {
+          "kind": "L",
+          "path": "implied",
+          "ms": 3810
+        },
+        {
+          "kind": "P",
+          "path": "implied",
+          "ms": 3145
+        }
+      ],
+      "rows": [
+        {
+          "idx": 0,
+          "text": "Every summer as a kid I spent a week on my grandparents' dairy farm up in the hills.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 1,
+          "text": "That first morning there wasn't a breath of wind over the fields.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "wind"
+              ],
+              "cue": "wind",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 2,
+          "text": "Grandpa trudged across the dewy yard in his heavy boots before the sun was up.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "footsteps"
+              ],
+              "cue": "trudged",
+              "fired": true,
+              "by": "footsteps/implied",
+              "path": "implied",
+              "latencyMs": 4833
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "footsteps",
+              "path": "implied",
+              "word": "Grandpa trudged across the dewy yard in his heavy boots before the sun was up.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 3,
+          "text": "He grumbled about the phone in the farmhouse, which rings every time the vet wants paying.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "phone_ring"
+              ],
+              "cue": "rings",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 4,
+          "text": "In the trough by the gate the ducks splashed and squabbled.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "water_splash"
+              ],
+              "cue": "splashed",
+              "fired": true,
+              "by": "water_splash/implied",
+              "path": "implied",
+              "latencyMs": 1637
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "water_splash",
+              "path": "implied",
+              "word": "In the trough by the gate the ducks splashed and squabbled.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 5,
+          "text": "The old collie yapped at the geese until they scattered across the mud.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "dog_bark"
+              ],
+              "cue": "yapped",
+              "fired": true,
+              "by": "dog_bark/implied",
+              "path": "implied",
+              "latencyMs": 3642
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "dog_bark",
+              "path": "implied",
+              "word": "The old collie yapped at the geese until they scattered across the mud.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 6,
+          "text": "Grandma handed me a bucket and showed me how to milk a patient brown cow called Daisy.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 7,
+          "text": "Uncle Joe said there might be thunder later, but the sky stayed a clear pale blue.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "thunder"
+              ],
+              "cue": "thunder",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 8,
+          "text": "Back in the kitchen the wood stove crackled while the kettle warmed.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "fire_crackle"
+              ],
+              "cue": "crackled",
+              "fired": true,
+              "by": "fire_crackle/implied",
+              "path": "implied",
+              "latencyMs": 2369
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "fire_crackle",
+              "path": "implied",
+              "word": "Back in the kitchen the wood stove crackled while the kettle warmed.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 9,
+          "text": "Then the neighbour rapped twice on the back window to ask about borrowing the trailer.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "knock"
+              ],
+              "cue": "rapped",
+              "fired": true,
+              "by": "knock/implied",
+              "path": "implied",
+              "latencyMs": 4245
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "knock",
+              "path": "implied",
+              "word": "Then the neighbour rapped twice on the back window to ask about borrowing the trailer.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 10,
+          "text": "Aunt May joked that the hens would scream if they ever saw the price of feed.",
+          "cues": [
+            {
+              "kind": "T",
+              "ids": [
+                "scream"
+              ],
+              "cue": "scream",
+              "fired": false,
+              "by": "",
+              "path": "",
+              "latencyMs": null
+            }
+          ],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 11,
+          "text": "Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.",
+          "cues": [
+            {
+              "kind": "L",
+              "ids": [
+                "car_engine"
+              ],
+              "cue": "engine",
+              "fired": true,
+              "by": "car_engine/implied",
+              "path": "implied",
+              "latencyMs": 3810
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "car_engine",
+              "path": "implied",
+              "word": "Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        },
+        {
+          "idx": 12,
+          "text": "By eight o'clock the chores were done and we sat down to a huge breakfast of eggs and toast.",
+          "cues": [],
+          "fires": [],
+          "correct": 0
+        },
+        {
+          "idx": 13,
+          "text": "Later a soft drizzle pattered on the tin roof of the porch.",
+          "cues": [
+            {
+              "kind": "P",
+              "ids": [
+                "rain"
+              ],
+              "cue": "pattered",
+              "fired": true,
+              "by": "rain/implied",
+              "path": "implied",
+              "latencyMs": 3145
+            }
+          ],
+          "fires": [
+            {
+              "soundId": "rain",
+              "path": "implied",
+              "word": "Later a soft drizzle pattered on the tin roof of the porch.",
+              "ok": true
+            }
+          ],
+          "correct": 1
+        }
+      ],
+      "becameLiteral": [
+        "[9] knock"
+      ],
+      "fits": {
+        "replies": 14,
+        "missing": 0
+      },
+      "cache": [
+        {
+          "read": 0,
+          "write": 5178
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        },
+        {
+          "read": 5178,
+          "write": 0
+        }
+      ],
+      "liveCalls": 14,
+      "liveByLabel": {
+        "predictNext3": 14
+      },
+      "claudeCalls": 19,
+      "claudeByLabel": {
+        "planWholeSpeech": 5,
+        "predictNext3": 14
+      },
+      "claudeFailures": 0,
+      "engineErrors": 0,
+      "exitCode": 0,
+      "fires": [
+        {
+          "sentenceIdx": 2,
+          "word": "Grandpa trudged across the dewy yard in his heavy boots before the sun was up.",
+          "soundId": "footsteps",
+          "path": "implied",
+          "msSinceStart": 16104
+        },
+        {
+          "sentenceIdx": 4,
+          "word": "In the trough by the gate the ducks splashed and squabbled.",
+          "soundId": "water_splash",
+          "path": "implied",
+          "msSinceStart": 27316
+        },
+        {
+          "sentenceIdx": 5,
+          "word": "The old collie yapped at the geese until they scattered across the mud.",
+          "soundId": "dog_bark",
+          "path": "implied",
+          "msSinceStart": 32971
+        },
+        {
+          "sentenceIdx": 8,
+          "word": "Back in the kitchen the wood stove crackled while the kettle warmed.",
+          "soundId": "fire_crackle",
+          "path": "implied",
+          "msSinceStart": 50268
+        },
+        {
+          "sentenceIdx": 9,
+          "word": "Then the neighbour rapped twice on the back window to ask about borrowing the trailer.",
+          "soundId": "knock",
+          "path": "implied",
+          "msSinceStart": 56548
+        },
+        {
+          "sentenceIdx": 11,
+          "word": "Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.",
+          "soundId": "car_engine",
+          "path": "implied",
+          "msSinceStart": 68903
+        },
+        {
+          "sentenceIdx": 13,
+          "word": "Later a soft drizzle pattered on the tin roof of the porch.",
+          "soundId": "rain",
+          "path": "implied",
+          "msSinceStart": 80208
+        }
+      ],
+      "rankLog": [
+        "[SEMANTIC] MiniLM is the primary path: 20 sounds + their words embedded (114 from cache, 0 computed, 4 ms) → .cache\\embeddings\\f15e6e50bd8db280.json",
+        "[CLAUDE] update_story [0] streamed: first delta 787 ms, implied_now complete 837 ms (0 item(s)), done 3910 ms | tokens in 486, cache read 0, cache write 5178, out 900",
+        "[DEFER] wind (p 0.20, own \"wind\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [1] streamed: first delta 517 ms, implied_now complete 577 ms (0 item(s)), done 2792 ms | tokens in 728, cache read 5178, cache write 0, out 673",
+        "[RANK] Claude: [1] mentions but does not play wind",
+        "[IMPLIED] [2] Claude reads (streamed): footsteps \"Grandpa trudged across the dewy yard in his heavy boots before the sun was up.\" 0.60 (heavy boots trudging across yard)",
+        "[PLAY IMPLIED] footsteps on \"Grandpa trudged across the dewy yard in his heavy boots before the sun was up.\", merged +2.5 dB vs music, soften 0.66 (low-pass 7851 Hz), room 1.03, fade in 60 / out 729 ms  (p 0.76, Claude expected: \"Grandfather leading to the milking barn\", 1/2 in setup)",
+        "[RANK] footsteps FIRED implied (streamed) (809 ms after the sentence ended): p 0.76 (z +1.18, τ 0.62) = bias -4.00 implied 0.60→+4.20 prior 0.25→+0.63 tension 0.70→+0.35 | Claude implied \"Grandpa trudged across the dewy yard in his heavy boots before the sun was up.\" 0.60: heavy boots trudging across yard; cos 0.17",
+        "[CLAUDE] update_story [2] streamed: first delta 548 ms, implied_now complete 808 ms (1 item(s)), done 3359 ms | tokens in 783, cache read 5178, cache write 0, out 846",
+        "[RANK] Claude: [2] mentions but does not play wind",
+        "[IMPLIED] [2] Claude reads: footsteps \"Grandpa trudged across the dewy yard in his heavy boots before the sun was up.\" 0.60 (heavy boots trudging across yard)",
+        "[NEAR] phone_ring not fired instant: p 0.20 (z -1.38, τ 0.54) = bias -4.00 lex 0.85→+3.82 tension 0.60→+0.30 fits -1.00→-1.50 | instant word \"ring\" held (fits_now excludes): fits_now lists footsteps, door_creak but not phone_ring, so it needs p ≥ τ",
+        "[CLAUDE] update_story [3] streamed: first delta 502 ms, implied_now complete 561 ms (0 item(s)), done 2817 ms | tokens in 830, cache read 5178, cache write 0, out 693",
+        "[RANK] Claude: [3] mentions but does not play phone_ring",
+        "[DEFER] water_splash (p 0.63, event \"splashed\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] water_splash decide not fired (weak: left for Claude's reading): p 0.63 (z +0.53, τ 0.58) = bias -4.00 sem 0.95→+1.90 lex 0.85→+3.82 tension 0.60→+0.30 fits -1.00→-1.50 | event \"splashed\"; cos 0.40",
+        "[IMPLIED] [4] Claude reads (streamed): water_splash \"In the trough by the gate the ducks splashed and squabbled.\" 0.60 (ducks splashing in water trough)",
+        "[PLAY IMPLIED] water_splash on \"In the trough by the gate the ducks splashed and squabbled.\", merged +2.3 dB vs music, soften 0.54 (low-pass 10045 Hz), room 0.93, fade in 42 / out 521 ms  (p 1.00, 2/2 in setup)",
+        "[RANK] water_splash FIRED implied (streamed) (816 ms after the sentence ended): p 1.00 (z +6.23, τ 0.58) = bias -4.00 sem 0.95→+1.90 lex 0.85→+3.82 implied 0.60→+4.20 tension 0.60→+0.30 | event \"splashed\"; Claude implied \"In the trough by the gate the ducks splashed and squabbled.\" 0.60: ducks splashing in water trough; cos 0.40",
+        "[CLAUDE] update_story [4] streamed: first delta 575 ms, implied_now complete 816 ms (1 item(s)), done 3015 ms | tokens in 840, cache read 5178, cache write 0, out 748",
+        "[RANK] Claude: [4] mentions but does not play phone_ring",
+        "[IMPLIED] [4] Claude reads: water_splash \"In the trough by the gate the ducks splashed and squabbled.\" 0.60 (ducks splashing in water trough)",
+        "[IMPLIED] [5] Claude reads (streamed): dog_bark \"The old collie yapped at the geese until they scattered across the mud.\" 0.70 (collie yapping at geese, dog barking)",
+        "[PLAY IMPLIED] dog_bark on \"The old collie yapped at the geese until they scattered across the mud.\", merged +2.6 dB vs music, soften 0.47 (low-pass 11419 Hz), room 0.88, fade in 35 / out 430 ms  (p 0.76, 3/2 in setup)",
+        "[RANK] dog_bark FIRED implied (streamed) (811 ms after the sentence ended): p 0.76 (z +1.14, τ 0.56) = bias -4.00 implied 0.70→+4.90 tension 0.48→+0.24 | Claude implied \"The old collie yapped at the geese until they scattered across the mud.\" 0.70: collie yapping at geese, dog barking; cos 0.23",
+        "[CLAUDE] update_story [5] streamed: first delta 527 ms, implied_now complete 809 ms (1 item(s)), done 3782 ms | tokens in 969, cache read 5178, cache write 0, out 980",
+        "[RANK] Claude: [5] mentions but does not play phone_ring",
+        "[IMPLIED] [5] Claude reads: dog_bark \"The old collie yapped at the geese until they scattered across the mud.\" 0.70 (collie yapping at geese, dog barking)",
+        "[DEFER] phone_ring (p 0.08, own \"called\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [6] streamed: first delta 549 ms, implied_now complete 608 ms (0 item(s)), done 3176 ms | tokens in 952, cache read 5178, cache write 0, out 707",
+        "[RANK] Claude: [6] mentions but does not play phone_ring, dog_bark, water_splash",
+        "[DEFER] thunder (p 0.60, event \"thunder\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] thunder decide not fired (weak: left for Claude's reading): p 0.60 (z +0.41, τ 0.58) = bias -4.00 sem 1.00→+2.00 lex 0.85→+3.82 tension 0.18→+0.09 fits -1.00→-1.50 | event \"thunder\"; cos 0.43",
+        "[CLAUDE] update_story [7] streamed: first delta 408 ms, implied_now complete 468 ms (0 item(s)), done 3041 ms | tokens in 959, cache read 5178, cache write 0, out 731",
+        "[CLAUDE] reply had no predictions — the previous ones stay active",
+        "[RANK] Claude: [7] mentions but does not play thunder, wind, rain",
+        "[NEAR] fire_crackle not fired instant: p 0.25 (z -1.11, τ 0.56) = bias -4.00 lex 0.85→+3.82 prior 0.07→+0.18 tension 0.78→+0.39 fits -1.00→-1.50 | instant word \"crackle\" held (fits_now excludes): fits_now lists dog_bark, water_splash but not fire_crackle, so it needs p ≥ τ",
+        "[DEFER] fire_crackle (p 0.61, event \"crackled\") → weak alone, left for Claude's reading of the sentence",
+        "[NEAR] fire_crackle decide not fired (weak: left for Claude's reading): p 0.61 (z +0.45, τ 0.56) = bias -4.00 sem 0.78→+1.55 lex 0.85→+3.82 prior 0.07→+0.18 tension 0.78→+0.39 fits -1.00→-1.50 | event \"crackled\"; cos 0.38",
+        "[IMPLIED] [8] Claude reads (streamed): fire_crackle \"Back in the kitchen the wood stove crackled while the kettle warmed.\" 0.85 (wood stove crackling in kitchen, explicitly happening)",
+        "[PLAY IMPLIED] fire_crackle on \"Back in the kitchen the wood stove crackled while the kettle warmed.\", merged +2.9 dB vs music, soften 0.76 (low-pass 6439 Hz), room 1.11, fade in 77 / out 928 ms  (p 1.00, Claude expected: \"Breakfast in the farmhouse kitchen with the family\", 1/2 in rising)",
+        "[RANK] fire_crackle FIRED implied (streamed) (873 ms after the sentence ended): p 1.00 (z +7.90, τ 0.56) = bias -4.00 sem 0.78→+1.55 lex 0.85→+3.82 implied 0.85→+5.95 prior 0.07→+0.18 tension 0.78→+0.39 | event \"crackled\"; Claude implied \"Back in the kitchen the wood stove crackled while the kettle warmed.\" 0.85: wood stove crackling in kitchen, explicitly happening; cos 0.38",
+        "[CLAUDE] update_story [8] streamed: first delta 552 ms, implied_now complete 872 ms (1 item(s)), done 3239 ms | tokens in 960, cache read 5178, cache write 0, out 858",
+        "[RANK] Claude: [8] mentions but does not play phone_ring, thunder, wind, dog_bark",
+        "[IMPLIED] [8] Claude reads: fire_crackle \"Back in the kitchen the wood stove crackled while the kettle warmed.\" 0.85 (wood stove crackling in kitchen, explicitly happening)",
+        "[IMPLIED] [9] Claude reads (streamed): knock \"Then the neighbour rapped twice on the back window to ask about borrowing the trailer.\" 0.75 (neighbour rapping twice on window)",
+        "[PLAY IMPLIED] knock on \"Then the neighbour rapped twice on the back window to ask about borrowing the trailer.\", merged +2.7 dB vs music, soften 0.51 (low-pass 10577 Hz), room 0.91, fade in 39 / out 483 ms  (p 0.82, 2/2 in rising)",
+        "[RANK] knock FIRED implied (streamed) (875 ms after the sentence ended): p 0.82 (z +1.52, τ 0.56) = bias -4.00 implied 0.75→+5.25 tension 0.55→+0.28 | Claude implied \"Then the neighbour rapped twice on the back window to ask about borrowing the trailer.\" 0.75: neighbour rapping twice on window; cos 0.21",
+        "[CLAUDE] update_story [9] streamed: first delta 606 ms, implied_now complete 874 ms (1 item(s)), done 3493 ms | tokens in 1051, cache read 5178, cache write 0, out 907",
+        "[RANK] Claude: [9] mentions but does not play phone_ring, thunder, dog_bark",
+        "[IMPLIED] [9] Claude reads: knock \"Then the neighbour rapped twice on the back window to ask about borrowing the trailer.\" 0.75 (neighbour rapping twice on window)",
+        "[CLAUDE] update_story [10] streamed: first delta 574 ms, implied_now complete 631 ms (0 item(s)), done 2987 ms | tokens in 973, cache read 5178, cache write 0, out 699",
+        "[RANK] Claude: [10] mentions but does not play scream, thunder",
+        "[DEFER] car_engine (p 0.09, own \"engine\") → weak alone, left for Claude's reading of the sentence",
+        "[IMPLIED] [11] Claude reads (streamed): car_engine \"Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.\" 0.70 (tractor engine coughing and grumbling, starting up)",
+        "[PLAY IMPLIED] car_engine on \"Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.\", merged +3.3 dB vs music, soften 0.55 (low-pass 9781 Hz), room 0.94, fade in 44 / out 541 ms  (p 0.98, Claude expected: \"Neighbour returns or trailer goes out to the yard\", 2/2 in rising)",
+        "[RANK] car_engine FIRED implied (streamed) (878 ms after the sentence ended): p 0.98 (z +4.05, τ 0.58) = bias -4.00 lex 0.60→+2.70 implied 0.70→+4.90 prior 0.14→+0.35 tension 0.60→+0.30 offtopic 0.10→-0.20 | own \"engine\"; Claude implied \"Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.\" 0.70: tractor engine coughing and grumbling, starting up; cos 0.22",
+        "[CLAUDE] update_story [11] streamed: first delta 575 ms, implied_now complete 878 ms (1 item(s)), done 3912 ms | tokens in 943, cache read 5178, cache write 0, out 994",
+        "[RANK] Claude: [11] mentions but does not play thunder, scream",
+        "[IMPLIED] [11] Claude reads: car_engine \"Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.\" 0.70 (tractor engine coughing and grumbling, starting up)",
+        "[DEFER] clock_tick (p 0.07, nn \"o'clock\") → weak alone, left for Claude's reading of the sentence",
+        "[CLAUDE] update_story [12] streamed: first delta 694 ms, implied_now complete 752 ms (0 item(s)), done 2785 ms | tokens in 1081, cache read 5178, cache write 0, out 619",
+        "[RANK] Claude: [12] mentions but does not play thunder, scream, rain, dog_bark, fire_crackle, knock, car_engine",
+        "[IMPLIED] [13] Claude reads (streamed): rain \"Later a soft drizzle pattered on the tin roof of the porch.\" 0.70 (drizzle pattering on tin roof is rain)",
+        "[PLAY IMPLIED] rain on \"Later a soft drizzle pattered on the tin roof of the porch.\", merged +2.3 dB vs music, soften 0.85 (low-pass 5368 Hz), room 1.18, fade in 95 / out 1135 ms  (p 0.94, 1/2 in falling)",
+        "[RANK] rain FIRED implied (streamed) (805 ms after the sentence ended): p 0.94 (z +2.72, τ 0.62) = bias -4.00 sem 0.78→+1.56 implied 0.70→+4.90 tension 0.72→+0.36 offtopic 0.05→-0.10 | Claude implied \"Later a soft drizzle pattered on the tin roof of the porch.\" 0.70: drizzle pattering on tin roof is rain; cos 0.38",
+        "[CLAUDE] update_story [13] streamed: first delta 524 ms, implied_now complete 805 ms (1 item(s)), done 3560 ms | tokens in 948, cache read 5178, cache write 0, out 885",
+        "[RANK] Claude: [13] mentions but does not play thunder, wind",
+        "[IMPLIED] [13] Claude reads: rain \"Later a soft drizzle pattered on the tin roof of the porch.\" 0.70 (drizzle pattering on tin roof is rain)"
+      ]
+    }
+  ],
+  "total": {
+    "counts": {
+      "fires": 7,
+      "correct": 7,
+      "L": 3,
+      "Lhit": 3,
+      "P": 4,
+      "Phit": 4,
+      "T": 4,
+      "Tfired": 0,
+      "noneSentences": 3,
+      "noneFires": 0
+    },
+    "metrics": {
+      "precision": 1,
+      "literalRecall": 1,
+      "paraphraseRecall": 1,
+      "trapFalseFireRate": 0,
+      "noneFires": 0,
+      "medianLatencyMs": 3642,
+      "literalLatencyMs": 2369,
+      "paraphraseLatencyMs": 3944,
+      "latencyByPath": {
+        "implied": {
+          "n": 7,
+          "medianMs": 3642
+        }
+      }
+    },
+    "claudeCalls": 19,
+    "liveCalls": 14,
+    "fits": {
+      "replies": 14,
+      "missing": 0
+    },
+    "cache": {
+      "calls": 14,
+      "readCalls": 13,
+      "medianRead": 5178,
+      "firstWrite": 5178
+    }
+  }
+}
