@@ -1,0 +1,15 @@
+# e_nightshift: hospital (a first night shift on a children's ward). HELD OUT: written and committed before the phrase-trap fixes were made; not used to tune anything.
+[00:00.0] Last March I worked my first night shift on the children's ward of a small county hospital.
+[00:06.0] {L:rain@rain} Outside the ward windows a cold rain hammered the car park all night long.
+[00:11.5] {P:wind@whistled} A draught whistled through the gaps in the old sash frames beside the nurses' station.
+[00:17.0] {P:phone_ring@trilled} Just after midnight the desk line trilled and the night sister waved at me to pick it up.
+[00:23.0] {T:scream@screaming} There was no screaming from bed four, only a small boy quietly asking for his mum.
+[00:29.0] {T:dog_bark@barks} He told me all about his dog at home, who barks at the postman every single morning.
+[00:35.5] {P:footsteps@shuffled} An old porter shuffled past in his slippers, pushing an empty trolley.
+[00:41.0] {T:glass_break@break} Sister Ruth warned that if the weather got worse the old windows might break, but they held all night.
+[00:48.0] {L:heartbeat@heartbeat} On the monitor in bed six I could hear the baby's heartbeat, quick and steady.
+[00:53.5] {P:door_slam@banged} At three in the morning the heavy fire exit at the end of the corridor banged shut in the draught.
+[01:00.0] A mother in bed two called me over because her daughter's fever had finally come down.
+[01:05.5] {L:car_engine@engine} At six the first ambulance of the day pulled in below, its engine idling under the window.
+[01:11.5] {T:thunder@thunder} The consultant's face on the morning round was pure thunder, so we all kept our heads down.
+[01:17.0] I drove home in the grey light and slept straight through until dinner.
