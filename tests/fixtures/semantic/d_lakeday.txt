@@ -1,0 +1,15 @@
+# d_lakeday: outdoors (a summer weekend at a lake). HELD OUT: written before any tuning or run of the streaming revision; not used to tune anything.
+[00:00.0] Last August my two best friends and I spent a long weekend at a quiet lake up in the hills.
+[00:05.5] {L:car_engine@engine} We pulled up by the beach and the car engine rattled and idled while we unloaded the cooler.
+[00:11.5] {P:water_splash@cannonball} Theo leapt off the end of the dock and hit the lake in a huge cannonball.
+[00:16.5] {T:thunder@thunder} The weather app had warned about thunder, but the sky stayed perfectly blue all afternoon.
+[00:22.0] We spread out our towels and ate sandwiches in the shade of a willow.
+[00:27.0] {P:dog_bark@yelped} A golden retriever from the next campsite yelped at every gull that landed near us.
+[00:32.5] {T:scream@scream} Maya swore the lake was cold enough to make anyone scream, but she stayed in for an hour anyway.
+[00:38.5] {L:wind@wind} Late in the afternoon a cold wind swept across the lake and sent our umbrella rolling down the beach.
+[00:45.0] {P:running|footsteps@pounding} Theo chased it along the shore, his feet pounding the wet sand.
+[00:50.0] {T:crowd_cheer@cheering} When he caught it he bowed as if a crowd were cheering for him, but there was only us and a few ducks.
+[00:56.5] {P:fire_crackle@snap} At dusk we piled driftwood in the pit and watched the sparks spit and snap up into the dark.
+[01:02.5] {L:owl@owl} An owl hooted from the pines behind our tents.
+[01:06.5] {T:heartbeat@heartbeat} Theo said the lake has a heartbeat of its own if you listen long enough.
+[01:12.0] We packed up at sunrise, sleepy and sunburned, and nobody wanted to talk on the way home.
