@@ -1,0 +1,15 @@
+# f_farmmorning: farm (a summer morning on my grandparents' dairy farm). HELD OUT: written and committed before the single-word fits_now rule and the negated hold were made; not used to tune anything.
+[00:00.0] Every summer as a kid I spent a week on my grandparents' dairy farm up in the hills.
+[00:06.0] {T:wind@wind} That first morning there wasn't a breath of wind over the fields.
+[00:11.0] {P:footsteps@trudged} Grandpa trudged across the dewy yard in his heavy boots before the sun was up.
+[00:17.0] {T:phone_ring@rings} He grumbled about the phone in the farmhouse, which rings every time the vet wants paying.
+[00:23.5] {L:water_splash@splashed} In the trough by the gate the ducks splashed and squabbled.
+[00:28.5] {P:dog_bark@yapped} The old collie yapped at the geese until they scattered across the mud.
+[00:34.0] Grandma handed me a bucket and showed me how to milk a patient brown cow called Daisy.
+[00:40.0] {T:thunder@thunder} Uncle Joe said there might be thunder later, but the sky stayed a clear pale blue.
+[00:46.0] {L:fire_crackle@crackled} Back in the kitchen the wood stove crackled while the kettle warmed.
+[00:51.5] {P:knock@rapped} Then the neighbour rapped twice on the back window to ask about borrowing the trailer.
+[00:57.5] {T:scream@scream} Aunt May joked that the hens would scream if they ever saw the price of feed.
+[01:03.5] {L:car_engine@engine} Out in the lane the tractor's engine coughed and grumbled as Grandpa hitched up the trailer.
+[01:10.0] By eight o'clock the chores were done and we sat down to a huge breakfast of eggs and toast.
+[01:16.0] {P:rain@pattered} Later a soft drizzle pattered on the tin roof of the porch.
