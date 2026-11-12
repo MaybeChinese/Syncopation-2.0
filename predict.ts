@@ -22,7 +22,7 @@ import { expandLibrary, finishLibrary } from "./scripts/buildLibrary"; // extra 
 import { providerStatus } from "./convex/lib/pipeline";
 import { callClaude, callTool, callToolStream, streamedArrayItems, logClaudeError, describeClaudeError, ClaudeError, isClaudeMocked, rateLimitedLog } from "./lib/claude";
 import { getSubscription } from "./convex/lib/providers/elevenlabs";
-import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, irrealisBefore, hypotheticalBefore, fitsExcludes, type Features } from "./lib/ranker";
+import { FEATS, DEFAULT_TAU, DEFAULT_PARAMS, parseWeights, score as rankScore, toX, breakdown, negatedBefore, irrealisBefore, hypotheticalBefore, fitsExcludes, eventVerbIn, type Features } from "./lib/ranker";
 import { EmbedCache, soundText, dot } from "./lib/semantic";
 import { addWanted, copyToSession, loadIndex, masterEnabled, recordRun, scanText, sessionCovers, setMasterEmbedder, slugify, type RunUpdate } from "./lib/masterLibrary";
 import { appendToLibrary } from "./scripts/buildLibrary";
@@ -38,7 +38,7 @@ const setSpace: typeof mixer.setSpace = (...a) => { if (!AUDIO_OFF) mixer.setSpa
 // SYNC_NO_SCRAPE=1 (the replay harness): no live scraping, batch 2 or monitor fetches (no Freesound / ElevenLabs traffic)
 const NO_SCRAPE = process.env.SYNC_NO_SCRAPE === "1";
 // SYNC_PLAN_LIMITS=off (scripts/eval.ts): the talk plan's per-part budget and min gap never block a sound, so the eval
-// measures the ranking, not the planner. Stingers still wait for their moment.
+// measures the ranking, not the planner. It lifts the "stingers saved for later" rule too (planBlocks).
 const PLAN_LIMITS_OFF = process.env.SYNC_PLAN_LIMITS === "off";
 // Claude deadlines (whole call, retries included): the background calls get 8 s, the arbiter keeps its 3 s
 const PREP_TIMEOUT_MS = 8000, PREDICT_TIMEOUT_MS = 8000, PLAN_TIMEOUT_MS = 8000, ARBITER_TIMEOUT_MS = 3000;
@@ -1057,6 +1057,14 @@ const budget = (arc: Arc) => PLAN[arc].sfxBudget === 0 && STORY.density === "sub
 const gapCap = { subtle: 3, normal: 1, expressive: 0 }; // sentences between sounds (0 = back-to-back allowed)
 const gap = (arc: Arc) => Math.min(PLAN[arc].gap, gapCap[STORY.density]);
 
+// DRAMATIC STINGER: what the "stingers saved for later" rule was written for (the demo's riser / hit, the planner's base
+// riser / swell). The library has no stinger flag: toSounds() makes EVERY speculative non-loop sfx a "stinger", and the
+// planner's "speculative" also covers ordinary fade-out-able sounds (rain_on_roof, wind_gust, crowd_murmur_bar). Layer,
+// intensity and tags don't separate them (prep adds trigger words to the tags), so the narrowest signal is the sound's
+// own NAME: role "stinger" AND an id / label word that names a musical stinger. Anything else counts as ordinary sfx.
+const STINGER_NAME = /^(riser|swell|stinger|sting|braam|whoosh|swoosh|hit)$/;
+const isDramaticStinger = (s: Sound) => s.role === "stinger" &&
+  [...s.id.split("_"), ...(s.label ?? "").toLowerCase().split(/[^a-z]+/)].some(w => STINGER_NAME.test(w));
 function planBlocks(s: Sound): string | null {
   const sec = PLAN[mix.arc];
   // a moment that strongly needs sound (need ≥ 0.8) may go one over the part's budget
@@ -1064,7 +1072,9 @@ function planBlocks(s: Sound): string | null {
   if (!PLAN_LIMITS_OFF && mix.usedInArc >= budget(mix.arc) + extra) return `budget for ${mix.arc} used (${budget(mix.arc)} for a ${clock.estMin} min talk)`;
   if (!PLAN_LIMITS_OFF && mix.sentencesSinceSfx < gap(mix.arc)) return `too soon (gap ${gap(mix.arc)} sentences in ${mix.arc})`;
   // Stingers wait for the climax — unless the story is clearly peaking right now (the speech wins over the plan)
-  if (s.role === "stinger" && !sec.stingers && (state?.tension ?? 0) < 0.75) return `stingers saved for later (not in ${mix.arc})`;
+  // Only DRAMATIC stingers (isDramaticStinger: riser / swell / hit ...), never an ordinary sound that toSounds() calls a
+  // "stinger" only because the planner marked it speculative (rain, wind, crowd murmur); SYNC_PLAN_LIMITS=off lifts it too
+  if (!PLAN_LIMITS_OFF && isDramaticStinger(s) && !sec.stingers && (state?.tension ?? 0) < 0.75) return `stingers saved for later (not in ${mix.arc})`;
   return null;
 }
 
@@ -1242,7 +1252,12 @@ const fitsStats = { replies: 0, missing: 0 };
 let listenNow = new Set<string>();
 // NEGATED HOLD: sounds in the latest applied reply's `negated` (talked about, metaphor, hypothetical, ...) → the last
 // sentence whose instant hits are held (the 2 sentences after the one Claude read). Replaced by every applied reply.
+// Not held: an explicit event phrase (heardEvent: a multi-word phrase + an event verb heard with it, lib/ranker.ts
+// eventVerbIn) or a phrase armed in the latest reply's listen_for. negHoldFrom = the sentence the hold's reply was
+// about: a streamed implied_now item for a NEWER sentence lifts the hold before its reply lands; an applied newer reply
+// replaces the list, so one that lists the sound (fits_now / implied_now) without negating it again leaves no hold.
 let negHold = new Map<string, number>();
+let negHoldFrom = -1;
 // COLD-START SEED (built from the prepared library, or its heuristic phrases, before the talk starts): per sound, the
 // single-word instant phrases that exactly match the sound's own label / id words or tags. Used only before Claude's first reply (fitsNow and state still null),
 // so the first relevant sentence of a cold run can fire before Claude answers. Multi-word instant
@@ -1280,6 +1295,13 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
     for (const k of phraseAt(tailWords, phrase) ?? []) { const f = hypotheticalBefore(allWords, off + k); if (f) return f; }
     return null;
   };
+  // EXPLICIT EVENT PHRASE (negated hold exemption): a multi-word phrase matched here AND an event verb heard from its
+  // first matched word to 3 words after its last ("the alarm goes off" yes; "going like an alarm clock" no)
+  const heardEvent = (phrase: string): string | null => {
+    if (phrase.trim().split(/\s+/).length < 2) return null;
+    const at = phraseAt(tailWords, phrase);
+    return at ? eventVerbIn(allWords, off + Math.min(...at), off + Math.max(...at) + 3) : null;
+  };
   const hits: { s: Sound; x: number[]; pr: any; armed?: string; hitPhrase: string; hitWords: string[]; rank: number }[] = [];
   for (const s of CUES) {
     if (early.played.some(e => e.id === s.id) || now - (lastPlayed.get(s.id) ?? 0) < REPEAT_MS) continue;
@@ -1310,9 +1332,13 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
       if ((!backed && !seededOk && !listed) || (state?.sound_need ?? 0.5) < 0.2) continue;
     }
     if (!armed && !named) continue;
-    // NEGATED HOLD: Claude's latest reply put this sound in `negated` → its instant hits wait 2 sentences (implied path decides)
+    // NEGATED HOLD: Claude's latest reply put this sound in `negated` → its single-word instant hits wait 2 sentences
+    // (implied path decides). An explicit event phrase ("alarm goes off") or a phrase the latest reply armed is not held.
     const heldTo = negHold.get(s.id);
-    if (heldTo !== undefined && index + 1 <= heldTo) {
+    // (every matching phrase counts: the first match can be the single word "bark" while "dog barks" matches too)
+    const holdExempt = (!!armed && listenNow.has(`${s.id}|${armed.trim().toLowerCase()}`)) ||
+      [armed, ...(s.instant ?? [])].some(p => !!p && !!heardEvent(p));
+    if (heldTo !== undefined && index + 1 <= heldTo && !holdExempt) {
       if (!instantGate.vetoed.has(s.id)) say(C.fast, "RANK", `${s.id} instant HELD: Claude's latest reply negated it, instant hits held through [${heldTo}] (left to Claude's reading)`);
       instantGate.vetoed.add(s.id); continue;
     }
@@ -1552,6 +1578,7 @@ async function handle(text: string, arrived = Date.now()) {
   // has streamed in, instead of after the whole reply; the full-reply pass at the end only re-checks what didn't fire
   let streamed: Promise<void> = Promise.resolve();
   const onImplied = (x: Implied) => {
+    if (i > negHoldFrom) negHold.delete(x.sound_id); // a newer reply reads the sound as happening now: lift its negated hold
     streamed = streamed.then(() => (i <= lastTracked ? undefined : impliedPath(i, { implied: [x], negated: [] }, true)))
       .catch(e => { engineErrors++; console.error(`[claude] streamed implied_now for [${i}] failed: ${(e as Error)?.stack ?? e}`); });
   };
@@ -1571,7 +1598,7 @@ async function handle(text: string, arrived = Date.now()) {
     // sentence used to drop Claude's first listen_for / fits_now, leaving the talk un-armed until a later reply
     const onThread = threadChanged || !r.state.thread || r.state.thread === active.id || !active.state;
     lastTracked = i; state = r.state;
-    negHold = new Map(r.negated.map(id => [id, i + 2] as const)); // NEGATED HOLD: instant hits wait through [i+1], [i+2]
+    negHold = new Map(r.negated.map(id => [id, i + 2] as const)); negHoldFrom = i; // NEGATED HOLD: instant hits wait through [i+1], [i+2]
     if (onThread) active.state = r.state;
     if (r.state.space) setSpace(r.state.space);
     if (rethink.pending) { rethink.pending = false; rethink.lowStreak = 0; rethink.surpriseStreak = 0; say(C.slow, "REGENERATE", "new picture in place"); }

@@ -9,7 +9,7 @@ transparent scorer (`lib/ranker.ts`) combines the two.
 
 | path | when | what decides |
 |---|---|---|
-| `instant` | every partial transcript **and the final one** (so the last word of a sentence can fire) | rule: an armed `listen_for` phrase or an instant phrase that names the sound. A single word still needs Claude's `fits_now` (or own-word backing, or the cold-start seed). Any hit (phrase or single word) needs p ≥ τ once `fits_now` lists other sounds but not this one, unless the current reply armed it. A sound in the latest reply's `negated` is held for 2 sentences. **Local negation veto**: a negator in the 3 words before the cue blocks it; so does a hypothetical frame ("as if", "could break"). |
+| `instant` | every partial transcript **and the final one** (so the last word of a sentence can fire) | rule: an armed `listen_for` phrase or an instant phrase that names the sound. A single word still needs Claude's `fits_now` (or own-word backing, or the cold-start seed). Any hit (phrase or single word) needs p ≥ τ once `fits_now` lists other sounds but not this one, unless the current reply armed it. A sound in the latest reply's `negated` has its instant hits held for 2 sentences, except an explicit event phrase ("alarm goes off") or a phrase armed by the latest reply. **Local negation veto**: a negator in the 3 words before the cue blocks it; so does a hypothetical frame ("as if", "could break"). |
 | `early` | partials, ≥ 3 words, once Claude's state exists | ranker: exactly one non-weak, non-vetoed candidate with p ≥ τ and strong word evidence |
 | `decide` / `arbiter` | the final sentence | ranker: one clear candidate fires. When 2+ non-weak candidates are close, the arbiter (Claude, 3 s) picks. |
 | `implied` | as soon as each `implied_now` item has **streamed in** (the reply is streamed and `implied_now` comes first), and once more for the rest when the whole reply lands | ranker with Claude's `implied_now` confidence: fires with **no keyword needed** (see below) |
@@ -62,9 +62,21 @@ The cold-seed words count as approved only before Claude's first reply or when t
 In both cases there is no list to exclude anything, so in practice the rule never holds a seed hit.
 
 **Negated hold.** When Claude's latest applied reply (about sentence [i]) puts a sound in `negated`, that sound's
-instant hits are held for sentences [i+1] and [i+2] and logged as `[RANK] <id> instant HELD`. The early / decide /
-implied paths still run. Each applied reply replaces the hold list, so a newer reply that no longer negates the sound
-lifts the hold.
+instant hits are held (a single word like "alarm", or a phrase with no event verb heard) for sentences [i+1] and [i+2] and logged as `[RANK] <id> instant HELD`.
+The early / decide / implied paths still run. Two kinds of hit are not held:
+- an explicit event phrase: one of the sound's multi-word instant or armed phrases matches, and an event verb
+  (`eventVerbIn` in `lib/ranker.ts`: goes / went / rang / blared / barked / slammed ...) is **heard** from the phrase's
+  first matched word to 3 words after its last ("the alarm goes off", "the dog barks"). Every matching phrase counts,
+  not just the first one the scan picks (that can be the single word "bark"). The verb has to be in the words, not just
+  in the phrase: the matcher drops "went" / "off", so the prepared phrase "the alarm went off" also matches "my heart
+  was going like an alarm clock" (heist [9]), which must stay held. A negated mention ("the alarm that doesn't work")
+  must not delay the real event a sentence later.
+- a phrase armed in the latest applied reply's own `listen_for`.
+
+The hold is lifted as soon as a newer reply lists the sound: a streamed `implied_now` item for a later sentence lifts it
+before that reply lands, and each applied reply replaces the hold list with its own `negated`, so a newer reply that
+lists the sound in `fits_now` / `implied_now` and doesn't negate it again leaves no hold. A reply that both negates a
+sound and lists it keeps its own hold (it is about its own sentence).
 
 The near-miss and negation rules came from false fires on the **tuning** stories (`a_cabin`, `b_commute`). The last two
 rules came from false fires on `c_cupfinal` [7] ("could break glass": `glass_break` on the phrase "breaking glass") and

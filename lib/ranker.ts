@@ -119,6 +119,17 @@ export function fitsExcludes(fits: ReadonlySet<string> | null, missing: boolean,
   return [...fits];
 }
 
+// NEGATED HOLD EXEMPTION: an explicit EVENT phrase ("the alarm goes off", "dog barked") says the sound is happening, so a
+// negated hold from an earlier reply ("the alarm that doesn't work") must not delay it. A single word ("alarm") is not
+// one. The event verb must be HEARD: the instant matcher is loose (it drops "went" / "off", so the prepared phrase "the
+// alarm went off" matches any "alarm", e.g. "going like an alarm clock"), so the phrase's own wording proves nothing.
+// Returns the event verb among words[from..to] (whole lowercase words), or null.
+const EVENT_VERB = /^(go|goes|going|went|gone|ring|rings|ringing|rang|rung|sound|sounds|sounded|sounding|blare[sd]?|blaring|start|starts|started|starting|kick|kicks|kicked|trip|trips|tripped|tripping|fire[sd]?|firing|erupt\w*|burst\w*|explod\w*|slam\w*|crash\w*|shatter\w*|smash\w*|bang\w*|bark\w*|howl\w*|roar\w*|scream\w*|crack\w*|snap\w*|boom\w*|creak\w*|beep\w*|buzz\w*|honk\w*|knock\w*|whistl\w*|wail\w*|clang\w*|thud\w*|pop|pops|popped|popping|rumbl\w*|screech\w*|squeal\w*|shriek\w*)$/;
+export function eventVerbIn(words: string[], from: number, to: number): string | null {
+  for (let k = Math.max(0, from); k <= Math.min(words.length - 1, to); k++) { const b = bare(words[k]); if (EVENT_VERB.test(b)) return b; }
+  return null;
+}
+
 // Weights file: { W, feats, tau, params }. Anything that doesn't match the feature list falls back to the defaults.
 export function parseWeights(raw: any): { W: number[]; tau: typeof DEFAULT_TAU; params: Params; ok: boolean } {
   const okW = Array.isArray(raw?.W) && raw.W.length === FEATS.length && raw.W.every((v: any) => typeof v === "number" && Number.isFinite(v))
