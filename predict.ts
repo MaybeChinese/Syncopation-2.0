@@ -1367,9 +1367,12 @@ function instantScan(text: string, lagMs: number, arrived: number, final = false
     });
     // FITS_NOW EXCLUSION (lib/ranker.ts fitsExcludes): Claude's big picture lists other sounds and not this one → any
     // instant hit (a phrase, or a single word backed by the sound's own word or the cold seed) must clear the ranker bar
-    // with this breakdown instead of bypassing it. A phrase armed in the CURRENT reply's listen_for still bypasses it.
+    // with this breakdown instead of bypassing it. A phrase armed in the CURRENT reply's listen_for still bypasses it, and
+    // so does the hit itself when it is an explicit event phrase (heardEvent: "that's when the alarm goes off"); a single-word
+    // hit stays excluded even if another phrase of the sound is heard ("phone … rings" must not pass "rings"). The
+    // negation / irrealis / hypothetical vetoes above already ran.
     const armedNow = !!armed && listenNow.has(`${s.id}|${armed.trim().toLowerCase()}`);
-    const others = !armedNow ? fitsExcludes(fitsNow, fitsMissing, s.id) : null;
+    const others = !armedNow && !heardEvent(hitPhrase) ? fitsExcludes(fitsNow, fitsMissing, s.id) : null;
     if (others) {
       const { tauNow } = currentTau();
       const { p } = rankScore(x, W);

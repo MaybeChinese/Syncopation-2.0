@@ -52,11 +52,18 @@ left (e.g. the object word "glass") is weak and deferred, so Claude's `implied_n
 (lexical 1 for a phrase or 0.85 for a single word, big picture -1, prior, tension, off-topic) needs p ≥ τ. Otherwise it
 is logged as `[NEAR] … instant word|phrase "…" held (fits_now excludes)` and left to the decide / implied paths. This
 covers multi-word phrases and single words, including a single word backed by the sound's own word ("his dog … who
-barks": `dog_bark` on "bark", backed by "dog") and cold-seed words. Two cases still bypass it:
+barks": `dog_bark` on "bark", backed by "dog") and cold-seed words. Three cases still bypass it:
 - a phrase armed in the **current** reply's `listen_for` (a list carried over from an earlier reply doesn't count). An
   armed phrase also needs `fits_now` not to leave the sound out, so this exception rarely matters.
 - a missing or empty `fits_now`, which keeps the fallback (cold seed or own-word backing), as does a list that names
   the sound.
+- an explicit event phrase: the hit itself is a multi-word instant or armed phrase that passes the negated hold's
+  check below (an event verb heard from its first matched word to 3 words after its last). Heist [14], "that's when the
+  alarm goes off", now fires `alarm_blare` instant although reply [13]'s `fits_now` lists only `running_footsteps` and
+  `police_siren_far`. Only the hit phrase counts: a single-word hit stays excluded even when another phrase of the
+  sound is heard (f[3] "the phone … which rings": the hit is "ring", and "phone rings" also matches, so it must stay
+  held; e[5] "dog … who barks" the same). A phrase with no event verb heard stays excluded too. The local negation /
+  irrealis veto and the hypothetical frame veto run before this, so they still apply.
 
 The cold-seed words count as approved only before Claude's first reply or when the latest reply left `fits_now` out.
 In both cases there is no list to exclude anything, so in practice the rule never holds a seed hit.
